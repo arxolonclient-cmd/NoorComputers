@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Filter, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import ProductCard from "../components/ProductCard";
@@ -19,6 +19,11 @@ export function Shop() {
   const urlCategory = params.get("category") ?? "";
 
   const [search, setSearch] = useState(urlQuery);
+
+  // Keep in sync when the header search navigates here with a new ?q=
+  useEffect(() => {
+    setSearch(urlQuery);
+  }, [urlQuery]);
   const [brands, setBrands] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(100000);
   const [sort, setSort] = useState<SortKey>("newest");

@@ -56,14 +56,34 @@ export function Contact() {
       {/* Hero */}
       <section className="bg-ink py-14 text-white md:py-20">
         <div className="container-x">
-          <span className="eyebrow text-neon">Contact us</span>
+          <span className="eyebrow text-neon">Store</span>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight md:text-5xl">
-            Questions? We actually reply.
+            Visit our store in <span className="text-neon">Kurla, Mumbai.</span>
           </h1>
           <p className="mt-4 max-w-xl text-white/60">
-            Ask about stock, pricing, warranty or get a free laptop
-            recommendation on call or WhatsApp.
+            See the laptops yourself, ask about stock, pricing and warranty,
+            or get a free laptop recommendation on call or WhatsApp.
           </p>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="badge bg-white/10 text-white">★ 4.9 on Google · 91 reviews</span>
+            <span className="badge bg-white/10 text-white">{settings.hours}</span>
+            <a
+              href="https://maps.app.goo.gl/3jyobBpFSAafdRf39?g_st=awb"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary px-5 py-2.5 text-sm"
+            >
+              <MapPin size={15} /> Get Directions
+            </a>
+            <a
+              href={`https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-outline-light px-5 py-2.5 text-sm"
+            >
+              <MessageCircle size={15} /> WhatsApp Us
+            </a>
+          </div>
         </div>
       </section>
 
