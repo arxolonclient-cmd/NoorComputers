@@ -1,5 +1,18 @@
 import { useState, type FormEvent } from "react";
-import { BadgeIndianRupee, ClipboardCheck, MessageCircle, Phone, Store } from "lucide-react";
+import {
+  BadgeIndianRupee,
+  BatteryCharging,
+  CheckCircle2,
+  ClipboardCheck,
+  Cpu,
+  MessageCircle,
+  Package,
+  Phone,
+  Receipt,
+  Sparkles,
+  Store,
+  Wallet,
+} from "lucide-react";
 import { getSettings } from "../api/store";
 
 const CONDITIONS = ["Working perfectly", "Working, some wear", "Battery / screen issue", "Not working"];
@@ -8,17 +21,90 @@ const STEPS = [
   {
     icon: ClipboardCheck,
     title: "1. Tell us about your laptop",
-    text: "Fill the simple form below — brand, model and condition. It takes one minute.",
+    text: "Fill the simple form below — brand, model and condition. It takes one minute. You can also send photos of the laptop on WhatsApp.",
   },
   {
     icon: MessageCircle,
     title: "2. Send on WhatsApp",
-    text: "Your details open in WhatsApp. Just press send, no account needed.",
+    text: "Your details open in WhatsApp, ready to send. Just press send — no account, no app download, nothing technical.",
+  },
+  {
+    icon: Store,
+    title: "3. We check your laptop",
+    text: "Bring the laptop to our Kurla store, or first talk to us on WhatsApp. We check the screen, battery, keyboard and overall condition in front of you.",
   },
   {
     icon: BadgeIndianRupee,
-    title: "3. Get the best price",
-    text: "We check your laptop and tell you our best price. No pressure to sell.",
+    title: "4. Get the best price & payment",
+    text: "After checking, we tell you our best price clearly. If you are happy, payment is done right away. If not, no pressure — take your laptop back.",
+  },
+];
+
+const GOOD_PRICE = [
+  {
+    icon: CheckCircle2,
+    title: "Working condition",
+    text: "Laptop on hota ho, screen aur keyboard theek hon to sab se achhi price milti hai.",
+  },
+  {
+    icon: Package,
+    title: "Charger, box & accessories",
+    text: "Original charger saath ho to price behtar hoti hai. Box aur bag ho to aur bhi acha.",
+  },
+  {
+    icon: Receipt,
+    title: "Bill available",
+    text: "Purchase bill ho to le aayein — is se process easy hota hai aur price par bhi acha asar padta hai.",
+  },
+  {
+    icon: Sparkles,
+    title: "Clean & complete",
+    text: "Laptop saaf ho, koi part missing na ho, to checking jaldi hoti hai aur price bhi achhi milti hai.",
+  },
+];
+
+const PRICE_FACTORS = [
+  {
+    icon: Cpu,
+    title: "Model & age",
+    text: "Newer model aur powerful processor (jaise Core i5 / i7) ki price zyada hoti hai. Purana model ho to price kam ho jati hai.",
+  },
+  {
+    icon: BatteryCharging,
+    title: "Battery & condition",
+    text: "Battery backup, screen ki halat, body par scratches ya damage — ye sab price mein count hota hai.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "RAM & storage",
+    text: "Zyada RAM aur SSD storage wale laptop ki demand zyada hoti hai, is liye price bhi behtar milti hai.",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Mere laptop ki kitni price milegi?",
+    a: "Price laptop ke model, age aur condition par depend karti hai. Hum yahan koi fixed price promise nahi karte — pehle laptop check karte hain, phir saaf price batate hain. Pasand aye to bech dein, na aye to koi pressure nahi.",
+  },
+  {
+    q: "Kya main WhatsApp par photo bhej kar price pooch sakta hoon?",
+    a: "Ji haan. Form bhar kar ya seedha WhatsApp par laptop ki photos aur model bhej dein. Hum dekh kar guide kar denge ke store par lana worth hai ya nahi. Final price checking ke baad hi confirm hoti hai.",
+  },
+  {
+    q: "Payment kaise milegi?",
+    a: "Laptop check hone aur price final hone ke baad payment usi waqt kar di jati hai. Payment ka tareeqa store par confirm kar lein — jo aap ke liye easy ho, waisa karenge.",
+  },
+  {
+    q: "Mera data laptop mein hai, wo kya hoga?",
+    a: "Apna personal data pehle khud copy karke delete kar dein, ye sab se safe hai. Agar help chahiye to store par bata dein, hum guide kar denge.",
+  },
+  {
+    q: "Kya aap kharab / band laptop bhi lete hain?",
+    a: "Condition jo bhi ho, WhatsApp par bata dein ya store par le aayein. Check karke bata denge ke is ki koi price ban sakti hai ya nahi.",
+  },
+  {
+    q: "Store kahan hai aur kab aaun?",
+    a: "UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai. Store subah 11 baje khulta hai. Aane se pehle WhatsApp par message kar dein to aap ka time bachega.",
   },
 ];
 
@@ -91,7 +177,11 @@ export function Sell() {
 
       {/* Steps */}
       <section className="section container-x pb-0">
-        <div className="grid gap-4 md:grid-cols-3">
+        <span className="eyebrow">How selling works</span>
+        <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+          Sell in 4 easy steps
+        </h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, text }) => (
             <div key={title} className="card p-6">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/10 text-accent">
@@ -101,6 +191,61 @@ export function Sell() {
               <p className="mt-1.5 text-sm leading-relaxed text-ink/55">{text}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Good price tips + price factors */}
+      <section className="section container-x pb-0">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
+            <span className="eyebrow">Achhi price ke liye</span>
+            <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+              Kin laptops ki achhi price milti hai?
+            </h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              {GOOD_PRICE.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="card p-5">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent/10 text-accent">
+                    <Icon size={20} />
+                  </span>
+                  <h3 className="mt-3 font-display font-bold">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-ink/55">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span className="eyebrow">Price kis par depend karti hai</span>
+            <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+              Price kaise decide hoti hai?
+            </h2>
+            <div className="mt-6 grid gap-4">
+              {PRICE_FACTORS.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="card flex gap-4 p-5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink text-neon">
+                    <Icon size={20} />
+                  </span>
+                  <div>
+                    <h3 className="font-display font-bold">{title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-ink/55">{text}</p>
+                  </div>
+                </div>
+              ))}
+              <div className="flex gap-4 rounded-3xl bg-ink p-5 text-white">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-neon">
+                  <Wallet size={20} />
+                </span>
+                <div>
+                  <h3 className="font-display font-bold">Payment check ke baad, usi waqt</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-white/65">
+                    Price final ho jaye to payment ke liye wait nahi karna
+                    padta. Payment ka tareeqa store par aap se confirm karke
+                    wahi use karte hain jo aap ke liye easy ho.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -228,6 +373,26 @@ export function Sell() {
                 Open in Google Maps
               </a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="section container-x pt-0">
+        <div className="mx-auto max-w-3xl">
+          <span className="eyebrow">Common questions</span>
+          <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+            Sell karne se pehle ke sawal
+          </h2>
+          <div className="mt-6 grid gap-3">
+            {FAQS.map(({ q, a }) => (
+              <details key={q} className="card group p-5">
+                <summary className="cursor-pointer list-none font-display font-bold marker:hidden">
+                  {q}
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-ink/60">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

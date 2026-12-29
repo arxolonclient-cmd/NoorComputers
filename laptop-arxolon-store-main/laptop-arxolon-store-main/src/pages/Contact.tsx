@@ -1,7 +1,84 @@
 import { useState, type FormEvent } from "react";
-import { Clock, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import {
+  Banknote,
+  ClipboardCheck,
+  Clock,
+  Laptop,
+  MapPin,
+  MessageCircle,
+  PackageCheck,
+  Phone,
+  Send,
+  ShoppingCart,
+  Truck,
+  Wallet,
+} from "lucide-react";
 import { addMessage, getSettings } from "../api/store";
 import { useToast } from "../store/toast";
+
+const BUY_STEPS = [
+  {
+    icon: Laptop,
+    title: "1. Laptop choose karein",
+    text: "Website par Products mein laptops dekhein — har laptop ki ek saaf price likhi hai, koi discount ka mess nahi. Samajh na aye to WhatsApp par budget batayein, hum sahi laptop suggest karenge.",
+  },
+  {
+    icon: ShoppingCart,
+    title: "2. Order karein",
+    text: "Pasand aye to Add to Cart karke order bhej dein, ya seedha WhatsApp par laptop ka naam bhej dein. Jo tareeqa easy lage, wahi use karein.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "3. Hum confirm karte hain",
+    text: "Order milne par hum WhatsApp ya call par stock, final price aur delivery confirm karte hain. Sab kuch saaf batane ke baad hi aage badhte hain.",
+  },
+  {
+    icon: PackageCheck,
+    title: "4. Laptop mil jata hai",
+    text: "Store se khud le jayein ya delivery karwayein. Laptop quality-tested hota hai aur warranty support ke saath milta hai.",
+  },
+];
+
+const PAYMENT_OPTIONS = [
+  {
+    icon: Banknote,
+    title: "Cash on Delivery",
+    text: "Laptop aap ke paas pahunche, pehle dekh lein, phir cash dein. COD kin areas mein available hai aur delivery charges kitne hain, ye order ke waqt WhatsApp par confirm kar lein — hum saaf bata denge.",
+  },
+  {
+    icon: Wallet,
+    title: "UPI & online payment",
+    text: "UPI apps (Google Pay, PhonePe, Paytm) aur doosre payment options order ke waqt confirm karein. Jo option aap ke liye easy ho, wahi use karein — details hum WhatsApp par bhej denge.",
+  },
+  {
+    icon: Truck,
+    title: "Delivery",
+    text: "Mumbai mein delivery ki sahulat hai. Aap ka area, delivery time aur charges order confirm karte waqt saaf bata diye jate hain, taake baad mein koi surprise na ho.",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Cash on Delivery kaise kaam karta hai?",
+    a: "Order confirm hone ke baad laptop aap ke address par bheja jata hai. Laptop milne par cash payment kar dein. COD areas aur delivery charges WhatsApp par pehle confirm kar lein.",
+  },
+  {
+    q: "Payment ke aur kya options hain?",
+    a: "Cash ke ilawa UPI aur online payment options order ke waqt confirm karein. Hum WhatsApp par details bhej denge, aap ko jo easy lage wahi choose karein.",
+  },
+  {
+    q: "Delivery mein kitna time lagega?",
+    a: "Delivery time aap ke area par depend karta hai. Order confirm karte waqt hum time aur charges dono saaf bata dete hain.",
+  },
+  {
+    q: "Kya main store aa kar laptop dekh sakta hoon?",
+    a: "Ji haan, ye sab se best hai. UGB 70, Phoenix Paragon Plaza, Kurla West, Mumbai — store subah 11 baje khulta hai. Laptop haath mein le kar check karein, phir decide karein.",
+  },
+  {
+    q: "Warranty milti hai?",
+    a: "Laptops warranty support ke saath milte hain. Apne model ki exact warranty duration shop se confirm kar lein, hum simple alfaz mein sab samjha denge.",
+  },
+];
 
 export function Contact() {
   const settings = getSettings();
@@ -82,6 +159,63 @@ export function Contact() {
               className="btn-outline-light px-5 py-2.5 text-sm"
             >
               <MessageCircle size={15} /> WhatsApp Us
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* How to buy */}
+      <section className="section container-x pb-0">
+        <span className="eyebrow">How to buy</span>
+        <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+          Laptop khareedna bohat easy hai
+        </h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {BUY_STEPS.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="card p-6">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent/10 text-accent">
+                <Icon size={22} />
+              </span>
+              <h3 className="mt-4 font-display text-lg font-bold">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink/55">{text}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Payment & delivery */}
+        <div className="mt-10">
+          <span className="eyebrow">Payment & delivery</span>
+          <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+            Cash on Delivery aur payment options
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {PAYMENT_OPTIONS.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="card p-6">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-ink text-neon">
+                  <Icon size={22} />
+                </span>
+                <h3 className="mt-4 font-display text-lg font-bold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink/55">{text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-ink px-6 py-6 text-white md:px-8">
+            <div>
+              <h3 className="font-display text-xl font-bold">
+                Order ya payment ka sawal hai?
+              </h3>
+              <p className="mt-1 max-w-lg text-sm text-white/60">
+                WhatsApp par message karein — COD area, delivery charges aur
+                payment option, sab saaf bata denge.
+              </p>
+            </div>
+            <a
+              href={`https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hello Noor Computers, I want to buy a laptop. Please tell me about Cash on Delivery and payment options.")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary px-6 py-3 text-sm"
+            >
+              <MessageCircle size={15} /> WhatsApp par poochein
             </a>
           </div>
         </div>
@@ -220,6 +354,26 @@ export function Contact() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="section container-x pt-0">
+        <div className="mx-auto max-w-3xl">
+          <span className="eyebrow">Common questions</span>
+          <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+            Buying, COD aur delivery ke sawal
+          </h2>
+          <div className="mt-6 grid gap-3">
+            {FAQS.map(({ q, a }) => (
+              <details key={q} className="card group p-5">
+                <summary className="cursor-pointer list-none font-display font-bold marker:hidden">
+                  {q}
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-ink/60">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

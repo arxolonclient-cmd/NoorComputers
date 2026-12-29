@@ -120,7 +120,7 @@ export function About() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/50" />
         <div className="container-x relative">
-          <span className="eyebrow text-neon">About Noor Computers</span>
+          <span className="eyebrow text-neon">Company · About Noor Computers</span>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight md:text-5xl">
             Premium laptops, honest prices.
           </h1>
@@ -358,7 +358,7 @@ export function About() {
           <Link to="/shop" className="btn-primary px-7 py-3.5">
             Shop All Laptops
           </Link>
-          <Link to="/contact" className="btn-outline px-7 py-3.5">
+          <Link to="/store" className="btn-outline px-7 py-3.5">
             Talk to {settings.storeName}
           </Link>
         </div>
