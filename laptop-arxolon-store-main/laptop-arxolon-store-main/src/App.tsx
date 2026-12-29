@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
+import Snowfall from "./components/Snowfall";
 import Toasts from "./components/Toasts";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -55,6 +56,7 @@ function StoreShell() {
       </main>
       {!isAdmin && <Footer />}
       {!isAdmin && <CartDrawer />}
+      {!isAdmin && <Snowfall />}
       <Toasts />
     </div>
   );
