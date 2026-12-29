@@ -2,8 +2,8 @@
 /* Small formatting helpers                                            */
 /* ------------------------------------------------------------------ */
 
-export function formatPKR(value: number): string {
-  return `Rs ${Math.round(value).toLocaleString("en-US")}`;
+export function formatPrice(value: number): string {
+  return `₹${Math.round(value).toLocaleString("en-IN")}`;
 }
 
 export function formatDate(ts: number): string {
