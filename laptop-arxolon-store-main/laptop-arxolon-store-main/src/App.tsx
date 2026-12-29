@@ -17,6 +17,8 @@ import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
+import Sell from "./pages/Sell";
+import Repair from "./pages/Repair";
 import Admin from "./pages/admin/Admin";
 import NotFound from "./pages/NotFound";
 
@@ -49,6 +51,9 @@ function StoreShell() {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/about" element={<About />} />
+          <Route path="/sell" element={<Sell />} />
+          <Route path="/repair" element={<Repair />} />
+          <Route path="/store" element={<Contact />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
