@@ -17,7 +17,7 @@ export interface Product {
   name: string;
   brand: string;
   category: string;
-  /** Original (list) price in PKR */
+  /** Price in ₹ (INR), as listed in the shop */
   price: number;
   /** Discount percentage, 0–90 */
   discount: number;
@@ -68,7 +68,7 @@ export interface CustomerInfo {
   city: string;
 }
 
-export type PaymentMethod = "cod" | "bank" | "jazzcash";
+export type PaymentMethod = "whatsapp";
 
 export interface Order {
   id: string;
