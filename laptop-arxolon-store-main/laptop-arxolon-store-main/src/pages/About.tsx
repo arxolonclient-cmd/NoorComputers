@@ -13,23 +13,23 @@ import { getSettings } from "../api/store";
 const VALUES = [
   {
     icon: BadgeCheck,
-    title: "Genuine or nothing",
-    text: "We source directly from authorised distributors. Every serial number is verifiable, every box factory sealed.",
+    title: "Quality tested",
+    text: "Every premium refurbished and imported laptop is quality-tested before it is sold.",
   },
   {
     icon: Handshake,
     title: "Honest advice",
-    text: "If a cheaper laptop fits your needs better, we'll tell you. We build relationships, not one-time sales.",
+    text: "If a cheaper laptop fits your needs better, we will tell you. Simple words, no pressure.",
   },
   {
     icon: HeartHandshake,
     title: "After-sale care",
-    text: "Warranty claims are handled by our own team — you never get sent in circles between service centres.",
+    text: "Genuine accessories and reliable customer support after your purchase.",
   },
   {
     icon: Target,
     title: "Fair pricing",
-    text: "Market-checked prices every week. Find it cheaper elsewhere? We'll match it.",
+    text: "One clear price on every laptop, so you can decide easily.",
   },
 ];
 
@@ -41,21 +41,21 @@ export function About() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-ink py-16 text-white md:py-24">
         <img
-          src="/images/about.jpg"
+          src="/images/store-visit.jpg"
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full object-cover opacity-30"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-ink/50" />
         <div className="container-x relative">
-          <span className="eyebrow text-neon">About Arxolon</span>
+          <span className="eyebrow text-neon">About Noor Computers</span>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight md:text-5xl">
-            We sell laptops we'd use ourselves.
+            Premium laptops, honest prices.
           </h1>
           <p className="mt-4 max-w-xl text-white/65">
-            From a small counter in Lahore to thousands of happy customers
-            nationwide — Arxolon was built on one promise: genuine machines,
-            fair prices, real support.
+            Noor Computers is Mumbai&apos;s trusted destination for premium
+            refurbished &amp; imported laptops, located at Phoenix Paragon
+            Plaza, Kurla West.
           </p>
         </div>
       </section>
@@ -66,15 +66,15 @@ export function About() {
           <div className="relative">
             <div className="overflow-hidden rounded-3xl">
               <img
-                src="/images/setup.jpg"
-                alt="Arxolon workspace"
+                src="/images/about-store.jpg"
+                alt="Noor Computers laptop"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
             <div className="absolute -bottom-6 -right-2 hidden rounded-2xl bg-accent px-6 py-5 text-white shadow-2xl md:block">
-              <p className="font-display text-3xl font-bold">10+</p>
+              <p className="font-display text-3xl font-bold">4.9★</p>
               <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
-                Years of trade
+                Google rating
               </p>
             </div>
           </div>
@@ -82,26 +82,23 @@ export function About() {
           <div>
             <span className="eyebrow">Our story</span>
             <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-              A store built for people who were tired of being misled
+              A store built on trust
             </h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-ink/65 md:text-base">
               <p>
-                Most laptop shoppers in Pakistan have the same story: they walk
-                into a shop, get pushed whatever has the highest margin, and find
-                out later it was an imported refurbished unit. Arxolon exists
-                because we lived that too.
+                Buying a refurbished laptop should be simple. At Noor
+                Computers, every machine is <strong className="text-ink">quality-tested</strong> and
+                sold with warranty support and genuine accessories.
               </p>
               <p>
-                We started with a simple rule — <strong className="text-ink">sell only what we
-                would buy for our own family</strong>. Brand-new sealed stock,
-                official warranty, transparent pricing and post-sale support that
-                actually picks up the phone.
+                Students, office users and professionals across Mumbai choose
+                us for premium HP, Dell and Lenovo laptops at honest prices —
+                rated <strong className="text-ink">4.9 stars from 91 Google reviews</strong>.
               </p>
               <p>
-                Today students, engineers, gaming squads and businesses across
-                Pakistan order from us with confidence — because every order goes
-                through the same checklist, whether it's worth 180,000 or
-                1,500,000 rupees.
+                Visit us at UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri
+                Marg, Kurla West, Mumbai, or message us on WhatsApp and we will
+                help you pick the right laptop in simple words.
               </p>
             </div>
             <Link to="/shop" className="btn-primary mt-7 px-7 py-3.5">
@@ -115,10 +112,10 @@ export function About() {
       <section className="bg-white py-14">
         <div className="container-x grid grid-cols-2 gap-6 md:grid-cols-4">
           {[
-            ["5,000+", "Laptops delivered"],
-            ["4.9/5", "Average rating"],
-            ["100%", "Genuine stock"],
-            ["48 hrs", "Service turnaround"],
+            ["4.9/5", "Google rating"],
+            ["91", "Google reviews"],
+            ["21", "Laptops listed"],
+            ["Kurla", "Mumbai store"],
           ].map(([value, label]) => (
             <div key={label} className="border-l-4 border-accent pl-5">
               <p className="font-display text-3xl font-bold md:text-4xl">{value}</p>
@@ -135,7 +132,7 @@ export function About() {
         <div className="mx-auto max-w-2xl text-center">
           <span className="eyebrow">Why trust us</span>
           <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-            The Arxolon standard
+            The Noor Computers standard
           </h2>
         </div>
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
@@ -160,15 +157,15 @@ export function About() {
           <div className="lg:col-span-1">
             <span className="eyebrow text-neon">Peace of mind</span>
             <h2 className="mt-2 font-display text-3xl font-bold">
-              Warranty & returns, without the fine print
+              Warranty & support, without the fine print
             </h2>
           </div>
           <div className="grid gap-5 lg:col-span-2 sm:grid-cols-2">
             {[
-              [ShieldCheck, "1-Year Official Warranty", "Every laptop carries full manufacturer warranty with local service coverage."],
-              [Lightbulb, "7-Day Easy Return", "Not the right machine? Return it within 7 days in original condition."],
-              [BadgeCheck, "Pre-shipment QC", "Battery health, screen, keyboard and ports are tested before dispatch."],
-              [Handshake, "Dedicated Support", "One WhatsApp number for order updates, claims and accessories."],
+              [ShieldCheck, "Warranty Available", "Laptops come with warranty support — confirm the exact duration for your model with the shop."],
+              [Lightbulb, "Simple Advice", "Not technical? Tell us your budget and we will suggest the right laptop in simple words."],
+              [BadgeCheck, "Quality Tested", "Every laptop is quality-tested before it is sold."],
+              [Handshake, "Dedicated Support", "Call or WhatsApp +91 84548 04048 for stock, warranty and accessories."],
             ].map(([Icon, title, text]) => {
               const I = Icon as typeof ShieldCheck;
               return (

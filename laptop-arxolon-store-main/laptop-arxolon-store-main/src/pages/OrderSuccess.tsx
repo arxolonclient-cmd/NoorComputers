@@ -1,13 +1,11 @@
 import { Link, useParams } from "react-router-dom";
 import { CheckCircle2, Package, Truck, MapPin, Phone, Mail } from "lucide-react";
 import { getOrder, getSettings } from "../api/store";
-import { formatPKR, formatDateTime } from "../lib/format";
+import { formatPrice, formatDateTime } from "../lib/format";
 import type { PaymentMethod } from "../types";
 
 const PAYMENT_LABEL: Record<PaymentMethod, string> = {
-  cod: "Cash on Delivery",
-  bank: "Bank Transfer",
-  jazzcash: "JazzCash",
+  whatsapp: "Confirm on WhatsApp",
 };
 
 export function OrderSuccess() {
@@ -36,11 +34,11 @@ export function OrderSuccess() {
             <CheckCircle2 size={32} />
           </div>
           <h1 className="mt-4 font-display text-2xl font-bold md:text-3xl">
-            Order confirmed!
+            Enquiry sent!
           </h1>
           <p className="mt-2 text-sm text-white/60">
             Thank you, {order.customer.name.split(" ")[0]} — our team will call
-            you shortly to confirm delivery.
+            you shortly to confirm stock, delivery and payment.
           </p>
           <span className="mt-4 inline-block rounded-full border border-white/20 bg-white/10 px-5 py-2 font-display text-lg font-bold tracking-wide">
             {order.id}
@@ -67,7 +65,7 @@ export function OrderSuccess() {
                   <div className="min-w-0 flex-1">
                     <p className="text-clamp-2 text-xs font-bold leading-snug">{i.name}</p>
                     <p className="text-xs text-ink/50">
-                      {i.qty} × {formatPKR(i.salePrice)}
+                      {i.qty} × {formatPrice(i.salePrice)}
                     </p>
                   </div>
                 </li>
@@ -78,7 +76,7 @@ export function OrderSuccess() {
           <div className="space-y-4">
             <div>
               <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-ink/50">
-                <MapPin size={15} className="text-accent" /> Delivery
+                <MapPin size={15} className="text-accent" /> Your details
               </h2>
               <p className="mt-2 text-sm leading-relaxed">
                 {order.customer.name}
@@ -98,16 +96,10 @@ export function OrderSuccess() {
                 <span className="text-ink/55">Payment</span>
                 <span className="font-bold">{PAYMENT_LABEL[order.paymentMethod]}</span>
               </div>
-              <div className="mt-2 flex justify-between">
-                <span className="text-ink/55">Delivery fee</span>
-                <span className="font-bold">
-                  {order.deliveryFee === 0 ? "FREE" : formatPKR(order.deliveryFee)}
-                </span>
-              </div>
               <div className="mt-2 flex justify-between border-t border-ink/10 pt-2">
                 <span className="font-bold">Total</span>
                 <span className="font-display text-lg font-bold text-accent">
-                  {formatPKR(order.total)}
+                  {formatPrice(order.total)}
                 </span>
               </div>
             </div>

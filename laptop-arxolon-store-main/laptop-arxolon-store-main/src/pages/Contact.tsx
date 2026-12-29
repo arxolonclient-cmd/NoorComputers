@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Clock, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { addMessage, getSettings } from "../api/store";
 import { useToast } from "../store/toast";
 
@@ -47,7 +47,7 @@ export function Contact() {
   const infoCards = [
     { icon: Phone, label: "Call us", value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, "")}` },
     { icon: MessageCircle, label: "WhatsApp", value: settings.whatsapp, href: `https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}` },
-    { icon: Mail, label: "Email", value: settings.email, href: `mailto:${settings.email}` },
+    { icon: MapPin, label: "Visit us", value: "Phoenix Paragon Plaza, Kurla West", href: "https://maps.app.goo.gl/3jyobBpFSAafdRf39?g_st=awb" },
     { icon: Clock, label: "Opening hours", value: settings.hours },
   ];
 
@@ -62,7 +62,7 @@ export function Contact() {
           </h1>
           <p className="mt-4 max-w-xl text-white/60">
             Ask about stock, pricing, warranty or get a free laptop
-            recommendation — usually within an hour during shop hours.
+            recommendation on call or WhatsApp.
           </p>
         </div>
       </section>
@@ -107,7 +107,7 @@ export function Contact() {
             <div className="card mt-4 overflow-hidden">
               <div className="relative">
                 <img
-                  src="/images/setup.jpg"
+                  src="/images/contact-store.jpg"
                   alt="Our store"
                   className="aspect-[16/9] w-full object-cover"
                 />
@@ -116,7 +116,7 @@ export function Contact() {
                   <p className="flex items-center gap-2 text-sm font-bold">
                     <MapPin size={16} className="text-neon" /> Visit our outlet
                   </p>
-                  <p className="mt-1 text-xs text-white/75">{settings.address}</p>
+                  <a href="https://maps.app.goo.gl/3jyobBpFSAafdRf39?g_st=awb" target="_blank" rel="noreferrer" className="mt-1 block text-xs text-white/75 underline-offset-2 hover:underline">{settings.address} — Open in Google Maps</a>
                 </div>
               </div>
             </div>
@@ -168,7 +168,7 @@ export function Contact() {
                   className="input"
                   value={form.phone}
                   onChange={(e) => update("phone")(e.target.value)}
-                  placeholder="0300 1234567"
+                  placeholder="+91 98765 43210"
                 />
               </div>
               <div>

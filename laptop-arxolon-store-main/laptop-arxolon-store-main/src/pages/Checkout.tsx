@@ -1,18 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Check, Landmark, Banknote, Smartphone, ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
-import { placeOrder, getSettings } from "../api/store";
+import { placeOrder } from "../api/store";
 import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
-import { cx, formatPKR } from "../lib/format";
-import type { PaymentMethod } from "../types";
+import { formatPrice } from "../lib/format";
 
-const PAYMENTS: { id: PaymentMethod; label: string; icon: typeof Banknote; hint: string }[] = [
-  { id: "cod", label: "Cash on Delivery", icon: Banknote, hint: "Pay when your laptop arrives" },
-  { id: "bank", label: "Bank Transfer", icon: Landmark, hint: "Transfer to our account" },
-  { id: "jazzcash", label: "JazzCash", icon: Smartphone, hint: "Instant mobile transfer" },
-];
 
 interface Errors {
   [key: string]: string;
@@ -24,7 +18,6 @@ export function Checkout() {
   const user = useAuth((s) => s.user);
   const pushToast = useToast((s) => s.push);
   const navigate = useNavigate();
-  const settings = getSettings();
 
   const [form, setForm] = useState({
     name: user?.name ?? "",
@@ -34,13 +27,11 @@ export function Checkout() {
     city: "",
     notes: "",
   });
-  const [payment, setPayment] = useState<PaymentMethod>("cod");
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
 
   const subtotal = cartSubtotal(items);
-  const deliveryFee = subtotal >= settings.freeDeliveryOver ? 0 : settings.deliveryFee;
-  const total = subtotal + deliveryFee;
+  const total = subtotal;
 
   const set = (key: keyof typeof form) => (value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -53,7 +44,7 @@ export function Checkout() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       e.email = "Enter a valid email address.";
     if (!/^[+\d][\d\s-]{9,}$/.test(form.phone.trim()))
-      e.phone = "Enter a valid phone number (e.g. 0300 1234567).";
+      e.phone = "Enter a valid phone number (e.g. +91 98765 43210).";
     if (form.address.trim().length < 10)
       e.address = "Enter your full delivery address.";
     if (!form.city.trim()) e.city = "Enter your city.";
@@ -90,7 +81,7 @@ export function Checkout() {
         address: form.address.trim(),
         city: form.city.trim(),
       },
-      paymentMethod: payment,
+      paymentMethod: "whatsapp",
       notes: form.notes.trim() || undefined,
     });
     setSubmitting(false);
@@ -116,8 +107,6 @@ export function Checkout() {
     );
   }
 
-  const selectedPayment = PAYMENTS.find((p) => p.id === payment)!;
-
   return (
     <div className="container-x py-8 md:py-12">
       <nav className="flex items-center gap-1.5 text-xs font-semibold text-ink/45">
@@ -129,7 +118,7 @@ export function Checkout() {
       </nav>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold md:text-4xl">Checkout</h1>
+        <h1 className="font-display text-3xl font-bold md:text-4xl">Order Enquiry</h1>
         <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
           <ShieldCheck size={15} /> Guest checkout — your details are only used
           for this order
@@ -149,7 +138,7 @@ export function Checkout() {
                   className="input"
                   value={form.name}
                   onChange={(e) => set("name")(e.target.value)}
-                  placeholder="Ali Khan"
+                  placeholder="Your full name"
                 />
                 {errors.name && <p className="field-error">{errors.name}</p>}
               </div>
@@ -161,7 +150,7 @@ export function Checkout() {
                   className="input"
                   value={form.email}
                   onChange={(e) => set("email")(e.target.value)}
-                  placeholder="ali@example.com"
+                  placeholder="you@example.com"
                 />
                 {errors.email && <p className="field-error">{errors.email}</p>}
               </div>
@@ -172,7 +161,7 @@ export function Checkout() {
                   className="input"
                   value={form.phone}
                   onChange={(e) => set("phone")(e.target.value)}
-                  placeholder="0300 1234567"
+                  placeholder="+91 98765 43210"
                 />
                 {errors.phone && <p className="field-error">{errors.phone}</p>}
               </div>
@@ -184,17 +173,17 @@ export function Checkout() {
                   className="input"
                   value={form.city}
                   onChange={(e) => set("city")(e.target.value)}
-                  placeholder="Lahore"
+                  placeholder="Mumbai"
                 />
                 <datalist id="city-list">
-                  {["Lahore", "Karachi", "Islamabad", "Rawalpindi", "Faisalabad", "Multan", "Peshawar", "Quetta", "Sialkot", "Gujranwala"].map((c) => (
+                  {["Mumbai", "Thane", "Navi Mumbai", "Pune"].map((c) => (
                     <option key={c} value={c} />
                   ))}
                 </datalist>
                 {errors.city && <p className="field-error">{errors.city}</p>}
               </div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="co-address">Delivery Address *</label>
+                <label className="label" htmlFor="co-address">Your Address *</label>
                 <input
                   id="co-address"
                   className="input"
@@ -212,63 +201,22 @@ export function Checkout() {
                   className="input resize-none"
                   value={form.notes}
                   onChange={(e) => set("notes")(e.target.value)}
-                  placeholder="Preferred delivery time, colour preference, questions…"
+                  placeholder="Any questions about this laptop? Preferred time to call…"
                 />
               </div>
             </div>
           </section>
 
           <section className="rounded-2xl border border-ink/8 bg-white p-6">
-            <h2 className="font-display text-lg font-bold">2. Payment Method</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {PAYMENTS.map(({ id, label, icon: Icon, hint }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setPayment(id)}
-                  className={cx(
-                    "rounded-xl border p-4 text-left transition",
-                    payment === id
-                      ? "border-accent bg-accent/5 ring-2 ring-accent/25"
-                      : "border-ink/10 hover:border-ink/25"
-                  )}
-                >
-                  <div className="flex items-center justify-between">
-                    <Icon size={20} className={payment === id ? "text-accent" : "text-ink/50"} />
-                    {payment === id && (
-                      <span className="grid h-5 w-5 place-items-center rounded-full bg-accent text-white">
-                        <Check size={12} />
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-2 text-sm font-bold">{label}</p>
-                  <p className="mt-0.5 text-xs text-ink/50">{hint}</p>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-4 rounded-xl bg-paper p-4 text-xs font-semibold leading-relaxed text-ink/65">
-              {payment === "bank" && (
-                <>
-                  Transfer to <strong>{settings.bankTitle}</strong> — Account:{" "}
-                  <strong>{settings.bankAccount}</strong>. Send the screenshot on
-                  WhatsApp after ordering.
-                </>
-              )}
-              {payment === "jazzcash" && (
-                <>
-                  Send <strong>{formatPKR(total)}</strong> to JazzCash{" "}
-                  <strong>{settings.jazzcashNumber}</strong> and share the
-                  confirmation screenshot.
-                </>
-              )}
-              {payment === "cod" && (
-                <>
-                  Pay <strong>{formatPKR(total)}</strong> in cash when your order
-                  arrives. Please keep the exact amount ready.
-                </>
-              )}
-            </div>
+            <h2 className="font-display text-lg font-bold">2. Confirm on WhatsApp</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/60">
+              No online payment needed here. Send this enquiry and the shop will
+              confirm stock, delivery and payment with you on WhatsApp
+              (+91 84548 04048), or visit us in Kurla, Mumbai.
+            </p>
+            <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-outline mt-4 px-5 py-2.5 text-sm">
+              <MessageCircle size={15} /> Chat on WhatsApp
+            </a>
           </section>
         </div>
 
@@ -289,7 +237,7 @@ export function Checkout() {
                   <div className="min-w-0 flex-1">
                     <p className="text-clamp-2 text-xs font-bold leading-snug">{i.name}</p>
                     <p className="mt-0.5 text-xs text-ink/50">
-                      {formatPKR(i.salePrice * i.qty)}
+                      {formatPrice(i.salePrice * i.qty)}
                     </p>
                   </div>
                 </li>
@@ -299,29 +247,20 @@ export function Checkout() {
             <dl className="mt-4 space-y-2.5 border-t border-ink/8 pt-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-ink/55">Subtotal</dt>
-                <dd className="font-bold">{formatPKR(subtotal)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-ink/55">Delivery</dt>
-                <dd className="font-bold">
-                  {deliveryFee === 0 ? <span className="text-success">FREE</span> : formatPKR(deliveryFee)}
-                </dd>
+                <dd className="font-bold">{formatPrice(subtotal)}</dd>
               </div>
               <div className="flex justify-between border-t border-ink/8 pt-3">
                 <dt className="font-display text-base font-bold">Total</dt>
-                <dd className="font-display text-xl font-bold text-accent">{formatPKR(total)}</dd>
+                <dd className="font-display text-xl font-bold text-accent">{formatPrice(total)}</dd>
               </div>
             </dl>
 
             <button type="submit" disabled={submitting} className="btn-primary mt-5 w-full py-3.5">
-              {submitting ? "Placing order…" : `Place Order · ${formatPKR(total)}`}
+              {submitting ? "Sending enquiry…" : `Send Enquiry · ${formatPrice(total)}`}
               <ArrowRight size={16} />
             </button>
 
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-ink/45">
-              By placing this order you agree to our return & warranty policy.{" "}
-              {selectedPayment.label} selected.
-            </p>
+            <p className="mt-3 text-center text-[11px] leading-relaxed text-ink/45">The shop will confirm stock, delivery and payment on WhatsApp.</p>
           </div>
         </aside>
       </form>

@@ -56,7 +56,7 @@ export function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Save your details, track orders and get deal alerts first."
+      subtitle="Save your details and track your enquiries easily."
       footer={
         <>
           Already have an account?{" "}
@@ -99,7 +99,7 @@ export function Register() {
               className="input"
               value={form.phone}
               onChange={(e) => update("phone")(e.target.value)}
-              placeholder="0300 1234567"
+              placeholder="+91 98765 43210"
               required
             />
           </div>
@@ -120,7 +120,7 @@ export function Register() {
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/40 transition hover:text-ink"
+              className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-ink/40 transition hover:text-ink"
               aria-label="Toggle password visibility"
             >
               {showPw ? <EyeOff size={17} /> : <Eye size={17} />}

@@ -38,8 +38,8 @@ export function Login() {
       subtitle="Sign in to view your orders and speed through checkout."
       footer={
         <>
-          New to Arxolon?{" "}
-          <Link to="/register" className="font-bold text-accent hover:underline">
+          New to Noor Computers?{" "}
+          <Link to="/register" className="inline-flex min-h-10 items-center font-bold text-accent hover:underline">
             Create an account
           </Link>
         </>
@@ -74,7 +74,7 @@ export function Login() {
             <button
               type="button"
               onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/40 transition hover:text-ink"
+              className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center text-ink/40 transition hover:text-ink"
               aria-label="Toggle password visibility"
             >
               {showPw ? <EyeOff size={17} /> : <Eye size={17} />}
@@ -83,11 +83,11 @@ export function Login() {
         </div>
 
         <div className="flex items-center justify-between text-sm">
-          <label className="flex cursor-pointer items-center gap-2 font-semibold text-ink/60">
-            <input type="checkbox" defaultChecked className="h-4 w-4 accent-accent" />
+          <label className="flex min-h-10 cursor-pointer items-center gap-2 font-semibold text-ink/60">
+            <input type="checkbox" defaultChecked className="h-5 w-5 accent-accent" />
             Keep me signed in
           </label>
-          <Link to="/forgot-password" className="font-bold text-accent hover:underline">
+          <Link to="/forgot-password" className="inline-flex min-h-10 items-center font-bold text-accent hover:underline">
             Forgot password?
           </Link>
         </div>

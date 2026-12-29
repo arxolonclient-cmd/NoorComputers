@@ -2,8 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Minus, Plus, ShoppingBag, Trash2, ArrowRight, ShieldCheck } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
 import { useToast } from "../store/toast";
-import { formatPKR } from "../lib/format";
-import { getSettings } from "../api/store";
+import { formatPrice } from "../lib/format";
 
 export function Cart() {
   const items = useCart((s) => s.items);
@@ -11,11 +10,9 @@ export function Cart() {
   const remove = useCart((s) => s.remove);
   const pushToast = useToast((s) => s.push);
   const navigate = useNavigate();
-  const settings = getSettings();
 
   const subtotal = cartSubtotal(items);
-  const deliveryFee = subtotal >= settings.freeDeliveryOver || subtotal === 0 ? 0 : settings.deliveryFee;
-  const total = subtotal + deliveryFee;
+  const total = subtotal;
 
   return (
     <div className="container-x py-8 md:py-12">
@@ -66,16 +63,9 @@ export function Cart() {
                   >
                     {item.name}
                   </Link>
-                  <p className="mt-1 text-xs text-ink/50">
-                    Unit price: {formatPKR(item.salePrice)}
-                    {item.price > item.salePrice && (
-                      <span className="ml-2 line-through text-ink/35">
-                        {formatPKR(item.price)}
-                      </span>
-                    )}
-                  </p>
+                  <p className="mt-1 text-xs text-ink/50">Delivery &amp; payment will be confirmed by the shop on WhatsApp.</p>
                   <p className="mt-1 text-xs font-semibold text-success">
-                    {item.stock <= 5 ? `Only ${item.stock} left in stock` : "In stock"}
+                    "Available — confirm on WhatsApp"
                   </p>
                 </div>
 
@@ -83,7 +73,7 @@ export function Cart() {
                   <div className="flex items-center gap-1 rounded-full border border-ink/10">
                     <button
                       onClick={() => setQty(item.productId, item.qty - 1)}
-                      className="grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
+                      className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
                       aria-label="Decrease"
                     >
                       <Minus size={14} />
@@ -97,7 +87,7 @@ export function Cart() {
                         }
                         setQty(item.productId, item.qty + 1);
                       }}
-                      className="grid h-9 w-9 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
+                      className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
                       aria-label="Increase"
                     >
                       <Plus size={14} />
@@ -105,7 +95,7 @@ export function Cart() {
                   </div>
 
                   <span className="w-28 text-right font-display text-lg font-bold">
-                    {formatPKR(item.salePrice * item.qty)}
+                    {formatPrice(item.salePrice * item.qty)}
                   </span>
 
                   <button
@@ -113,7 +103,7 @@ export function Cart() {
                       remove(item.productId);
                       pushToast(`Removed "${item.name}".`, "info");
                     }}
-                    className="grid h-9 w-9 place-items-center rounded-full text-ink/40 transition hover:bg-deal/10 hover:text-deal"
+                    className="grid h-10 w-10 place-items-center rounded-full text-ink/40 transition hover:bg-deal/10 hover:text-deal"
                     aria-label="Remove"
                   >
                     <Trash2 size={16} />
@@ -138,28 +128,12 @@ export function Cart() {
               <dl className="mt-4 space-y-3 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-ink/55">Subtotal</dt>
-                  <dd className="font-bold">{formatPKR(subtotal)}</dd>
+                  <dd className="font-bold">{formatPrice(subtotal)}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink/55">Delivery</dt>
-                  <dd className="font-bold">
-                    {deliveryFee === 0 ? (
-                      <span className="text-success">FREE</span>
-                    ) : (
-                      formatPKR(deliveryFee)
-                    )}
-                  </dd>
-                </div>
-                {deliveryFee > 0 && (
-                  <p className="rounded-lg bg-accent/8 p-2.5 text-xs font-semibold text-accent-dark">
-                    Add {formatPKR(settings.freeDeliveryOver - subtotal)} more for
-                    free delivery.
-                  </p>
-                )}
                 <div className="flex justify-between border-t border-ink/8 pt-3">
                   <dt className="font-display text-base font-bold">Total</dt>
                   <dd className="font-display text-xl font-bold text-accent">
-                    {formatPKR(total)}
+                    {formatPrice(total)}
                   </dd>
                 </div>
               </dl>
@@ -172,7 +146,7 @@ export function Cart() {
               </button>
 
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {["COD", "Bank Transfer", "JazzCash"].map((m) => (
+                {["WhatsApp enquiry", "Visit Kurla store"].map((m) => (
                   <span key={m} className="badge bg-paper text-ink/55">{m}</span>
                 ))}
               </div>

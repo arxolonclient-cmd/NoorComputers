@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { ClipboardList, Loader2, Mail, Search } from "lucide-react";
 import { listOrdersByEmail } from "../api/store";
 import { useAuth } from "../store/auth";
-import { formatPKR, formatDate, cx } from "../lib/format";
+import { formatPrice, formatDate, cx } from "../lib/format";
 import type { Order, OrderStatus } from "../types";
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
   Pending: "bg-gold/15 text-gold",
   Confirmed: "bg-accent/12 text-accent",
-  Packed: "bg-purple-100 text-purple-600",
+  Packed: "bg-accent/10 text-accent-dark",
   Shipped: "bg-neon/15 text-teal-600",
   Delivered: "bg-success/12 text-success",
   Cancelled: "bg-deal/12 text-deal",
@@ -89,7 +89,7 @@ function OrderCard({ order }: { order: Order }) {
             </p>
             <span className="text-sm text-ink/50">×{i.qty}</span>
             <span className="w-24 text-right text-sm font-bold">
-              {formatPKR(i.salePrice * i.qty)}
+              {formatPrice(i.salePrice * i.qty)}
             </span>
           </li>
         ))}
@@ -104,7 +104,7 @@ function OrderCard({ order }: { order: Order }) {
           <p>Payment: <strong className="uppercase">{order.paymentMethod}</strong></p>
         </div>
         <p className="font-display text-lg font-bold">
-          Total: <span className="text-accent">{formatPKR(order.total)}</span>
+          Total: <span className="text-accent">{formatPrice(order.total)}</span>
         </p>
       </div>
     </div>

@@ -16,7 +16,7 @@ import { getProduct, listProducts } from "../api/store";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
-import { cx, formatPKR, salePriceOf } from "../lib/format";
+import { cx, formatPrice } from "../lib/format";
 import ProductCard from "../components/ProductCard";
 
 const SPEC_LABELS: Record<string, string> = {
@@ -66,7 +66,6 @@ export function ProductDetail() {
     );
   }
 
-  const salePrice = salePriceOf(product.price, product.discount);
   const outOfStock = product.stock <= 0;
   const specEntries = Object.entries(product.specs).filter(([, v]) => !!v);
 
@@ -114,16 +113,6 @@ export function ProductDetail() {
         <div className="relative">
           <div className="flex gap-3">
             <div className="group relative aspect-square flex-1 overflow-hidden rounded-3xl border border-ink/8 bg-gradient-to-b from-white to-paper">
-              {product.discount > 0 && (
-                <span className="badge absolute left-4 top-4 z-10 bg-deal text-white shadow-lg shadow-deal/30">
-                  -{product.discount}%
-                </span>
-              )}
-              {product.deal && (
-                <span className="badge absolute right-4 top-4 z-10 bg-gold text-ink">
-                  Hot Deal
-                </span>
-              )}
               <img
                 src={product.image}
                 alt={product.name}
@@ -133,9 +122,9 @@ export function ProductDetail() {
           </div>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {[
-              ["Zap", "Brand New Sealed"],
-              ["ShieldCheck", "Official Warranty"],
-              ["Truck", "Fast Delivery"],
+              ["Zap", "Quality Tested"],
+              ["ShieldCheck", "Warranty Available"],
+              ["Truck", "Kurla, Mumbai Store"],
             ].map(([Icon, label]) => {
               const I = Icon === "Zap" ? Zap : Icon === "ShieldCheck" ? ShieldCheck : Truck;
               return (
@@ -156,11 +145,6 @@ export function ProductDetail() {
           <div className="flex items-center gap-3">
             <span className="badge bg-accent/10 text-accent">{product.brand}</span>
             <span className="badge bg-paper text-ink/60">{product.category}</span>
-            {product.stock > 0 && product.stock <= 5 && (
-              <span className="badge bg-deal/10 text-deal">
-                Only {product.stock} left
-              </span>
-            )}
           </div>
 
           <h1 className="mt-3 font-display text-3xl font-bold leading-tight md:text-4xl">
@@ -170,46 +154,22 @@ export function ProductDetail() {
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <span className="flex items-center gap-1 text-sm font-bold">
               <Star size={15} className="fill-gold text-gold" />
-              {product.rating?.toFixed(1) ?? "4.7"}
+              4.9
             </span>
-            <span className="text-sm text-ink/45">
-              {product.reviews ?? 0} verified reviews
-            </span>
-            <span
-              className={cx(
-                "flex items-center gap-1.5 text-sm font-bold",
-                outOfStock ? "text-deal" : "text-success"
-              )}
-            >
-              <span
-                className={cx(
-                  "h-2 w-2 rounded-full",
-                  outOfStock ? "bg-deal" : "bg-success"
-                )}
-              />
-              {outOfStock ? "Out of stock" : "In stock"}
+            <span className="text-sm text-ink/45">91 Google reviews for Noor Computers</span>
+            <span className={cx("flex items-center gap-1.5 text-sm font-bold", outOfStock ? "text-deal" : "text-success")}>
+              <span className={cx("h-2 w-2 rounded-full", outOfStock ? "bg-deal" : "bg-success")} />
+              {outOfStock ? "Out of stock" : "Available — confirm on WhatsApp"}
             </span>
           </div>
 
           {/* Price */}
           <div className="mt-5 rounded-2xl border border-ink/8 bg-white p-5">
             <div className="flex flex-wrap items-end gap-3">
-              <span className="font-display text-4xl font-bold">
-                {formatPKR(salePrice)}
-              </span>
-              {product.discount > 0 && (
-                <>
-                  <span className="pb-1.5 text-lg text-ink/40 line-through">
-                    {formatPKR(product.price)}
-                  </span>
-                  <span className="badge mb-1.5 bg-success/10 text-success">
-                    Save {formatPKR(product.price - salePrice)}
-                  </span>
-                </>
-              )}
+              <span className="font-display text-4xl font-bold">{formatPrice(product.price)}</span>
             </div>
             <p className="mt-1 text-xs font-semibold text-ink/45">
-              Inclusive of all taxes · {product.discount > 0 ? `${product.discount}% off today` : "Best market price"}
+              One clear price. Please confirm current stock on WhatsApp before ordering.
             </p>
 
             {/* Qty + actions */}
@@ -255,9 +215,9 @@ export function ProductDetail() {
           {/* Perks */}
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {[
-              [Truck, "Free delivery over Rs 250,000"],
-              [Wallet, "Cash on Delivery available"],
-              [ShieldCheck, "7-day easy return"],
+              [Truck, "Visit us in Kurla, Mumbai"],
+              [Wallet, "Payment confirmed with shop"],
+              [ShieldCheck, "Warranty available"],
             ].map(([Icon, label], i) => {
               const I = Icon as typeof Truck;
               return (
@@ -307,7 +267,7 @@ export function ProductDetail() {
                   In the box
                 </th>
                 <td className="px-5 py-3.5 font-semibold">
-                  Laptop, Charger, Original Box, Warranty Card
+                  Please confirm with the shop on WhatsApp
                 </td>
               </tr>
             </tbody>

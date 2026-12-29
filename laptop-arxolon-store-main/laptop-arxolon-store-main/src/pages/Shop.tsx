@@ -5,25 +5,22 @@ import ProductCard from "../components/ProductCard";
 import { listBrands, listCategories, listProducts } from "../api/store";
 import { cx } from "../lib/format";
 
-type SortKey = "newest" | "price-asc" | "price-desc" | "discount";
+type SortKey = "newest" | "price-asc" | "price-desc";
 
 const SORTS: { value: SortKey; label: string }[] = [
   { value: "newest", label: "Newest first" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
-  { value: "discount", label: "Biggest discount" },
 ];
 
 export function Shop() {
   const [params, setParams] = useSearchParams();
   const urlQuery = params.get("q") ?? "";
   const urlCategory = params.get("category") ?? "";
-  const urlDeals = params.get("deals") === "1";
 
   const [search, setSearch] = useState(urlQuery);
   const [brands, setBrands] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(2500000);
-  const [dealsOnly, setDealsOnly] = useState(urlDeals);
+  const [maxPrice, setMaxPrice] = useState(100000);
   const [sort, setSort] = useState<SortKey>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -53,38 +50,25 @@ export function Shop() {
     if (urlCategory)
       items = items.filter((p) => p.category === urlCategory);
     if (brands.length) items = items.filter((p) => brands.includes(p.brand));
-    if (dealsOnly) items = items.filter((p) => p.deal && p.discount > 0);
-    items = items.filter(
-      (p) => Math.round(p.price * (1 - p.discount / 100)) <= maxPrice
-    );
+    items = items.filter((p) => p.price <= maxPrice);
 
     switch (sort) {
       case "price-asc":
-        items = [...items].sort(
-          (a, b) =>
-            a.price * (1 - a.discount / 100) - b.price * (1 - b.discount / 100)
-        );
+        items = [...items].sort((a, b) => a.price - b.price);
         break;
       case "price-desc":
-        items = [...items].sort(
-          (a, b) =>
-            b.price * (1 - b.discount / 100) - a.price * (1 - a.discount / 100)
-        );
-        break;
-      case "discount":
-        items = [...items].sort((a, b) => b.discount - a.discount);
+        items = [...items].sort((a, b) => b.price - a.price);
         break;
       default:
         items = [...items].sort((a, b) => b.createdAt - a.createdAt);
     }
     return items;
-  }, [search, urlCategory, brands, dealsOnly, maxPrice, sort]);
+  }, [search, urlCategory, brands, maxPrice, sort]);
 
   const clearAll = () => {
     setSearch("");
     setBrands([]);
-    setMaxPrice(2500000);
-    setDealsOnly(false);
+    setMaxPrice(100000);
     setSort("newest");
     setParams(new URLSearchParams(), { replace: true });
   };
@@ -95,7 +79,7 @@ export function Shop() {
     );
 
   const hasActiveFilters =
-    !!search || !!urlCategory || brands.length > 0 || dealsOnly || maxPrice < 2500000;
+    !!search || !!urlCategory || brands.length > 0 || maxPrice < 100000;
 
   const filters = (
     <div className="space-y-7">
@@ -113,7 +97,7 @@ export function Shop() {
               setSearch(e.target.value);
               setUrlParam("q", e.target.value);
             }}
-            placeholder="e.g. RTX, ThinkPad…"
+            placeholder="e.g. Latitude, EliteBook…"
             className="input pl-9"
           />
         </div>
@@ -177,33 +161,20 @@ export function Shop() {
         <label className="label">
           Max price:{" "}
           <span className="text-accent">
-            Rs {maxPrice.toLocaleString("en-US")}
+            ₹{maxPrice.toLocaleString("en-IN")}
           </span>
         </label>
         <input
           type="range"
-          min={100000}
-          max={2500000}
-          step={50000}
+          min={15000}
+          max={100000}
+          step={5000}
           value={maxPrice}
           onChange={(e) => setMaxPrice(Number(e.target.value))}
           className="w-full accent-accent"
         />
       </div>
 
-      {/* Deals toggle */}
-      <label className="flex cursor-pointer items-center justify-between rounded-xl bg-deal/8 px-4 py-3 text-sm font-bold text-deal">
-        Hot deals only
-        <input
-          type="checkbox"
-          checked={dealsOnly}
-          onChange={(e) => {
-            setDealsOnly(e.target.checked);
-            setUrlParam("deals", e.target.checked ? "1" : null);
-          }}
-          className="h-4 w-4 accent-deal"
-        />
-      </label>
 
       {hasActiveFilters && (
         <button
@@ -233,16 +204,24 @@ export function Shop() {
         )}
       </nav>
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold md:text-4xl">
-            {urlCategory || (dealsOnly ? "Hot Deals" : "All Laptops")}
-          </h1>
-          <p className="mt-1.5 text-sm text-ink/55">
-            {filtered.length} laptop{filtered.length !== 1 ? "s" : ""} available
-            {search && <> for “{search}”</>}
-          </p>
+      <div className="mt-4 overflow-hidden rounded-3xl bg-gradient-to-r from-ink via-ink-700 to-accent px-6 py-7 text-white md:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-neon">Noor Computers · Kurla, Mumbai</p>
+            <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">
+              {urlCategory || "All Laptops"}
+            </h1>
+            <p className="mt-1.5 text-sm text-white/70">
+              One clear price · quality tested with warranty · happy customers across Mumbai
+              {search && <> · results for “{search}”</>}
+            </p>
+          </div>
+          <span className="badge bg-white/15 text-white">★ 4.9 on Google · 91 reviews</span>
         </div>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+        <p className="text-sm font-semibold text-ink/55">Use the filters, or simply call / WhatsApp us and we will help you choose.</p>
 
         <div className="flex items-center gap-2">
           <button
@@ -259,7 +238,7 @@ export function Shop() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="appearance-none rounded-full border border-ink/10 bg-white py-2.5 pl-9 pr-9 text-sm font-semibold outline-none transition focus:border-accent"
+              className="appearance-none rounded-full border border-ink/10 bg-white py-2.5 pl-9 pr-9 text-base lg:text-sm font-semibold outline-none transition focus:border-accent"
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -329,7 +308,7 @@ export function Shop() {
               <h2 className="font-display text-lg font-bold">Filters</h2>
               <button
                 onClick={() => setFiltersOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-full bg-paper"
+                className="grid h-10 w-10 place-items-center rounded-full bg-paper"
                 aria-label="Close filters"
               >
                 <X size={16} />
