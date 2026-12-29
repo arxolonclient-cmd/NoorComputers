@@ -19,7 +19,7 @@
     @apply font-display;
   }
   ::selection {
-    background: #2f6bff;
+    background: #f5820b;
     color: #fff;
   }
   /* Custom scrollbar */
@@ -68,7 +68,7 @@
     @apply btn border border-white/25 bg-transparent text-white hover:border-white/60 hover:bg-white/10;
   }
   .input {
-    @apply w-full min-w-0 rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-ink/35 focus:border-accent focus:ring-4 focus:ring-accent/10;
+    @apply w-full min-w-0 rounded-xl border border-ink/10 bg-white px-4 py-3 text-base lg:text-sm text-ink outline-none transition placeholder:text-ink/35 focus:border-accent focus:ring-4 focus:ring-accent/10;
   }
   .label {
     @apply mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink/60;
