@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { Clock, Facebook, Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, Facebook, Instagram, MapPin, MessageCircle, Phone, Snowflake } from "lucide-react";
 import Logo from "./Logo";
 import { getSettings } from "../api/store";
+import { useSnow } from "../store/snow";
 
 const SOCIAL_LINKS = [
   { Icon: Instagram, label: "Instagram", href: "https://www.instagram.com/noorcomputers" },
@@ -12,6 +13,8 @@ const SOCIAL_LINKS = [
 export function Footer() {
   const settings = getSettings();
   const year = new Date().getFullYear();
+  const snowOn = useSnow((s) => s.snowOn);
+  const toggleSnow = useSnow((s) => s.toggleSnow);
   return (
     <footer className="bg-ink text-white/70">
       <div className="container-x py-14 md:py-16">
@@ -72,11 +75,32 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs md:flex-row">
-          <p>© {year} {settings.storeName}. All rights reserved.</p>
+          <div className="flex flex-col items-center gap-1.5 md:items-start">
+            <p>© {year} {settings.storeName}. All rights reserved.</p>
+            <p className="text-white/50">
+              Powered by{" "}
+              <a
+                href="https://www.arxolontechnologies.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white/70 underline-offset-2 transition hover:text-neon hover:underline"
+              >
+                Arxolon Technologies
+              </a>
+            </p>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="badge border border-white/15 text-white/70">★ 4.9 on Google (91 reviews)</span>
             <span className="badge border border-white/15 text-white/70">Quality-Tested Laptops</span>
             <span className="badge border border-white/15 text-white/70">Warranty Available</span>
+            <button
+              type="button"
+              onClick={toggleSnow}
+              aria-pressed={snowOn}
+              className="badge border border-white/15 text-white/70 transition hover:border-neon hover:text-white"
+            >
+              <Snowflake size={13} /> Snow: {snowOn ? "On" : "Off"}
+            </button>
           </div>
         </div>
       </div>
