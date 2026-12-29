@@ -21,12 +21,11 @@ import { cx } from "../lib/format";
 
 const NAV = [
   { label: "Home", to: "/" },
-  { label: "All Laptops", to: "/shop" },
-  { label: "Business", to: "/shop?category=Business" },
-  { label: "Premium", to: "/shop?category=Premium" },
-  { label: "Workstation", to: "/shop?category=Workstation" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
+  { label: "Products", to: "/shop" },
+  { label: "Sell", to: "/sell" },
+  { label: "Repair", to: "/repair" },
+  { label: "Company", to: "/about" },
+  { label: "Store", to: "/store" },
 ];
 
 export function Header() {
@@ -40,6 +39,7 @@ export function Header() {
   const user = useAuth((s) => s.user);
   const pushToast = useToast((s) => s.push);
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Management modal state
   const [adminOpen, setAdminOpen] = useState(false);
@@ -50,14 +50,16 @@ export function Header() {
     e.preventDefault();
     navigate(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : "/shop");
     setMobileMenuOpen(false);
+    setSearchOpen(false);
   };
 
   const isActive = (to: string) => {
-    const [path, query] = to.split("?");
-    if (path === "/") return location.pathname === "/";
-    if (location.pathname !== path) return false;
-    if (!query) return !location.search.includes("category=");
-    return location.search.includes(query);
+    if (to === "/") return location.pathname === "/";
+    if (to === "/shop")
+      return location.pathname === "/shop" || location.pathname.startsWith("/product/");
+    if (to === "/store")
+      return location.pathname === "/store" || location.pathname === "/contact";
+    return location.pathname === to;
   };
 
   const goAdmin = () => {
@@ -124,8 +126,24 @@ export function Header() {
               />
             </form>
 
-            {/* Actions: Sign in → Cart → Manage (corner) */}
+            {/* Actions: Search → Sign in → Cart → Manage (corner) */}
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <button
+                onClick={() => {
+                  setSearchOpen(!searchOpen);
+                  setMobileMenuOpen(false);
+                }}
+                className={cx(
+                  "grid h-10 w-10 place-items-center rounded-full border transition 2xl:hidden",
+                  searchOpen
+                    ? "border-ink bg-ink text-white"
+                    : "border-ink/10 text-ink hover:border-ink/30"
+                )}
+                aria-label="Search laptops"
+                aria-expanded={searchOpen}
+              >
+                {searchOpen ? <X size={17} /> : <Search size={17} />}
+              </button>
               <Link
                 to={user ? "/orders" : "/login"}
                 className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 px-2.5 text-xs font-semibold text-ink/70 transition hover:border-ink/30 hover:text-ink sm:flex"
@@ -166,7 +184,10 @@ export function Header() {
               </button>
 
               <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                onClick={() => {
+                  setMobileMenuOpen(!mobileMenuOpen);
+                  setSearchOpen(false);
+                }}
                 className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink/30 xl:hidden"
                 aria-label="Toggle menu"
               >
@@ -174,6 +195,32 @@ export function Header() {
               </button>
             </div>
           </div>
+
+          {/* Expandable search bar (below 2xl, where the inline bar is hidden) */}
+          {searchOpen && (
+            <div className="border-t border-ink/10 bg-white/95 px-4 py-3 backdrop-blur-xl 2xl:hidden">
+              <form onSubmit={submitSearch} className="container-x relative !px-0">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
+                />
+                <input
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search laptops — try HP, Dell, ThinkPad…"
+                  className="input rounded-full py-3 pl-11 pr-24"
+                  aria-label="Search laptops"
+                />
+                <button
+                  type="submit"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-ink-700"
+                >
+                  Search
+                </button>
+              </form>
+            </div>
+          )}
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
