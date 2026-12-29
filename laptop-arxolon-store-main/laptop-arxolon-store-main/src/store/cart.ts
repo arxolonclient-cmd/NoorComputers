@@ -81,7 +81,7 @@ export const useCart = create<CartState>()(
 
       clear: () => set({ items: [] }),
     }),
-    { name: "arxolon:cart" }
+    { name: "noorcomputers:v2:cart" }
   )
 );
 

@@ -13,6 +13,6 @@ export const useAuth = create<AuthState>()(
       user: null,
       set: (user) => set({ user }),
     }),
-    { name: "arxolon:auth" }
+    { name: "noorcomputers:v2:auth" }
   )
 );
