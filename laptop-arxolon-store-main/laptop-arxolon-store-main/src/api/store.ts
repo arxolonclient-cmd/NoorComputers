@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ */
-/* Arxolon Store — data access layer                                   */
+/* Noor Computers — data access layer                                   */
 /*                                                                     */
 /* Everything persists in localStorage today. Every function below is  */
 /* the single place that touches storage, so swapping to a real server */
@@ -27,16 +27,16 @@ import type {
 import { makeId } from "../lib/format";
 
 const K = {
-  seed: "arxolon:seeded:v1",
-  products: "arxolon:products",
-  orders: "arxolon:orders",
-  users: "arxolon:users",
-  messages: "arxolon:messages",
-  settings: "arxolon:settings",
-  reset: "arxolon:reset-codes",
+  seed: "noorcomputers:seeded:v3",
+  products: "noorcomputers:products",
+  orders: "noorcomputers:orders",
+  users: "noorcomputers:users",
+  messages: "noorcomputers:messages",
+  settings: "noorcomputers:settings",
+  reset: "noorcomputers:reset-codes",
 } as const;
 
-const ADMIN_SESSION_KEY = "arxolon:admin-unlocked";
+const ADMIN_SESSION_KEY = "noorcomputers:admin-unlocked:v2";
 
 /* --------------------------- storage helpers ----------------------- */
 
@@ -154,7 +154,6 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   if (!input.customer.name || !input.customer.phone || !input.customer.address)
     return { ok: false, error: "Please fill in all required fields." };
 
-  const settings = getSettings();
   const products = read<Product[]>(K.products, []);
 
   // Validate & capture stock
@@ -169,12 +168,11 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   }
 
   const subtotal = input.items.reduce((sum, i) => sum + i.salePrice * i.qty, 0);
-  const deliveryFee =
-    subtotal >= settings.freeDeliveryOver ? 0 : settings.deliveryFee;
+  const deliveryFee = 0; // Delivery/payment confirmed with the shop on WhatsApp.
 
   const now = Date.now();
   const order: Order = {
-    id: `ARX-${now.toString(36).toUpperCase()}`,
+    id: `NC-${now.toString(36).toUpperCase()}`,
     items: input.items,
     subtotal,
     deliveryFee,
@@ -234,7 +232,7 @@ export function deleteOrder(id: string): void {
 async function hashPassword(password: string): Promise<string> {
   try {
     if (globalThis.crypto?.subtle) {
-      const data = new TextEncoder().encode(`arxolon::${password}`);
+      const data = new TextEncoder().encode(`noorcomputers::${password}`);
       const digest = await crypto.subtle.digest("SHA-256", data);
       return Array.from(new Uint8Array(digest))
         .map((b) => b.toString(16).padStart(2, "0"))
@@ -245,7 +243,7 @@ async function hashPassword(password: string): Promise<string> {
   }
   // Fallback (non-secure contexts): deterministic FNV-1a style hash
   let h = 2166136261;
-  const salted = `arxolon::${password}`;
+  const salted = `noorcomputers::${password}`;
   for (let i = 0; i < salted.length; i++) {
     h ^= salted.charCodeAt(i);
     h = Math.imul(h, 16777619);
