@@ -36,7 +36,7 @@ export function Footer() {
           <div className="lg:col-span-2">
             <h4 className="mb-4 text-sm font-bold uppercase tracking-widest text-white">Quick Links</h4>
             <ul className="space-y-2.5 text-sm">
-              {[["Home", "/"], ["All Laptops", "/shop"], ["My Orders", "/orders"], ["About Us", "/about"], ["Contact", "/contact"]].map(([label, to]) => (
+              {[["Home", "/"], ["All Laptops", "/shop"], ["Track Order", "/orders"], ["My Orders", "/orders"], ["About Us", "/about"], ["Contact", "/contact"]].map(([label, to]) => (
                 <li key={label}><Link to={to} className="transition hover:text-neon">{label}</Link></li>
               ))}
             </ul>

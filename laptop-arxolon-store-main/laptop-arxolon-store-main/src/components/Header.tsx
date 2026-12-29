@@ -5,20 +5,18 @@ import {
   KeyRound,
   Lock,
   Menu,
-  Phone,
   Search,
   ShieldCheck,
   ShoppingBag,
   User,
   X,
-  MapPin,
 } from "lucide-react";
 import Logo from "./Logo";
 import { cartCount, useCart } from "../store/cart";
 import { useUI } from "../store/ui";
 import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
-import { getSettings, isAdminUnlocked, unlockAdmin } from "../api/store";
+import { isAdminUnlocked, unlockAdmin } from "../api/store";
 import { cx } from "../lib/format";
 
 const NAV = [
@@ -41,7 +39,6 @@ export function Header() {
   const setMobileMenuOpen = useUI((s) => s.setMobileMenuOpen);
   const user = useAuth((s) => s.user);
   const pushToast = useToast((s) => s.push);
-  const settings = getSettings();
   const [query, setQuery] = useState("");
 
   // Management modal state
@@ -90,43 +87,19 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40">
-        {/* Announcement bar */}
-        <div className="hidden bg-ink text-white/80 md:block">
-          <div className="container-x flex h-9 items-center justify-between text-xs font-semibold">
-            <div className="flex items-center gap-5">
-              <a
-                href={`tel:${settings.phone.replace(/\s/g, "")}`}
-                className="flex items-center gap-1.5 transition hover:text-white"
-              >
-                <Phone size={13} className="text-neon" /> {settings.phone}
-              </a>
-              <span className="hidden items-center gap-1.5 lg:flex">
-                <MapPin size={13} className="text-neon" /> Phoenix Paragon Plaza, Kurla West, Mumbai
-              </span>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link to="/orders" className="transition hover:text-white">
-                Track Order
-              </Link>
-              <span className="text-white/30">|</span>
-              <span className="text-neon">★ 4.9 on Google · 91 reviews</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Main bar */}
-        <div className="border-b border-ink/8 bg-white/95 backdrop-blur-md">
-          <div className="container-x flex h-16 items-center gap-2 md:h-[72px] md:gap-4">
+        {/* Main bar — sticky with transparent blur */}
+        <div className="border-b border-ink/10 bg-white/80 shadow-[0_8px_30px_rgba(8,33,74,0.08)] backdrop-blur-xl">
+          <div className="container-x flex h-16 items-center gap-3 md:h-[72px] md:gap-6">
             <Logo />
 
             {/* Desktop nav */}
-            <nav className="ml-2 hidden flex-1 items-center gap-1 xl:flex">
+            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex">
               {NAV.map((item) => (
                 <NavLink
                   key={item.label}
                   to={item.to}
                   className={cx(
-                    "whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold transition",
+                    "whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-semibold transition 2xl:px-2.5",
                     isActive(item.to)
                       ? "bg-ink text-white"
                       : "text-ink/65 hover:bg-paper hover:text-ink"
@@ -152,14 +125,14 @@ export function Header() {
             </form>
 
             {/* Actions: Sign in → Cart → Manage (corner) */}
-            <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
               <Link
                 to={user ? "/orders" : "/login"}
                 className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 px-2.5 text-xs font-semibold text-ink/70 transition hover:border-ink/30 hover:text-ink sm:flex"
                 title={user ? "My Orders" : "Sign in"}
               >
                 <User size={15} />
-                <span className="hidden md:inline">
+                <span className="hidden 2xl:inline">
                   {user ? user.name.split(" ")[0] : "Sign in"}
                 </span>
               </Link>
@@ -170,7 +143,7 @@ export function Header() {
                 aria-label="Open cart"
               >
                 <ShoppingBag size={15} />
-                <span className="hidden md:inline">Cart</span>
+                <span className="hidden 2xl:inline">Cart</span>
                 {count > 0 && (
                   <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-deal px-1 text-[11px] font-bold text-white ring-2 ring-white">
                     {count}
@@ -204,7 +177,7 @@ export function Header() {
 
           {/* Mobile menu */}
           {mobileMenuOpen && (
-            <div className="border-t border-ink/8 bg-white px-4 pb-5 pt-4 shadow-lg xl:hidden">
+            <div className="border-t border-ink/10 bg-white/95 px-4 pb-5 pt-4 shadow-lg backdrop-blur-xl xl:hidden">
               <form onSubmit={submitSearch} className="relative mb-4">
                 <Search
                   size={16}
@@ -233,6 +206,13 @@ export function Header() {
                     {item.label}
                   </NavLink>
                 ))}
+                <NavLink
+                  to="/orders"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-xl bg-paper px-4 py-3 text-sm font-semibold text-ink/75 transition hover:text-ink"
+                >
+                  Track Order
+                </NavLink>
               </nav>
               <div className="mt-3 flex items-center gap-2">
                 <Link
