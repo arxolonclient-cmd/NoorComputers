@@ -38,7 +38,7 @@ import {
   unlockAdmin,
   updateOrderStatus,
 } from "../../api/store";
-import { cx, formatDate, formatDateTime, formatPKR, salePriceOf } from "../../lib/format";
+import { cx, formatDate, formatDateTime, formatPrice } from "../../lib/format";
 import { BRANDS, CATEGORIES } from "../../data/seed";
 import type { Order, OrderStatus, Product, Settings } from "../../types";
 import { ORDER_STATUSES } from "../../types";
@@ -74,17 +74,13 @@ function fileToDataUrl(file: File): Promise<string> {
 const STATUS_BADGE: Record<OrderStatus, string> = {
   Pending: "bg-gold/15 text-gold",
   Confirmed: "bg-accent/12 text-accent",
-  Packed: "bg-purple-100 text-purple-600",
+  Packed: "bg-accent/10 text-accent-dark",
   Shipped: "bg-neon/15 text-teal-600",
   Delivered: "bg-success/12 text-success",
   Cancelled: "bg-deal/12 text-deal",
 };
 
-const PAYMENT_LABEL: Record<string, string> = {
-  cod: "Cash on Delivery",
-  bank: "Bank Transfer",
-  jazzcash: "JazzCash",
-};
+const PAYMENT_LABEL: Record<string, string> = { whatsapp: "WhatsApp enquiry" };
 
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -127,7 +123,7 @@ function AdminGateScreen({ onSuccess }: { onSuccess: () => void }) {
           <Logo inverted />
           <h1 className="mt-6 font-display text-2xl font-bold">Management Login</h1>
           <p className="mt-1.5 text-sm text-white/55">
-            Enter the admin password to manage stock, deals and orders.
+            Enter the admin password to manage stock and orders.
           </p>
           <span className="absolute right-5 sm:right-6 top-6 grid h-12 w-12 place-items-center rounded-2xl bg-white/10">
             <Lock size={22} className="text-neon" />
@@ -153,10 +149,6 @@ function AdminGateScreen({ onSuccess }: { onSuccess: () => void }) {
           <button type="submit" className="btn-primary mt-4 w-full py-3.5">
             <Lock size={16} /> Unlock Dashboard
           </button>
-          <p className="mt-3 text-center text-xs text-ink/40">
-            Default password: <strong>arxolon@2026</strong> — change it in
-            Settings after login.
-          </p>
           <Link
             to="/"
             className="mt-4 block text-center text-xs font-bold text-accent hover:underline"
@@ -212,7 +204,7 @@ const EMPTY_SPECS: ProductSpecs = {
   weight: "",
   keyboard: "",
   ports: "",
-  warranty: "1 Year Local Warranty",
+  warranty: "Warranty available — confirm duration with the shop",
 };
 
 const EMPTY_PRODUCT: ProductDraft = {
@@ -346,7 +338,7 @@ function ProductModal({
       image: draft.image.trim(),
       description:
         draft.description.trim() ||
-        `${draft.name.trim()} — brand new, sealed stock with official warranty at ${storeName}.`,
+        `${draft.name.trim()} — premium refurbished, quality-tested at ${storeName}, Kurla, Mumbai.`,
       specs: cleanedSpecs,
       featured: draft.featured,
       deal: draft.deal,
@@ -372,7 +364,7 @@ function ProductModal({
           <button
             type="button"
             onClick={onClose}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
             aria-label="Close"
           >
             <X size={16} />
@@ -420,31 +412,15 @@ function ProductModal({
               </select>
             </div>
             <div className="min-w-0">
-              <label className="label">Price (PKR) *</label>
+              <label className="label">Price (₹) *</label>
               <input
                 type="number"
                 min={0}
                 className="input w-full min-w-0"
                 value={draft.price || ""}
                 onChange={(e) => setField("price", Number(e.target.value))}
-                placeholder="245000"
+                placeholder="31500"
               />
-            </div>
-            <div className="min-w-0">
-              <label className="label">Discount %</label>
-              <input
-                type="number"
-                min={0}
-                max={90}
-                className="input w-full min-w-0"
-                value={draft.discount}
-                onChange={(e) => setField("discount", Number(e.target.value))}
-                placeholder="10"
-              />
-              <p className="mt-1 text-xs font-semibold text-success">
-                Sale price:{" "}
-                {formatPKR(salePriceOf(draft.price || 0, draft.discount || 0))}
-              </p>
             </div>
             <div className="min-w-0">
               <label className="label">Stock Units *</label>
@@ -465,15 +441,6 @@ function ProductModal({
                   className="h-4 w-4 accent-accent"
                 />
                 Featured
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-deal">
-                <input
-                  type="checkbox"
-                  checked={draft.deal}
-                  onChange={(e) => setField("deal", e.target.checked)}
-                  className="h-4 w-4 accent-deal"
-                />
-                Hot Deal
               </label>
             </div>
           </div>
@@ -580,13 +547,13 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
     .filter((o) => o.status !== "Cancelled")
     .reduce((s, o) => s + o.total, 0);
   const lowStock = products.filter((p) => p.stock <= 4);
-  const dealCount = products.filter((p) => p.deal && p.discount > 0).length;
+  const dealCount = products.length;
 
   const stats = [
     { label: "Total Orders", value: orders.length, icon: ShoppingCart, tone: "bg-accent/10 text-accent" },
     { label: "Pending Orders", value: pending.length, icon: Package, tone: "bg-gold/15 text-gold" },
-    { label: "Revenue (PKR)", value: formatPKR(revenue), icon: TrendingUp, tone: "bg-success/10 text-success" },
-    { label: "Live Deals", value: dealCount, icon: BadgePercent, tone: "bg-deal/10 text-deal" },
+    { label: "Revenue (₹)", value: formatPrice(revenue), icon: TrendingUp, tone: "bg-success/10 text-success" },
+    { label: "Laptops in Shop", value: dealCount, icon: BadgePercent, tone: "bg-deal/10 text-deal" },
   ];
 
   return (
@@ -634,7 +601,7 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
                   </div>
                   <span className={cx("badge shrink-0", getStatusBadge(o.status))}>{o.status}</span>
                   <span className="shrink-0 sm:w-24 text-right text-sm font-bold">
-                    {formatPKR(o.total)}
+                    {formatPrice(o.total)}
                   </span>
                 </li>
               ))}
@@ -664,7 +631,7 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
                   <img src={p.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="text-clamp-2 text-sm font-bold leading-tight">{p.name}</p>
-                    <p className="text-xs text-ink/50">{formatPKR(p.price)}</p>
+                    <p className="text-xs text-ink/50">{formatPrice(p.price)}</p>
                   </div>
                   <span
                     className={cx(
@@ -738,7 +705,6 @@ function ProductsTab({ bump }: { bump: () => void }) {
               <th className="px-5 py-3">Product</th>
               <th className="px-3 py-3">Category</th>
               <th className="px-3 py-3">Price</th>
-              <th className="px-3 py-3">Sale</th>
               <th className="px-3 py-3">Stock</th>
               <th className="px-3 py-3">Flags</th>
               <th className="px-5 py-3 text-right">Actions</th>
@@ -763,11 +729,8 @@ function ProductsTab({ bump }: { bump: () => void }) {
                   </div>
                 </td>
                 <td className="px-3 py-3 text-xs font-semibold text-ink/60">{p.category}</td>
-                <td className="px-3 py-3 text-xs text-ink/50 line-through">
-                  {formatPKR(p.price)}
-                </td>
                 <td className="px-3 py-3 text-sm font-bold">
-                  {formatPKR(salePriceOf(p.price, p.discount))}
+                  {formatPrice(p.price)}
                 </td>
                 <td className="px-3 py-3">
                   <span
@@ -788,7 +751,6 @@ function ProductsTab({ bump }: { bump: () => void }) {
                     {p.featured && (
                       <span className="badge bg-accent/10 text-accent">Featured</span>
                     )}
-                    {p.deal && <span className="badge bg-deal/12 text-deal">Deal</span>}
                   </div>
                 </td>
                 <td className="px-5 py-3">
@@ -796,7 +758,7 @@ function ProductsTab({ bump }: { bump: () => void }) {
                     <button
                       type="button"
                       onClick={() => setModal({ open: true, edit: p })}
-                      className="grid h-9 w-9 place-items-center rounded-lg border border-ink/10 text-ink/60 transition hover:border-accent hover:text-accent"
+                      className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/60 transition hover:border-accent hover:text-accent"
                       aria-label="Edit"
                     >
                       <Pencil size={15} />
@@ -804,7 +766,7 @@ function ProductsTab({ bump }: { bump: () => void }) {
                     <button
                       type="button"
                       onClick={() => handleDelete(p)}
-                      className="grid h-9 w-9 place-items-center rounded-lg border border-ink/10 text-ink/60 transition hover:border-deal hover:text-deal"
+                      className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/60 transition hover:border-deal hover:text-deal"
                       aria-label="Delete"
                     >
                       <Trash2 size={15} />
@@ -925,12 +887,12 @@ function OrdersTab({ bump }: { bump: () => void }) {
               </p>
             </div>
 
-            <p className="font-display text-lg font-bold">{formatPKR(order.total)}</p>
+            <p className="font-display text-lg font-bold">{formatPrice(order.total)}</p>
 
             <select
               value={order.status}
               onChange={(e) => changeStatus(order, e.target.value as OrderStatus)}
-              className="rounded-xl border border-ink/10 bg-white px-3 py-2.5 text-sm font-bold outline-none transition focus:border-accent"
+              className="rounded-xl border border-ink/10 bg-white px-3 py-2.5 text-base lg:text-sm font-bold outline-none transition focus:border-accent"
             >
               {ORDER_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -970,7 +932,7 @@ function OrdersTab({ bump }: { bump: () => void }) {
                     </p>
                     <span className="shrink-0 text-xs text-ink/50">×{item.qty}</span>
                     <span className="shrink-0 sm:w-24 text-right text-sm font-bold">
-                      {formatPKR(item.salePrice * item.qty)}
+                      {formatPrice(item.salePrice * item.qty)}
                     </span>
                   </li>
                 ))}
@@ -978,12 +940,12 @@ function OrdersTab({ bump }: { bump: () => void }) {
               <div className="mt-3 space-y-1 border-t border-ink/8 pt-3 text-xs text-ink/60">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-bold">{formatPKR(order.subtotal)}</span>
+                  <span className="font-bold">{formatPrice(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Delivery</span>
                   <span className="font-bold">
-                    {order.deliveryFee === 0 ? "FREE" : formatPKR(order.deliveryFee)}
+                    {order.deliveryFee === 0 ? "FREE" : formatPrice(order.deliveryFee)}
                   </span>
                 </div>
               </div>
@@ -1075,7 +1037,7 @@ function MessagesTab({ bump }: { bump: () => void }) {
                     bump();
                   }
                 }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-ink/10 text-ink/50 transition hover:border-deal hover:text-deal"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-ink/10 text-ink/50 transition hover:border-deal hover:text-deal"
                 aria-label="Delete"
               >
                 <Trash2 size={15} />
@@ -1196,48 +1158,6 @@ function SettingsTab({ bump }: { bump: () => void }) {
               className="input w-full min-w-0"
               value={form.address}
               onChange={(e) => setField("address", e.target.value)}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className="label">Delivery Fee (PKR)</label>
-            <input
-              type="number"
-              className="input w-full min-w-0"
-              value={form.deliveryFee}
-              onChange={(e) => setField("deliveryFee", Number(e.target.value))}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className="label">Free Delivery Over (PKR)</label>
-            <input
-              type="number"
-              className="input w-full min-w-0"
-              value={form.freeDeliveryOver}
-              onChange={(e) => setField("freeDeliveryOver", Number(e.target.value))}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className="label">Bank Title</label>
-            <input
-              className="input w-full min-w-0"
-              value={form.bankTitle}
-              onChange={(e) => setField("bankTitle", e.target.value)}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className="label">Bank Account / IBAN</label>
-            <input
-              className="input w-full min-w-0"
-              value={form.bankAccount}
-              onChange={(e) => setField("bankAccount", e.target.value)}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className="label">JazzCash Number</label>
-            <input
-              className="input w-full min-w-0"
-              value={form.jazzcashNumber}
-              onChange={(e) => setField("jazzcashNumber", e.target.value)}
             />
           </div>
         </div>
@@ -1416,7 +1336,7 @@ export function Admin() {
                 {tabTitle}
               </h1>
               <p className="hidden text-xs text-ink/50 sm:block">
-                Arxolon management ·{" "}
+                Noor Computers management ·{" "}
                 {new Date().toLocaleDateString("en-GB", {
                   weekday: "long",
                   day: "numeric",
@@ -1429,7 +1349,7 @@ export function Admin() {
             <select
               value={tab}
               onChange={(e) => setTab(e.target.value as TabId)}
-              className="max-w-[122px] sm:max-w-none shrink-0 rounded-xl border border-ink/10 bg-white px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-bold outline-none lg:hidden"
+              className="max-w-[150px] sm:max-w-none shrink-0 rounded-xl border border-ink/10 bg-white px-2.5 sm:px-3 py-2 text-base lg:text-sm font-bold outline-none lg:hidden"
             >
               {TABS.map((t) => (
                 <option key={t.id} value={t.id}>
