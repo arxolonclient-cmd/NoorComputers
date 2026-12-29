@@ -5,11 +5,11 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
   }
   body {
-    @apply bg-paper text-ink font-body antialiased overflow-x-hidden max-w-full;
+    @apply bg-paper text-ink font-body antialiased overflow-x-clip max-w-full;
   }
   h1,
   h2,

@@ -32,7 +32,7 @@ function StoreShell() {
   const isAdmin = pathname.startsWith("/admin");
 
   return (
-    <div className="flex min-h-screen w-full flex-col overflow-x-hidden">
+    <div className="flex min-h-screen w-full flex-col overflow-x-clip">
       <ScrollToTop />
       {!isAdmin && <Header />}
       <main className="flex-1 min-w-0">
