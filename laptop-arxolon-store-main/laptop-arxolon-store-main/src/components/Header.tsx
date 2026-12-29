@@ -11,7 +11,6 @@ import {
   ShoppingBag,
   User,
   X,
-  Mail,
   MapPin,
 } from "lucide-react";
 import Logo from "./Logo";
@@ -25,10 +24,9 @@ import { cx } from "../lib/format";
 const NAV = [
   { label: "Home", to: "/" },
   { label: "All Laptops", to: "/shop" },
-  { label: "Gaming", to: "/shop?category=Gaming" },
   { label: "Business", to: "/shop?category=Business" },
-  { label: "MacBook", to: "/shop?category=Apple+MacBook" },
-  { label: "Hot Deals", to: "/shop?deals=1" },
+  { label: "Premium", to: "/shop?category=Premium" },
+  { label: "Workstation", to: "/shop?category=Workstation" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
 ];
@@ -58,9 +56,11 @@ export function Header() {
   };
 
   const isActive = (to: string) => {
-    const path = to.split("?")[0];
+    const [path, query] = to.split("?");
     if (path === "/") return location.pathname === "/";
-    return location.pathname === path;
+    if (location.pathname !== path) return false;
+    if (!query) return !location.search.includes("category=");
+    return location.search.includes(query);
   };
 
   const goAdmin = () => {
@@ -80,7 +80,7 @@ export function Header() {
   const handleUnlock = () => {
     if (isAdminUnlocked()) return goAdmin();
     if (unlockAdmin(adminPassword)) {
-      pushToast("Welcome to the Arxolon management dashboard.", "success");
+      pushToast("Welcome to the Noor Computers management dashboard.", "success");
       goAdmin();
     } else {
       setAdminError("Incorrect management password.");
@@ -101,11 +101,7 @@ export function Header() {
                 <Phone size={13} className="text-neon" /> {settings.phone}
               </a>
               <span className="hidden items-center gap-1.5 lg:flex">
-                <Mail size={13} className="text-neon" /> {settings.email}
-              </span>
-              <span className="hidden items-center gap-1.5 lg:flex">
-                <MapPin size={13} className="text-neon" /> Free delivery over{" "}
-                {settings.freeDeliveryOver.toLocaleString("en-US")} Rs
+                <MapPin size={13} className="text-neon" /> Phoenix Paragon Plaza, Kurla West, Mumbai
               </span>
             </div>
             <div className="flex items-center gap-4">
@@ -113,7 +109,7 @@ export function Header() {
                 Track Order
               </Link>
               <span className="text-white/30">|</span>
-              <span className="text-neon">100% Genuine · 1 Year Warranty</span>
+              <span className="text-neon">★ 4.9 on Google · 91 reviews</span>
             </div>
           </div>
         </div>
@@ -130,7 +126,7 @@ export function Header() {
                   key={item.label}
                   to={item.to}
                   className={cx(
-                    "whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition",
+                    "whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold transition",
                     isActive(item.to)
                       ? "bg-ink text-white"
                       : "text-ink/65 hover:bg-paper hover:text-ink"
@@ -142,7 +138,7 @@ export function Header() {
             </nav>
 
             {/* Search */}
-            <form onSubmit={submitSearch} className="relative ml-auto hidden lg:block xl:ml-0">
+            <form onSubmit={submitSearch} className="relative ml-auto hidden 2xl:block">
               <Search
                 size={16}
                 className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
@@ -159,7 +155,7 @@ export function Header() {
             <div className="ml-auto flex items-center gap-1.5 lg:ml-0">
               <Link
                 to={user ? "/orders" : "/login"}
-                className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 px-2.5 text-xs font-semibold text-ink/70 transition hover:border-ink/30 hover:text-ink sm:flex"
+                className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 px-2.5 text-xs font-semibold text-ink/70 transition hover:border-ink/30 hover:text-ink sm:flex"
                 title={user ? "My Orders" : "Sign in"}
               >
                 <User size={15} />
@@ -170,7 +166,7 @@ export function Header() {
 
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-semibold text-white transition hover:bg-ink-700"
+                className="relative flex h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-semibold text-white transition hover:bg-ink-700"
                 aria-label="Open cart"
               >
                 <ShoppingBag size={15} />
@@ -184,7 +180,7 @@ export function Header() {
 
               <button
                 onClick={openManage}
-                className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink/30 hover:bg-paper sm:flex"
+                className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink/30 hover:bg-paper sm:flex"
                 title="Management access"
                 aria-label="Management access"
               >
@@ -193,12 +189,12 @@ export function Header() {
                 ) : (
                   <Lock size={14} />
                 )}
-                <span>Manage</span>
+                <span className="hidden 2xl:inline">Manage</span>
               </button>
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink/30 xl:hidden"
+                className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink/30 xl:hidden"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -286,7 +282,7 @@ export function Header() {
                 <div className="relative bg-ink px-5 sm:px-6 pb-7 pt-6 text-white">
                   <button
                     onClick={() => setAdminOpen(false)}
-                    className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
+                    className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
                     aria-label="Close"
                   >
                     <X size={15} />
@@ -298,7 +294,7 @@ export function Header() {
                     Management Access
                   </h3>
                   <p className="mt-1 text-sm text-white/60">
-                    Enter the admin password to manage stock, deals and orders.
+                    Enter the admin password to manage stock and orders.
                   </p>
                 </div>
 
@@ -326,10 +322,6 @@ export function Header() {
                   >
                     <Lock size={15} /> Unlock Dashboard
                   </button>
-                  <p className="mt-3 text-center text-xs text-ink/40">
-                    Default password: <strong>arxolon@2026</strong> — change it in
-                    dashboard settings.
-                  </p>
                 </div>
               </div>
             </motion.div>

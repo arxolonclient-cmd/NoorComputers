@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import { ShoppingCart, Star } from "lucide-react";
+import { MessageCircle, ShoppingCart, Star } from "lucide-react";
 import type { Product } from "../types";
-import { formatPKR, salePriceOf } from "../lib/format";
+import { formatPrice } from "../lib/format";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
@@ -16,7 +16,6 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
   const pushToast = useToast((s) => s.push);
   const setCartOpen = useUI((s) => s.setCartOpen);
 
-  const salePrice = salePriceOf(product.price, product.discount);
   const outOfStock = product.stock <= 0;
 
   const handleAdd = () => {
@@ -26,18 +25,7 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
   };
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-accent/30 hover:shadow-[0_18px_40px_-18px_rgba(47,107,255,0.35)]">
-      {/* Badges */}
-      <div className="absolute left-3 top-3 z-10 flex flex-col gap-1.5">
-        {product.discount > 0 && (
-          <span className="badge bg-deal text-white shadow-lg shadow-deal/30">
-            -{product.discount}%
-          </span>
-        )}
-        {product.deal && (
-          <span className="badge bg-gold text-ink shadow-lg shadow-gold/30">Hot Deal</span>
-        )}
-      </div>
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-accent/30 hover:shadow-[0_18px_40px_-18px_rgba(8,33,74,0.35)]">
       {outOfStock && (
         <div className="absolute inset-0 z-10 grid place-items-center bg-white/70 backdrop-blur-[2px]">
           <span className="badge bg-ink text-white">Out of Stock</span>
@@ -45,6 +33,7 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
       )}
 
       <Link to={`/product/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-white to-paper">
+        <span className="badge absolute left-3 top-3 z-10 bg-ink/85 text-white backdrop-blur">{product.category}</span>
         <img
           src={product.image}
           alt={product.name}
@@ -75,32 +64,32 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
         </Link>
 
         <p className="mt-1 text-xs text-ink/50">
-          {[product.specs.ram, product.specs.storage].filter(Boolean).join(" · ")}
+          {[product.specs.cpu, product.specs.ram, product.specs.storage].filter(Boolean).join(" · ")}
         </p>
 
-        <div className="mt-3 flex items-end gap-2">
-          <span className="font-display text-lg font-bold">{formatPKR(salePrice)}</span>
-          {product.discount > 0 && (
-            <span className="pb-0.5 text-sm text-ink/40 line-through">
-              {formatPKR(product.price)}
-            </span>
-          )}
+        <div className="mt-3 flex items-end justify-between gap-2">
+          <span className="font-display text-xl font-bold text-ink">{formatPrice(product.price)}</span>
+          <span className="pb-0.5 text-[11px] font-bold uppercase tracking-wide text-success">Warranty available</span>
         </div>
-        <p className="mt-0.5 text-[11px] font-semibold text-success">
-          {product.discount > 0
-            ? `You save ${formatPKR(product.price - salePrice)}`
-            : "Best market price"}
-        </p>
 
-        <div className="mt-auto pt-3.5">
+        <div className="mt-auto flex gap-2 pt-3.5">
           <button
             onClick={handleAdd}
             disabled={outOfStock}
-            className="btn-dark w-full py-2.5 text-sm"
+            className="btn-dark flex-1 py-2.5 text-sm"
           >
             <ShoppingCart size={15} />
             {outOfStock ? "Out of Stock" : "Add to Cart"}
           </button>
+          <a
+            href={`https://wa.me/918454804048?text=${encodeURIComponent(`Assalamualaikum, I want to ask about ${product.name} (${formatPrice(product.price)})`)}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Ask about ${product.name} on WhatsApp`}
+            className="grid w-11 shrink-0 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-accent-dark"
+          >
+            <MessageCircle size={17} />
+          </a>
         </div>
       </div>
     </div>

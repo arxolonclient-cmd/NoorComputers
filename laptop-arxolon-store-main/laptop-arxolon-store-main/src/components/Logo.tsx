@@ -6,49 +6,20 @@ interface LogoProps {
   className?: string;
 }
 
-/** Arxolon brand mark — stylized "A" built from a laptop silhouette. */
+/** Noor Computers (NCS) logo — navy & orange mark on a clean white chip. */
 export function Logo({ inverted = false, compact = false, className = "" }: LogoProps) {
   return (
-    <Link to="/" className={`group flex items-center gap-2.5 ${className}`}>
-      <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-accent via-[#4f7cff] to-neon shadow-lg shadow-accent/30 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-        <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" aria-hidden>
-          <path
-            d="M4.5 16.5 L12 4.5 L19.5 16.5"
-            stroke="currentColor"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M8.4 12.8 h7.2"
-            stroke="currentColor"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-          />
-          <path
-            d="M3 19.5 h18"
-            stroke="currentColor"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-            opacity="0.65"
-          />
-        </svg>
+    <Link to="/" className={`group flex items-center gap-2.5 ${className}`} aria-label="Noor Computers — home">
+      <span className="grid shrink-0 place-items-center overflow-hidden rounded-xl bg-white px-2 py-1.5 shadow-sm ring-1 ring-ink/10">
+        <img src="/images/noor-logo.png" alt="Noor Computers logo" className="h-7 w-auto object-contain" />
       </span>
       {!compact && (
-        <span className="leading-none">
-          <span
-            className={`block font-display text-lg font-bold tracking-tight ${
-              inverted ? "text-white" : "text-ink"
-            }`}
-          >
-            ARXOLON
+        <span className="whitespace-nowrap leading-none">
+          <span className={`block font-display text-base font-bold tracking-tight ${inverted ? "text-white" : "text-ink"}`}>
+            NOOR COMPUTERS
           </span>
-          <span
-            className={`block text-[9px] font-bold tracking-[0.34em] ${
-              inverted ? "text-white/50" : "text-ink/45"
-            }`}
-          >
-            LAPTOP STORE
+          <span className={`block text-[9px] font-bold tracking-[0.28em] ${inverted ? "text-white/50" : "text-ink/45"}`}>
+            KURLA · MUMBAI
           </span>
         </span>
       )}

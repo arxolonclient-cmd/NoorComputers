@@ -17,7 +17,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
       {/* Visual panel */}
       <div className="relative hidden overflow-hidden bg-ink lg:block">
         <img
-          src="/images/hero.jpg"
+          src="/images/hero-desk.jpg"
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full object-cover opacity-55"
@@ -29,17 +29,17 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
           <Logo inverted />
           <div>
             <h2 className="max-w-md font-display text-3xl font-bold leading-tight xl:text-4xl">
-              Genuine laptops, honest prices, zero stress.
+              Premium laptops, honest prices, zero stress.
             </h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60">
-              Join thousands of students, professionals and gamers across
-              Pakistan who trust Arxolon for their machines.
+              Join customers across Mumbai who trust Noor Computers,
+              Kurla for quality-tested laptops.
             </p>
             <ul className="mt-8 space-y-3.5">
               {[
-                [BadgeCheck, "100% genuine, brand-new stock"],
-                [Truck, "Free nationwide delivery over Rs 250,000"],
-                [ShieldCheck, "Official warranty + 7-day easy returns"],
+                [BadgeCheck, "Quality-tested refurbished laptops"],
+                [Truck, "Phoenix Paragon Plaza, Kurla West, Mumbai"],
+                [ShieldCheck, "Warranty available · 4.9★ on Google"],
               ].map(([Icon, text], i) => {
                 const I = Icon as typeof Truck;
                 return (
@@ -54,7 +54,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
             </ul>
           </div>
           <p className="text-xs text-white/40">
-            © {new Date().getFullYear()} Arxolon Laptop Store
+            © {new Date().getFullYear()} Noor Computers
           </p>
         </div>
       </div>

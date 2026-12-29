@@ -26,7 +26,7 @@ export function AdminGate() {
   const handleUnlock = () => {
     if (isAdminUnlocked()) return goAdmin();
     if (unlockAdmin(password)) {
-      pushToast("Welcome to the Arxolon management dashboard.", "success");
+      pushToast("Welcome to the Noor Computers management dashboard.", "success");
       goAdmin();
     } else {
       setError("Incorrect management password.");
@@ -69,7 +69,7 @@ export function AdminGate() {
               <div className="relative bg-ink px-4 sm:px-6 pb-7 pt-6 text-white">
                 <button
                   onClick={() => setOpen(false)}
-                  className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
+                  className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
                   aria-label="Close"
                 >
                   <X size={15} />
@@ -79,7 +79,7 @@ export function AdminGate() {
                 </div>
                 <h3 className="mt-4 font-display text-xl font-bold">Management Access</h3>
                 <p className="mt-1 text-sm text-white/60">
-                  Enter the admin password to manage stock, deals and orders.
+                  Enter the admin password to manage stock and orders.
                 </p>
               </div>
 
@@ -104,10 +104,6 @@ export function AdminGate() {
                 <button onClick={handleUnlock} className="btn-primary mt-4 w-full py-3">
                   <Lock size={15} /> Unlock Dashboard
                 </button>
-                <p className="mt-3 text-center text-xs text-ink/40">
-                  Default password: <strong>arxolon@2026</strong> — change it in
-                  dashboard settings.
-                </p>
               </div>
             </motion.div>
           </>

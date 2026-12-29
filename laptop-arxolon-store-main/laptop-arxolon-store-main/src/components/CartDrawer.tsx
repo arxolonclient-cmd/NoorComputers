@@ -3,8 +3,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { cartSubtotal, useCart } from "../store/cart";
 import { useUI } from "../store/ui";
-import { formatPKR } from "../lib/format";
-import { getSettings } from "../api/store";
+import { formatPrice } from "../lib/format";
 
 export function CartDrawer() {
   const open = useUI((s) => s.cartOpen);
@@ -13,9 +12,7 @@ export function CartDrawer() {
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const navigate = useNavigate();
-  const settings = getSettings();
   const subtotal = cartSubtotal(items);
-  const freeDelivery = subtotal >= settings.freeDeliveryOver;
 
   return (
     <AnimatePresence>
@@ -44,7 +41,7 @@ export function CartDrawer() {
               </h3>
               <button
                 onClick={() => setOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
+                className="grid h-10 w-10 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
                 aria-label="Close cart"
               >
                 <X size={17} />
@@ -69,13 +66,6 @@ export function CartDrawer() {
             ) : (
               <>
                 <div className="flex-1 overflow-y-auto px-5 py-4">
-                  {!freeDelivery && (
-                    <div className="mb-4 rounded-xl bg-accent/8 p-3 text-xs font-semibold text-accent-dark">
-                      Add{" "}
-                      {formatPKR(settings.freeDeliveryOver - subtotal)} more for{" "}
-                      <strong>free nationwide delivery</strong>.
-                    </div>
-                  )}
                   <ul className="space-y-4">
                     {items.map((item) => (
                       <li key={item.productId} className="flex gap-3.5">
@@ -100,13 +90,13 @@ export function CartDrawer() {
                             {item.name}
                           </Link>
                           <p className="mt-1 text-sm font-bold text-accent">
-                            {formatPKR(item.salePrice)}
+                            {formatPrice(item.salePrice)}
                           </p>
                           <div className="mt-2 flex items-center justify-between">
                             <div className="flex items-center gap-1 rounded-full border border-ink/10">
                               <button
                                 onClick={() => setQty(item.productId, item.qty - 1)}
-                                className="grid h-7 w-7 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
+                                className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
                                 aria-label="Decrease quantity"
                               >
                                 <Minus size={13} />
@@ -116,7 +106,7 @@ export function CartDrawer() {
                               </span>
                               <button
                                 onClick={() => setQty(item.productId, item.qty + 1)}
-                                className="grid h-7 w-7 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
+                                className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
                                 aria-label="Increase quantity"
                               >
                                 <Plus size={13} />
@@ -124,7 +114,7 @@ export function CartDrawer() {
                             </div>
                             <button
                               onClick={() => remove(item.productId)}
-                              className="grid h-8 w-8 place-items-center rounded-full text-ink/40 transition hover:bg-deal/10 hover:text-deal"
+                              className="grid h-10 w-10 place-items-center rounded-full text-ink/40 transition hover:bg-deal/10 hover:text-deal"
                               aria-label="Remove item"
                             >
                               <Trash2 size={15} />
@@ -140,18 +130,10 @@ export function CartDrawer() {
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-ink/60">Subtotal</span>
                     <span className="font-display text-xl font-bold">
-                      {formatPKR(subtotal)}
+                      {formatPrice(subtotal)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-ink/50">
-                    {freeDelivery ? (
-                      <span className="font-semibold text-success">
-                        ✓ Free delivery applied
-                      </span>
-                    ) : (
-                      `Delivery fee ${formatPKR(settings.deliveryFee)} added at checkout`
-                    )}
-                  </p>
+                  <p className="mt-1 text-xs text-ink/50">Delivery &amp; payment will be confirmed by the shop on WhatsApp.</p>
                   <button
                     onClick={() => {
                       setOpen(false);
@@ -166,7 +148,7 @@ export function CartDrawer() {
                       setOpen(false);
                       navigate("/cart");
                     }}
-                    className="mt-2 w-full py-2 text-center text-sm font-semibold text-ink/55 transition hover:text-ink"
+                    className="mt-1 flex min-h-11 w-full items-center justify-center py-2 text-center text-sm font-semibold text-ink/55 transition hover:text-ink"
                   >
                     View full cart
                   </button>

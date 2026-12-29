@@ -38,7 +38,7 @@ export function Toasts() {
               <p className="flex-1 pt-1 text-sm font-semibold leading-snug">{toast.message}</p>
               <button
                 onClick={() => dismiss(toast.id)}
-                className="mt-1 text-ink/35 transition hover:text-ink"
+                className="-mr-2 -mt-2 grid h-10 w-10 shrink-0 place-items-center text-ink/35 transition hover:text-ink"
                 aria-label="Dismiss"
               >
                 <X size={14} />
