@@ -1,23 +1,53 @@
 import { Link } from "react-router-dom";
-import { Clock, Facebook, Instagram, MapPin, MessageCircle, Phone, Snowflake } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import Logo from "./Logo";
 import { getSettings } from "../api/store";
-import { useSnow } from "../store/snow";
 
+/* Real brand logos (colourful), linking straight to the shop pages. */
+function InstagramLogo() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+      <defs>
+        <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#feda75" />
+          <stop offset="35%" stopColor="#fa7e1e" />
+          <stop offset="65%" stopColor="#d62976" />
+          <stop offset="100%" stopColor="#962fbf" />
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="url(#ig-grad)" />
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" strokeWidth="1.8" />
+      <circle cx="17.4" cy="6.6" r="1.3" fill="#fff" />
+    </svg>
+  );
+}
+function FacebookLogo() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+      <circle cx="12" cy="12" r="10" fill="#1877F2" />
+      <path fill="#fff" d="M15.6 21v-6.9h2.3l.35-2.7h-2.65V9.7c0-.78.22-1.3 1.34-1.3h1.43V5.95c-.25-.03-1.1-.11-2.08-.11-2.06 0-3.47 1.26-3.47 3.56v1.99H10.5v2.7h2.32V21h2.78z" />
+    </svg>
+  );
+}
+function WhatsAppLogo() {
+  return (
+    <svg viewBox="0 0 32 32" className="h-5 w-5 fill-[#25D366]" aria-hidden>
+      <path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.4 7L4.9 27l5.3-1.4c1.8 1 3.7 1.5 5.8 1.5 6.6 0 12-5.3 12-11.9C28 8.3 22.6 3 16 3zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.8 1 1-3.7-.2-.4c-1-1.6-1.5-3.4-1.5-5.3C6 9.6 10.5 5.1 16 5.1s10 4.5 10 9.8-4.5 9.9-10 9.9zm5.5-7.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.4z" />
+    </svg>
+  );
+}
 const SOCIAL_LINKS = [
-  { Icon: Instagram, label: "Instagram", href: "https://www.instagram.com/noorcomputers" },
-  { Icon: Facebook, label: "Facebook", href: "https://www.facebook.com/share/1AADx6Vepx/" },
-  { Icon: MessageCircle, label: "WhatsApp", href: "https://wa.me/918454804048" },
+  { Logo: InstagramLogo, label: "Instagram — @noorcomputers", href: "https://www.instagram.com/noorcomputers" },
+  { Logo: FacebookLogo, label: "Facebook — Noor Computers", href: "https://www.facebook.com/share/1AADx6Vepx/" },
+  { Logo: WhatsAppLogo, label: "WhatsApp — +91 84548 04048", href: "https://wa.me/918454804048" },
 ] as const;
 
 export function Footer() {
   const settings = getSettings();
   const year = new Date().getFullYear();
-  const snowOn = useSnow((s) => s.snowOn);
-  const toggleSnow = useSnow((s) => s.toggleSnow);
   return (
     <footer className="bg-ink text-white/70">
-      <div className="container-x py-14 md:py-16">
+      <div className="container-x pb-24 pt-14 md:py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Logo inverted />
@@ -27,11 +57,11 @@ export function Footer() {
               accessories and honest prices.
             </p>
             <div className="mt-5 flex gap-2.5">
-              {SOCIAL_LINKS.map(({ Icon, label, href }) => (
+              {SOCIAL_LINKS.map(({ Logo, label, href }) => (
                 <a key={label} href={href} target="_blank" rel="noreferrer"
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-neon hover:bg-neon hover:text-ink"
-                  aria-label={label}>
-                  <Icon size={17} />
+                  className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                  aria-label={label} title={label}>
+                  <Logo />
                 </a>
               ))}
             </div>
@@ -39,7 +69,7 @@ export function Footer() {
           <div className="lg:col-span-2">
             <h4 className="mb-4 text-sm font-bold uppercase tracking-widest text-white">Quick Links</h4>
             <ul className="space-y-2.5 text-sm">
-              {[["Home", "/"], ["Products", "/shop"], ["Sell", "/sell"], ["Repair", "/repair"], ["Company", "/about"], ["Store", "/store"], ["Track Order", "/orders"]].map(([label, to]) => (
+              {[["Home", "/"], ["Products", "/shop"], ["Sell", "/sell"], ["Repair", "/repair"], ["Company", "/about"], ["Contact", "/contact"], ["Track Order", "/orders"]].map(([label, to]) => (
                 <li key={label}><Link to={to} className="transition hover:text-neon">{label}</Link></li>
               ))}
             </ul>
@@ -93,14 +123,6 @@ export function Footer() {
             <span className="badge border border-white/15 text-white/70">★ 4.9 on Google (91 reviews)</span>
             <span className="badge border border-white/15 text-white/70">Quality-Tested Laptops</span>
             <span className="badge border border-white/15 text-white/70">Warranty Available</span>
-            <button
-              type="button"
-              onClick={toggleSnow}
-              aria-pressed={snowOn}
-              className="badge border border-white/15 text-white/70 transition hover:border-neon hover:text-white"
-            >
-              <Snowflake size={13} /> Snow: {snowOn ? "On" : "Off"}
-            </button>
           </div>
         </div>
       </div>

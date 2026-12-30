@@ -125,13 +125,13 @@ export function Snowfall() {
         aria-pressed={snowOn}
         aria-label={snowOn ? "Turn snow off" : "Turn snow on"}
         title={snowOn ? "Snow: On — tap to turn off" : "Snow: Off — tap to turn on"}
-        className={`fixed bottom-24 left-5 z-[95] grid h-11 w-11 place-items-center rounded-full border shadow-lg backdrop-blur transition hover:-translate-y-0.5 ${
+        className={`fixed bottom-5 left-4 z-[95] grid h-9 w-9 sm:bottom-6 sm:left-6 place-items-center rounded-full border shadow-lg backdrop-blur transition hover:-translate-y-0.5 ${
           snowOn
             ? "border-white/40 bg-ink/80 text-white"
             : "border-ink/10 bg-white/85 text-ink/60"
         }`}
       >
-        <Snowflake size={19} className={snowOn ? "animate-[spin_9s_linear_infinite]" : ""} />
+        <Snowflake size={15} className={snowOn ? "animate-[spin_9s_linear_infinite]" : ""} />
       </button>
     </>
   );

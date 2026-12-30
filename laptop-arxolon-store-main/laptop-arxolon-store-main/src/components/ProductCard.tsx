@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MessageCircle, ShoppingCart, Star } from "lucide-react";
 import type { Product } from "../types";
@@ -17,6 +18,20 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
   const setCartOpen = useUI((s) => s.setCartOpen);
 
   const outOfStock = product.stock <= 0;
+  const gallery = [product.image, ...(product.images ?? [])].filter((v, i, a) => a.indexOf(v) === i);
+  const [imgIdx, setImgIdx] = useState(0);
+  const timer = useRef<number | null>(null);
+  const startCycle = () => {
+    if (gallery.length < 2 || timer.current) return;
+    timer.current = window.setInterval(() => setImgIdx((i) => (i + 1) % gallery.length), 900);
+  };
+  const stopCycle = () => {
+    if (timer.current) window.clearInterval(timer.current);
+    timer.current = null;
+    setImgIdx(0);
+  };
+  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);
+  const showCrossed = product.showCompare === "no" && (product.compareAtPrice ?? 0) > product.price;
 
   const handleAdd = () => {
     const result = add(product, 1);
@@ -32,14 +47,33 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
         </div>
       )}
 
-      <Link to={`/product/${product.id}`} className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-white to-paper">
+      <Link
+        to={`/product/${product.id}`}
+        onMouseEnter={startCycle}
+        onMouseLeave={stopCycle}
+        onTouchStart={startCycle}
+        onTouchEnd={stopCycle}
+        className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-white to-paper"
+      >
         <span className="badge absolute left-3 top-3 z-10 bg-ink/85 text-white backdrop-blur">{product.category}</span>
+        {showCrossed && (
+          <span className="badge absolute right-3 top-3 z-10 bg-accent text-white">
+            Save {formatPrice((product.compareAtPrice ?? 0) - product.price)}
+          </span>
+        )}
         <img
-          src={product.image}
+          src={gallery[imgIdx]}
           alt={product.name}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-all duration-500 group-hover:scale-105"
         />
+        {gallery.length > 1 && (
+          <span className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+            {gallery.map((_, i) => (
+              <span key={i} className={`h-1.5 rounded-full transition-all ${i === imgIdx ? "w-4 bg-accent" : "w-1.5 bg-ink/25"}`} />
+            ))}
+          </span>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col p-4">
@@ -68,7 +102,12 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
         </p>
 
         <div className="mt-3 flex items-end justify-between gap-2">
-          <span className="font-display text-xl font-bold text-ink">{formatPrice(product.price)}</span>
+          <span className="flex flex-col">
+            {showCrossed && (
+              <span className="text-sm font-semibold text-ink/40 line-through">{formatPrice(product.compareAtPrice ?? 0)}</span>
+            )}
+            <span className="font-display text-xl font-bold text-ink">{formatPrice(product.price)}</span>
+          </span>
           <span className="pb-0.5 text-[11px] font-bold uppercase tracking-wide text-success">Warranty available</span>
         </div>
 

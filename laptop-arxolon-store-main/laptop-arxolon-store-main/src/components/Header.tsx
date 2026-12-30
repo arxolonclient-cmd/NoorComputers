@@ -25,7 +25,7 @@ const NAV = [
   { label: "Sell", to: "/sell" },
   { label: "Repair", to: "/repair" },
   { label: "Company", to: "/about" },
-  { label: "Store", to: "/store" },
+  { label: "Contact", to: "/contact" },
 ];
 
 export function Header() {
@@ -57,7 +57,7 @@ export function Header() {
     if (to === "/") return location.pathname === "/";
     if (to === "/shop")
       return location.pathname === "/shop" || location.pathname.startsWith("/product/");
-    if (to === "/store")
+    if (to === "/contact")
       return location.pathname === "/store" || location.pathname === "/contact";
     return location.pathname === to;
   };
@@ -91,7 +91,7 @@ export function Header() {
       <header className="sticky top-0 z-40">
         {/* Main bar — sticky with transparent blur */}
         <div className="border-b border-ink/10 bg-white/80 shadow-[0_8px_30px_rgba(8,33,74,0.08)] backdrop-blur-xl">
-          <div className="container-x flex h-16 items-center gap-3 md:h-[72px] md:gap-6">
+          <div className="container-x flex h-16 min-w-0 items-center gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-6 md:h-[72px] md:gap-6 lg:px-8">
             <Logo />
 
             {/* Desktop nav */}
@@ -127,14 +127,14 @@ export function Header() {
             </form>
 
             {/* Actions: Search → Sign in → Cart → Manage (corner) */}
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1 min-[400px]:gap-1.5">
               <button
                 onClick={() => {
                   setSearchOpen(!searchOpen);
                   setMobileMenuOpen(false);
                 }}
                 className={cx(
-                  "grid h-10 w-10 place-items-center rounded-full border transition 2xl:hidden",
+                  "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition min-[400px]:h-10 min-[400px]:w-10 2xl:hidden",
                   searchOpen
                     ? "border-ink bg-ink text-white"
                     : "border-ink/10 text-ink hover:border-ink/30"
@@ -157,7 +157,7 @@ export function Header() {
 
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative flex h-10 items-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-semibold text-white transition hover:bg-ink-700"
+                className="relative flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink px-2.5 text-xs font-semibold text-white transition hover:bg-ink-700 min-[400px]:h-10 min-[400px]:px-3.5"
                 aria-label="Open cart"
               >
                 <ShoppingBag size={15} />
@@ -171,7 +171,7 @@ export function Header() {
 
               <button
                 onClick={openManage}
-                className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white px-3 text-xs font-semibold text-ink transition hover:border-ink/30 hover:bg-paper sm:flex"
+                className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white text-xs font-semibold text-ink transition hover:border-ink/30 hover:bg-paper min-[400px]:h-10 min-[400px]:w-10 sm:w-auto sm:px-3"
                 title="Management access"
                 aria-label="Management access"
               >
@@ -188,7 +188,7 @@ export function Header() {
                   setMobileMenuOpen(!mobileMenuOpen);
                   setSearchOpen(false);
                 }}
-                className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink/30 xl:hidden"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink/30 min-[400px]:h-10 min-[400px]:w-10 xl:hidden"
                 aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -286,6 +286,30 @@ export function Header() {
           )}
         </div>
       </header>
+
+        {/* Mobile nav — all pages visible, no hamburger needed to find them */}
+        <nav
+          aria-label="Main"
+          className="border-b border-ink/10 bg-white/95 backdrop-blur-xl xl:hidden"
+        >
+          <div className="container-x grid grid-cols-3 gap-1.5 px-3 py-2.5 min-[400px]:px-4 sm:px-6">
+            {NAV.map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cx(
+                  "min-w-0 truncate rounded-full px-2 py-2 text-center text-[13px] font-semibold transition",
+                  isActive(item.to)
+                    ? "bg-ink text-white"
+                    : "bg-paper text-ink/70 hover:text-ink"
+                )}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
 
       {/* Management Password Modal (full centered) */}
       <AnimatePresence>
