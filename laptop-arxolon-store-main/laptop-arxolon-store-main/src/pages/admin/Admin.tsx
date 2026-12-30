@@ -85,12 +85,12 @@ const PAYMENT_LABEL: Record<string, string> = { whatsapp: "WhatsApp enquiry" };
    The old Sell / Repair enquiry sections are removed from the panel;
    any stored enquiry data is left untouched in storage. */
 const TABS = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "orders", label: "Orders", icon: ShoppingCart },
-  { id: "inventory", label: "Inventory", icon: Package },
-  { id: "add", label: "Add New Laptop", icon: Plus },
-  { id: "settings", label: "Settings", icon: SettingsIcon },
-  { id: "lowstock", label: "Low Stock", icon: AlertTriangle },
+  { id: "overview", label: "Overview", short: "Overview", icon: LayoutDashboard },
+  { id: "orders", label: "Orders", short: "Orders", icon: ShoppingCart },
+  { id: "inventory", label: "Inventory", short: "Inventory", icon: Package },
+  { id: "add", label: "Add New Laptop", short: "Add", icon: Plus },
+  { id: "settings", label: "Settings", short: "Settings", icon: SettingsIcon },
+  { id: "lowstock", label: "Low Stock", short: "Low Stock", icon: AlertTriangle },
 ] as const;
 
 export function lowStockThreshold(): number {
@@ -435,7 +435,7 @@ function ProductModal({
           <button
             type="button"
             onClick={onClose}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
             aria-label="Close"
           >
             <X size={16} />
@@ -1615,9 +1615,9 @@ export function Admin() {
           {/* Every main button, one line, always visible */}
           <nav
             aria-label="Admin sections"
-            className="nc-admin-nav -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-3 pt-2.5 sm:-mx-5 sm:px-5 lg:-mx-7 lg:px-7"
+            className="nc-admin-nav -mx-3 grid grid-cols-6 gap-1 px-3 pb-3 pt-2.5 sm:-mx-5 sm:flex sm:gap-1.5 sm:overflow-x-auto sm:px-5 lg:-mx-7 lg:px-7"
           >
-            {TABS.map(({ id, label, icon: Icon }) => {
+            {TABS.map(({ id, label, short, icon: Icon }) => {
               const badge =
                 id === "orders" && pending > 0
                   ? pending
@@ -1630,19 +1630,21 @@ export function Admin() {
                   type="button"
                   onClick={() => selectTab(id)}
                   aria-current={tab === id ? "page" : undefined}
+                  aria-label={label}
                   className={cx(
-                    "flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition",
+                    "relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-center text-[10.5px] font-bold leading-tight transition sm:min-h-[48px] sm:shrink-0 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-full sm:px-4 sm:py-2.5 sm:text-sm",
                     tab === id
                       ? "bg-[#FDA739] text-ink shadow-[0_8px_20px_-8px_rgba(251,157,34,0.8)]"
                       : "bg-white/70 text-ink/65 ring-1 ring-ink/10 hover:bg-white hover:text-ink"
                   )}
                 >
-                  <Icon size={17} className="shrink-0" />
-                  {label}
+                  <Icon size={16} className="shrink-0" />
+                  <span className="sm:hidden">{short}</span>
+                  <span className="hidden sm:inline">{label}</span>
                   {badge > 0 && (
                     <span
                       className={cx(
-                        "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-extrabold",
+                        "absolute -right-0.5 -top-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] font-extrabold sm:static sm:px-1.5",
                         tab === id ? "bg-ink text-white" : "bg-[#FDA739] text-ink"
                       )}
                     >
