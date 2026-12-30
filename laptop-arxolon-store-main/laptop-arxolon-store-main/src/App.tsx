@@ -4,6 +4,7 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CartDrawer from "./components/CartDrawer";
 import Snowfall from "./components/Snowfall";
+import WhatsAppFloat from "./components/WhatsAppFloat";
 import Toasts from "./components/Toasts";
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -33,6 +34,7 @@ function ScrollToTop() {
 function StoreShell() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
+  const isHome = pathname === "/";
 
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip">
@@ -61,7 +63,8 @@ function StoreShell() {
       </main>
       {!isAdmin && <Footer />}
       {!isAdmin && <CartDrawer />}
-      {!isAdmin && <Snowfall />}
+      {!isAdmin && isHome && <Snowfall />}
+      {!isAdmin && <WhatsAppFloat />}
       <Toasts />
     </div>
   );
