@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Briefcase,
@@ -23,14 +23,25 @@ import { cartCount, useCart } from "../store/cart";
 import { useUI } from "../store/ui";
 import { useToast } from "../store/toast";
 import { useWishlist } from "../store/wishlist";
-import { isAdminUnlocked, listProducts, unlockAdmin } from "../api/store";
+import { getSettings, isAdminUnlocked, listProducts, unlockAdmin } from "../api/store";
 import { formatPrice, salePriceOf } from "../lib/format";
 
-const TICKER = [
+const DEFAULT_TICKER = [
   "Quality-checked laptops in Kurla, Mumbai",
   "Call or WhatsApp: +91 84548 04048",
   "Rated 4.9★ by customers on Google",
 ];
+
+/* Snowflakes that fall only inside the navy ticker strip.
+   Deterministic positions/sizes so the strip never jumps. */
+const TICKER_SNOW = Array.from({ length: 42 }, (_, i) => ({
+  left: `${(i * 37 + 11) % 100}%`,
+  size: 2 + ((i * 7) % 3),
+  delay: `${-((i * 13) % 40) / 10}s`,
+  duration: `${3.2 + ((i * 11) % 24) / 10}s`,
+  drift: `${((i * 17) % 13) - 6}px`,
+  opacity: 0.45 + ((i * 5) % 5) / 10,
+}));
 
 const MENU = [
   { label: "Home", to: "/", Icon: Home },
@@ -66,10 +77,21 @@ export function Header() {
   const [adminPassword, setAdminPassword] = useState("");
   const [adminError, setAdminError] = useState("");
 
+  const tickerMessages = (getSettings().tickerText ?? "")
+    .split("|")
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const ticker = tickerMessages.length > 0 ? tickerMessages : DEFAULT_TICKER;
+
   useEffect(() => {
-    const t = window.setInterval(() => setTick((v) => (v + 1) % TICKER.length), 4000);
+    if (ticker.length < 2) return;
+    const t = window.setInterval(
+      () => setTick((v) => (v + 1) % ticker.length),
+      4000
+    );
     return () => window.clearInterval(t);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ticker.length]);
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -117,10 +139,32 @@ export function Header() {
   return (
     <>
       <header className="relative z-40 bg-white shadow-[0_1px_0_rgba(8,33,74,0.08)]">
-        {/* Navy announcement ticker */}
-        <div className="flex h-9 items-center justify-center overflow-hidden bg-ink px-4">
-          <p key={tick} className="nc-ticker-msg text-center text-[12px] font-semibold text-white">
-            {TICKER[tick]}
+        {/* Navy announcement ticker — snow falls only inside this strip */}
+        <div className="nc-ticker-strip relative flex h-9 items-center justify-center overflow-hidden bg-ink px-4">
+          <span className="nc-ticker-snow" aria-hidden="true">
+            {TICKER_SNOW.map((flake, i) => (
+              <span
+                key={i}
+                className="nc-snowflake"
+                style={
+                  {
+                    left: flake.left,
+                    width: flake.size,
+                    height: flake.size,
+                    animationDelay: flake.delay,
+                    animationDuration: flake.duration,
+                    opacity: flake.opacity,
+                    "--nc-snow-drift": flake.drift,
+                  } as CSSProperties
+                }
+              />
+            ))}
+          </span>
+          <p
+            key={tick}
+            className="nc-ticker-msg relative z-10 truncate text-center text-[12px] font-semibold text-white [text-shadow:0_1px_3px_rgba(3,24,53,0.9)]"
+          >
+            {ticker[tick % ticker.length]}
           </p>
         </div>
 

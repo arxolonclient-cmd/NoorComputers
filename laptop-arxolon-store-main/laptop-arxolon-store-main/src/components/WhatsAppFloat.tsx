@@ -8,13 +8,16 @@
  * the form card, so it covers no input, text, button, or the
  * sticky Send order / Sign in bar. WhatsApp access stays the same.
  *
- * Listing (/shop) and product detail on mobile: a fixed bottom
- * button covered the right card's Compare button and the product
- * title while scrolling, so there the button is smaller and
- * docked at the top beside the page title / breadcrumb instead
- * (absolute, scrolls away with the page). It never covers Buy
- * now, the cart button, Compare, or the title. Desktop keeps the
- * usual fixed bottom-right button.
+ * Listing (/shop) on mobile: a fixed bottom button covered the
+ * right card's Compare button while scrolling, so there the
+ * button is smaller and docked at the top beside the page title
+ * (absolute, scrolls away with the page).
+ *
+ * Product detail on mobile: the button sits at the bottom-right
+ * like the other pages, raised above the sticky Buy now bar and
+ * the bottom nav so it never covers Buy now, the cart button,
+ * Compare, the title, or the gallery. Desktop keeps the usual
+ * fixed bottom-right button.
  */
 import { useLocation } from "react-router-dom";
 
@@ -25,13 +28,13 @@ export function WhatsAppFloat() {
   const isFormPage = FORM_PAGES.includes(pathname);
   const isShopPage = pathname === "/shop";
   const isProductPage = pathname.startsWith("/product/");
-  const isDockedPage = isFormPage || isShopPage || isProductPage;
+  const isDockedPage = isFormPage || isShopPage;
   const position = isFormPage
     ? "fixed right-4 top-[166px] h-10 w-10 md:right-6 md:top-[190px]"
     : isShopPage
       ? "absolute right-4 top-[150px] h-10 w-10 md:fixed md:bottom-6 md:right-6 md:top-auto md:h-[52px] md:w-[52px]"
       : isProductPage
-        ? "absolute right-4 top-[146px] h-10 w-10 md:fixed md:bottom-6 md:right-6 md:top-auto md:h-[52px] md:w-[52px]"
+        ? "fixed bottom-[152px] right-4 h-12 w-12 md:bottom-6 md:right-6 md:h-[52px] md:w-[52px]"
         : "fixed bottom-[84px] right-4 h-12 w-12 sm:h-[52px] sm:w-[52px] md:bottom-6 md:right-6";
   return (
     <a
