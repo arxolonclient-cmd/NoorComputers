@@ -24,6 +24,12 @@ export interface Product {
   /** Units in stock */
   stock: number;
   image: string;
+  /** Extra angle images for hover/tap gallery */
+  images?: string[];
+  /** Old / compare-at price in ₹ shown crossed when showCompare is "no" */
+  compareAtPrice?: number;
+  /** Manager yes/no: "yes" = direct price only, "no" = crossed old price + new price */
+  showCompare?: "yes" | "no";
   description: string;
   specs: ProductSpecs;
   featured?: boolean;
@@ -55,6 +61,12 @@ export interface OrderItem {
   productId: string;
   name: string;
   image: string;
+  /** Extra angle images for hover/tap gallery */
+  images?: string[];
+  /** Old / compare-at price in ₹ shown crossed when showCompare is "no" */
+  compareAtPrice?: number;
+  /** Manager yes/no: "yes" = direct price only, "no" = crossed old price + new price */
+  showCompare?: "yes" | "no";
   price: number;
   salePrice: number;
   qty: number;
@@ -125,4 +137,35 @@ export interface Settings {
   bankTitle: string;
   bankAccount: string;
   jazzcashNumber: string;
+}
+
+export type EnquiryKind = "sell" | "repair";
+export type EnquiryStatus = "New" | "Contacted" | "Done";
+export const ENQUIRY_STATUSES: EnquiryStatus[] = ["New", "Contacted", "Done"];
+
+/** Sell / Repair form submission shown in the management portal. */
+export interface Enquiry {
+  id: string;
+  kind: EnquiryKind;
+  name: string;
+  phone: string;
+  brand: string;
+  model: string;
+  /** Sell: processor generation, e.g. "Core i5 11th Gen" */
+  generation?: string;
+  /** Sell: price the customer originally bought it for (₹, as typed) */
+  boughtPrice?: string;
+  /** Sell: approximate price the customer wants (₹, as typed) */
+  expectedPrice?: string;
+  /** Sell: laptop condition */
+  condition?: string;
+  /** Repair: what is wrong with the laptop */
+  issue?: string;
+  /** Repair: in how many days the customer wants it repaired */
+  desiredDays?: string;
+  details?: string;
+  status: EnquiryStatus;
+  read: boolean;
+  createdAt: number;
+  updatedAt: number;
 }
