@@ -55,12 +55,6 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
         onTouchEnd={stopCycle}
         className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-white to-paper"
       >
-        <span className="badge absolute left-3 top-3 z-10 bg-ink/85 text-white backdrop-blur">{product.category}</span>
-        {showCrossed && (
-          <span className="badge absolute right-3 top-3 z-10 bg-accent text-white">
-            Save {formatPrice((product.compareAtPrice ?? 0) - product.price)}
-          </span>
-        )}
         <img
           src={gallery[imgIdx]}
           alt={product.name}

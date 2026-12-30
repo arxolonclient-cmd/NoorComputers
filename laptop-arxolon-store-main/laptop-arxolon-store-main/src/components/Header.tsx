@@ -134,15 +134,15 @@ export function Header() {
                   setMobileMenuOpen(false);
                 }}
                 className={cx(
-                  "grid h-9 w-9 shrink-0 place-items-center rounded-full border transition min-[400px]:h-10 min-[400px]:w-10 2xl:hidden",
+                  "grid h-12 w-12 shrink-0 place-items-center rounded-full shadow-lg shadow-accent/30 transition 2xl:hidden",
                   searchOpen
-                    ? "border-ink bg-ink text-white"
-                    : "border-ink/10 text-ink hover:border-ink/30"
+                    ? "bg-ink text-white"
+                    : "bg-accent text-white hover:bg-accent-dark"
                 )}
                 aria-label="Search laptops"
                 aria-expanded={searchOpen}
               >
-                {searchOpen ? <X size={17} /> : <Search size={17} />}
+                {searchOpen ? <X size={22} /> : <Search size={22} strokeWidth={2.6} />}
               </button>
               <Link
                 to={user ? "/orders" : "/login"}
@@ -287,29 +287,6 @@ export function Header() {
         </div>
       </header>
 
-        {/* Mobile nav — all pages visible, no hamburger needed to find them */}
-        <nav
-          aria-label="Main"
-          className="border-b border-ink/10 bg-white/95 backdrop-blur-xl xl:hidden"
-        >
-          <div className="container-x grid grid-cols-3 gap-1.5 px-3 py-2.5 min-[400px]:px-4 sm:px-6">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                onClick={() => setMobileMenuOpen(false)}
-                className={cx(
-                  "min-w-0 truncate rounded-full px-2 py-2 text-center text-[13px] font-semibold transition",
-                  isActive(item.to)
-                    ? "bg-ink text-white"
-                    : "bg-paper text-ink/70 hover:text-ink"
-                )}
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </div>
-        </nav>
 
       {/* Management Password Modal (full centered) */}
       <AnimatePresence>
