@@ -14,6 +14,9 @@ import {
 } from "../data/seed";
 import type {
   CustomerInfo,
+  Enquiry,
+  EnquiryKind,
+  EnquiryStatus,
   Message,
   Order,
   OrderItem,
@@ -27,13 +30,14 @@ import type {
 import { makeId } from "../lib/format";
 
 const K = {
-  seed: "noorcomputers:seeded:v3",
+  seed: "noorcomputers:seeded:v4",
   products: "noorcomputers:products",
   orders: "noorcomputers:orders",
   users: "noorcomputers:users",
   messages: "noorcomputers:messages",
   settings: "noorcomputers:settings",
   reset: "noorcomputers:reset-codes",
+  enquiries: "noorcomputers:enquiries",
 } as const;
 
 const ADMIN_SESSION_KEY = "noorcomputers:admin-unlocked:v2";
@@ -64,6 +68,11 @@ export function ensureSeed(): void {
   }
   if (!localStorage.getItem(K.settings)) {
     write(K.settings, DEFAULT_SETTINGS);
+  } else {
+    const s = read<Partial<Settings>>(K.settings, {});
+    if (!s.adminPassword || s.adminPassword === "CHANGE-ME-NOOR-ADMIN") {
+      write(K.settings, { ...DEFAULT_SETTINGS, ...s, adminPassword: DEFAULT_SETTINGS.adminPassword });
+    }
   }
   if (!localStorage.getItem(K.products)) {
     write(K.products, SEED_PRODUCTS);
@@ -426,10 +435,81 @@ export function lockAdmin(): void {
   }
 }
 
+/* Admin forgot-password: code is requested via WhatsApp to the shop number.
+   Real SMS/OTP needs a backend/SMS API, so the shop confirms on WhatsApp
+   and this code (shown to the requester to quote) resets the password. */
+export function requestAdminResetCode(phone: string): string | null {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 10) return null;
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  write(K.reset, { code, phone: digits, at: Date.now() });
+  return code;
+}
+export function resetAdminPasswordWithCode(code: string, newPw: string): string | null {
+  const saved = read<{ code: string; at: number } | null>(K.reset, null);
+  if (!saved || saved.code !== code.trim()) return "Incorrect code. Please request a new code on WhatsApp.";
+  if (Date.now() - saved.at > 30 * 60 * 1000) return "Code expired. Please request a new code.";
+  if (newPw.length < 6) return "New password must be at least 6 characters.";
+  saveSettings({ ...getSettings(), adminPassword: newPw });
+  localStorage.removeItem(K.reset);
+  return null;
+}
 export function changeAdminPassword(oldPw: string, newPw: string): string | null {
   const settings = getSettings();
   if (oldPw !== settings.adminPassword) return "Current password is incorrect.";
   if (newPw.length < 6) return "New password must be at least 6 characters.";
   saveSettings({ ...settings, adminPassword: newPw });
   return null;
+}
+
+/* ------------------------- sell / repair enquiries ------------------ */
+
+export function addEnquiry(
+  input: Omit<Enquiry, "id" | "status" | "read" | "createdAt" | "updatedAt">
+): Enquiry {
+  const now = Date.now();
+  const enquiry: Enquiry = {
+    ...input,
+    id: makeId(input.kind),
+    status: "New",
+    read: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+  write(K.enquiries, [enquiry, ...read<Enquiry[]>(K.enquiries, [])]);
+  return enquiry;
+}
+
+export function listEnquiries(kind?: EnquiryKind): Enquiry[] {
+  return read<Enquiry[]>(K.enquiries, [])
+    .filter((e) => !kind || e.kind === kind)
+    .sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export function updateEnquiryStatus(
+  id: string,
+  status: EnquiryStatus
+): Enquiry | undefined {
+  const all = read<Enquiry[]>(K.enquiries, []);
+  const idx = all.findIndex((e) => e.id === id);
+  if (idx < 0) return undefined;
+  all[idx] = { ...all[idx], status, read: true, updatedAt: Date.now() };
+  write(K.enquiries, all);
+  return all[idx];
+}
+
+export function markEnquiryRead(id: string): void {
+  write(
+    K.enquiries,
+    read<Enquiry[]>(K.enquiries, []).map((e) =>
+      e.id === id ? { ...e, read: true } : e
+    )
+  );
+}
+
+export function deleteEnquiry(id: string): void {
+  write(
+    K.enquiries,
+    read<Enquiry[]>(K.enquiries, []).filter((e) => e.id !== id)
+  );
 }
