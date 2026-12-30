@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
-import { listProducts } from "../api/store";
+import { getSettings, listProducts } from "../api/store";
 import { formatPrice } from "../lib/format";
 import { matchesUse, priceOf } from "../lib/publicFilters";
 import { useRecent } from "../store/wishlist";
@@ -22,7 +22,6 @@ import ProductCard from "../components/ProductCard";
  */
 
 const BUDGET_MIN = 15000;
-const BUDGET_MAX = 90000;
 
 function SectionHead({
   title,
@@ -57,8 +56,12 @@ export function Home() {
   const recentIds = useRecent((s) => s.ids);
   const products = useMemo(() => listProducts(), []);
 
-  /* Budget finder */
-  const [budget, setBudget] = useState(35000);
+  /* Budget finder — maximum range is set by Admin in Settings */
+  const budgetMax = Math.min(
+    300000,
+    Math.max(BUDGET_MIN + 5000, getSettings().budgetMax ?? 90000)
+  );
+  const [budget, setBudget] = useState(() => Math.min(35000, budgetMax));
   const inBudget = useMemo(
     () => products.filter((p) => priceOf(p) <= budget).sort((a, b) => priceOf(b) - priceOf(a)),
     [products, budget]
@@ -142,7 +145,7 @@ export function Home() {
           <input
             type="range"
             min={BUDGET_MIN}
-            max={BUDGET_MAX}
+            max={budgetMax}
             step={1000}
             value={budget}
             onChange={(e) => setBudget(Number(e.target.value))}
@@ -151,7 +154,7 @@ export function Home() {
           />
           <div className="mt-1.5 flex justify-between text-[12px] font-semibold text-ink/50">
             <span>{formatPrice(BUDGET_MIN)}</span>
-            <span>{formatPrice(BUDGET_MAX)}</span>
+            <span>{formatPrice(budgetMax)}</span>
           </div>
 
           {inBudget.length > 0 ? (

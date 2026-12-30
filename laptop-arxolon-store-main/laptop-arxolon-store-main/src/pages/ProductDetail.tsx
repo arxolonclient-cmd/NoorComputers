@@ -158,7 +158,7 @@ export function ProductDetail() {
 
   return (
     <div className="bg-[#F6F7FA]">
-      <div className="mx-auto w-full max-w-7xl px-4 pb-36 pt-4 sm:px-6 md:pb-14 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-[216px] pt-4 sm:px-6 md:pb-14 lg:px-8">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] font-semibold text-ink/55">
           <Link to="/" className="flex items-center gap-1 hover:text-ink">
@@ -253,7 +253,7 @@ export function ProductDetail() {
 
           {/* Info */}
           <div className="rounded-2xl border border-ink/10 bg-white p-5">
-            <h1 className="text-[24px] font-extrabold leading-tight text-ink">{product.name}</h1>
+            <h1 className="pr-14 text-[24px] font-extrabold leading-tight text-ink md:pr-0">{product.name}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {typeof product.rating === "number" && (
                 <span className="inline-flex items-center gap-1 text-[14px] font-semibold text-ink/70">

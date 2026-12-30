@@ -5,12 +5,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Facebook,
-  Instagram,
   MapPin,
-  MessageCircle,
   Phone,
 } from "lucide-react";
+import { FacebookLogo, InstagramLogo, WhatsAppLogo } from "../components/SocialLogos";
 import { getSettings } from "../api/store";
 
 /**
@@ -333,28 +331,32 @@ export function ContactPage() {
       label: "Call us",
       value: settings.phone,
       href: `tel:${settings.phone.replace(/\s/g, "")}`,
-      Icon: Phone,
+      logo: (
+        <span className="grid h-[42px] w-[42px] place-items-center rounded-full bg-ink text-white">
+          <Phone size={20} />
+        </span>
+      ),
       external: false,
     },
     {
       label: "WhatsApp us",
       value: settings.phone,
       href: "https://wa.me/918454804048",
-      Icon: MessageCircle,
+      logo: <WhatsAppLogo className="h-[42px] w-[42px]" />,
       external: true,
     },
     {
       label: "Instagram",
       value: "@noorcomputers",
       href: "https://www.instagram.com/noorcomputers",
-      Icon: Instagram,
+      logo: <InstagramLogo className="h-[42px] w-[42px]" />,
       external: true,
     },
     {
       label: "Facebook",
       value: "Noor Computers",
       href: "https://www.facebook.com/share/1AADx6Vepx/",
-      Icon: Facebook,
+      logo: <FacebookLogo className="h-[42px] w-[42px]" />,
       external: true,
     },
   ];
@@ -365,16 +367,14 @@ export function ContactPage() {
       intro="Call us, WhatsApp us, or visit the shop. We reply in simple words."
     >
       <div className="mt-6 grid gap-3">
-        {cards.map(({ label, value, href, Icon, external }) => (
+        {cards.map(({ label, value, href, logo, external }) => (
           <a
             key={label}
             href={href}
             {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
             className="nc-card flex min-h-[72px] items-center gap-3 px-4 py-3"
           >
-            <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-[#EEF2F7] text-ink">
-              <Icon size={20} />
-            </span>
+            <span className="shrink-0">{logo}</span>
             <span className="min-w-0 flex-1">
               <span className="block text-[15.5px] font-extrabold text-ink">{label}</span>
               <span className="block truncate text-[14px] text-ink/58">{value}</span>
