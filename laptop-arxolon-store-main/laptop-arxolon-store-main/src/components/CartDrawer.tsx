@@ -23,25 +23,25 @@ export function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-50 bg-ink/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] bg-ink/60"
           />
           <motion.aside
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 z-50 flex h-full w-full flex-col bg-white shadow-2xl sm:w-[420px]"
+            className="fixed right-0 top-0 z-[100] flex h-full w-[90%] flex-col bg-white shadow-2xl sm:w-[420px]"
           >
             <div className="flex items-center justify-between border-b border-ink/8 px-5 py-4">
-              <h3 className="flex items-center gap-2 font-display text-lg font-bold">
-                <ShoppingBag size={18} className="text-accent" /> Your Cart
+              <h3 className="flex items-center gap-2 text-[18px] font-extrabold text-ink">
+                <ShoppingBag size={19} /> Your cart
                 <span className="text-sm font-semibold text-ink/40">
                   ({items.length})
                 </span>
               </h3>
               <button
                 onClick={() => setOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-full bg-paper transition hover:bg-ink hover:text-white"
+                className="grid h-11 w-11 place-items-center rounded-full bg-[#EEF2F7] text-ink"
                 aria-label="Close cart"
               >
                 <X size={17} />
@@ -50,17 +50,17 @@ export function CartDrawer() {
 
             {items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-                <div className="grid h-20 w-20 place-items-center rounded-full bg-paper">
+                <div className="nc-empty-icon">
                   <ShoppingBag size={30} className="text-ink/30" />
                 </div>
                 <div>
-                  <p className="font-display text-lg font-bold">Your cart is empty</p>
-                  <p className="mt-1 text-sm text-ink/50">
-                    Add a laptop you love — no login needed.
+                  <p className="text-[18px] font-extrabold text-ink">Your cart is empty</p>
+                  <p className="mt-1 text-[14px] text-ink/55">
+                    Add a laptop to buy it.
                   </p>
                 </div>
-                <button onClick={() => { setOpen(false); navigate("/shop"); }} className="btn-primary px-6 py-3 text-sm">
-                  Browse Laptops
+                <button onClick={() => { setOpen(false); navigate("/shop"); }} className="nc-btn-primary w-full max-w-[280px]">
+                  Browse laptops
                 </button>
               </div>
             ) : (
@@ -72,7 +72,7 @@ export function CartDrawer() {
                         <Link
                           to={`/product/${item.productId}`}
                           onClick={() => setOpen(false)}
-                          className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-ink/8 bg-paper"
+                          className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-ink/8 bg-[#EEF2F7]"
                         >
                           <img
                             src={item.image}
@@ -85,18 +85,18 @@ export function CartDrawer() {
                           <Link
                             to={`/product/${item.productId}`}
                             onClick={() => setOpen(false)}
-                            className="text-clamp-2 text-sm font-semibold leading-snug hover:text-accent"
+                            className="line-clamp-2 text-[14px] font-bold leading-snug text-ink"
                           >
                             {item.name}
                           </Link>
-                          <p className="mt-1 text-sm font-bold text-accent">
+                          <p className="mt-1 text-[15px] font-extrabold text-ink">
                             {formatPrice(item.salePrice)}
                           </p>
                           <div className="mt-2 flex items-center justify-between">
-                            <div className="flex items-center gap-1 rounded-full border border-ink/10">
+                            <div className="nc-qty">
                               <button
                                 onClick={() => setQty(item.productId, item.qty - 1)}
-                                className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
+                                className=""
                                 aria-label="Decrease quantity"
                               >
                                 <Minus size={13} />
@@ -106,7 +106,7 @@ export function CartDrawer() {
                               </span>
                               <button
                                 onClick={() => setQty(item.productId, item.qty + 1)}
-                                className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
+                                className=""
                                 aria-label="Increase quantity"
                               >
                                 <Plus size={13} />
@@ -114,7 +114,7 @@ export function CartDrawer() {
                             </div>
                             <button
                               onClick={() => remove(item.productId)}
-                              className="grid h-10 w-10 place-items-center rounded-full text-ink/40 transition hover:bg-deal/10 hover:text-deal"
+                              className="grid h-11 w-11 place-items-center rounded-xl text-ink/45 hover:bg-[#EEF2F7] hover:text-ink"
                               aria-label="Remove item"
                             >
                               <Trash2 size={15} />
@@ -126,10 +126,10 @@ export function CartDrawer() {
                   </ul>
                 </div>
 
-                <div className="border-t border-ink/8 bg-paper px-5 py-4">
+                <div className="border-t border-ink/8 bg-white px-5 py-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-ink/60">Subtotal</span>
-                    <span className="font-display text-xl font-bold">
+                    <span className="text-[20px] font-extrabold text-ink">
                       {formatPrice(subtotal)}
                     </span>
                   </div>
@@ -139,9 +139,9 @@ export function CartDrawer() {
                       setOpen(false);
                       navigate("/checkout");
                     }}
-                    className="btn-primary mt-3 w-full py-3.5"
+                    className="nc-btn-primary mt-3 w-full"
                   >
-                    Checkout — No Login Needed
+                    Buy now
                   </button>
                   <button
                     onClick={() => {

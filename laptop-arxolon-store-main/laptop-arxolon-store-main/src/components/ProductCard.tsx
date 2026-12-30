@@ -1,131 +1,164 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { MessageCircle, ShoppingCart, Star } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Heart, Scale, ShoppingCart, Star } from "lucide-react";
 import type { Product } from "../types";
-import { formatPrice } from "../lib/format";
+import { formatPrice, salePriceOf } from "../lib/format";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
+import { useCompare, useWishlist } from "../store/wishlist";
 
 interface ProductCardProps {
   product: Product;
   openDrawerOnAdd?: boolean;
 }
 
+/**
+ * Simple shopping-first card (sample structure, Noor data):
+ * photo, name, short specs, price, then a big easy-to-touch
+ * "Buy now" button with an outlined cart button right beside it,
+ * and a quiet Compare button below.
+ */
 export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardProps) {
+  const navigate = useNavigate();
   const add = useCart((s) => s.add);
   const pushToast = useToast((s) => s.push);
   const setCartOpen = useUI((s) => s.setCartOpen);
+  const wishIds = useWishlist((s) => s.ids);
+  const toggleWish = useWishlist((s) => s.toggle);
+  const compareIds = useCompare((s) => s.ids);
+  const toggleCompare = useCompare((s) => s.toggle);
 
   const outOfStock = product.stock <= 0;
-  const gallery = [product.image, ...(product.images ?? [])].filter((v, i, a) => a.indexOf(v) === i);
-  const [imgIdx, setImgIdx] = useState(0);
-  const timer = useRef<number | null>(null);
-  const startCycle = () => {
-    if (gallery.length < 2 || timer.current) return;
-    timer.current = window.setInterval(() => setImgIdx((i) => (i + 1) % gallery.length), 900);
-  };
-  const stopCycle = () => {
-    if (timer.current) window.clearInterval(timer.current);
-    timer.current = null;
-    setImgIdx(0);
-  };
-  useEffect(() => () => { if (timer.current) window.clearInterval(timer.current); }, []);
-  const showCrossed = product.showCompare === "no" && (product.compareAtPrice ?? 0) > product.price;
+  const price = salePriceOf(product.price, product.discount);
+  const showOld =
+    product.showCompare === "no" &&
+    typeof product.compareAtPrice === "number" &&
+    product.compareAtPrice > price;
+  const wished = wishIds.includes(product.id);
+  const compared = compareIds.includes(product.id);
+  const specLine = [product.specs.cpu, product.specs.ram, product.specs.storage]
+    .filter(Boolean)
+    .join(" · ");
 
-  const handleAdd = () => {
+  const buyNow = () => {
+    const result = add(product, 1);
+    if (!result.ok) {
+      pushToast(result.message, "error");
+      return;
+    }
+    navigate("/checkout");
+  };
+
+  const addToCart = () => {
     const result = add(product, 1);
     pushToast(result.message, result.ok ? "success" : "error");
     if (result.ok && openDrawerOnAdd) setCartOpen(true);
   };
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/8 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-accent/30 hover:shadow-[0_18px_40px_-18px_rgba(8,33,74,0.35)]">
-      {outOfStock && (
-        <div className="absolute inset-0 z-10 grid place-items-center bg-white/70 backdrop-blur-[2px]">
-          <span className="badge bg-ink text-white">Out of Stock</span>
-        </div>
-      )}
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white">
+      <div className="relative bg-[#EEF2F7]">
+        <Link to={`/product/${product.id}`} aria-label={`See ${product.name}`}>
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="h-[132px] w-full object-contain p-2 sm:h-[150px]"
+          />
+        </Link>
+        <button
+          type="button"
+          aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
+          aria-pressed={wished}
+          onClick={() => {
+            const now = toggleWish(product.id);
+            pushToast(now ? "Saved to wishlist." : "Removed from wishlist.", "info");
+          }}
+          className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full border border-ink/10 bg-white text-ink shadow-sm"
+        >
+          <Heart size={17} className={wished ? "fill-accent text-accent" : ""} />
+        </button>
+      </div>
 
-      <Link
-        to={`/product/${product.id}`}
-        onMouseEnter={startCycle}
-        onMouseLeave={stopCycle}
-        onTouchStart={startCycle}
-        onTouchEnd={stopCycle}
-        className="relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-white to-paper"
-      >
-        <img
-          src={gallery[imgIdx]}
-          alt={product.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-all duration-500 group-hover:scale-105"
-        />
-        {gallery.length > 1 && (
-          <span className="absolute bottom-2.5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
-            {gallery.map((_, i) => (
-              <span key={i} className={`h-1.5 rounded-full transition-all ${i === imgIdx ? "w-4 bg-accent" : "w-1.5 bg-ink/25"}`} />
-            ))}
-          </span>
-        )}
-      </Link>
-
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-accent">
-            {product.brand}
-          </span>
-          {product.rating && (
-            <span className="flex items-center gap-1 text-xs font-semibold text-ink/55">
-              <Star size={12} className="fill-gold text-gold" />
-              {product.rating.toFixed(1)}
-              <span className="text-ink/35">({product.reviews ?? 0})</span>
-            </span>
-          )}
-        </div>
-
+      <div className="flex flex-1 flex-col p-3">
         <Link
           to={`/product/${product.id}`}
-          className="mt-1.5 text-clamp-2 min-h-[2.75rem] text-[15px] font-bold leading-snug transition hover:text-accent"
+          className="line-clamp-2 min-h-[40px] text-[15px] font-bold leading-snug text-ink"
         >
           {product.name}
         </Link>
+        {specLine && (
+          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink/55">{specLine}</p>
+        )}
 
-        <p className="mt-1 text-xs text-ink/50">
-          {[product.specs.cpu, product.specs.ram, product.specs.storage].filter(Boolean).join(" · ")}
-        </p>
-
-        <div className="mt-3 flex items-end justify-between gap-2">
-          <span className="flex flex-col">
-            {showCrossed && (
-              <span className="text-sm font-semibold text-ink/40 line-through">{formatPrice(product.compareAtPrice ?? 0)}</span>
-            )}
-            <span className="font-display text-xl font-bold text-ink">{formatPrice(product.price)}</span>
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {typeof product.rating === "number" && (
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink/70">
+              <Star size={13} className="fill-amber-400 text-amber-400" />
+              {product.rating.toFixed(1)}
+            </span>
+          )}
+          <span className="rounded bg-[#EEF2F7] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-ink/70">
+            PREOWNED
           </span>
-          <span className="pb-0.5 text-[11px] font-bold uppercase tracking-wide text-success">Warranty available</span>
         </div>
+        {product.specs.warranty && (
+          <p className="mt-1 text-[12px] text-ink/55">{product.specs.warranty}</p>
+        )}
 
-        <div className="mt-auto flex gap-2 pt-3.5">
+        <div className="mt-auto pt-2">
+          {showOld && (
+            <p className="text-[13px] text-ink/45 line-through">
+              {formatPrice(product.compareAtPrice as number)}
+            </p>
+          )}
+          <p className="text-[19px] font-extrabold leading-tight text-ink">
+            {formatPrice(price)}
+          </p>
+
+          {/* Big Buy now + outlined cart beside it — easy to touch on mobile */}
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={buyNow}
+              disabled={outOfStock}
+              className="h-12 flex-1 rounded-xl bg-accent text-[16px] font-bold text-white transition hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {outOfStock ? "Out of stock" : "Buy now"}
+            </button>
+            <button
+              type="button"
+              onClick={addToCart}
+              disabled={outOfStock}
+              aria-label={`Add ${product.name} to cart`}
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-white text-ink transition hover:border-ink/50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <ShoppingCart size={20} />
+            </button>
+          </div>
+
           <button
-            onClick={handleAdd}
-            disabled={outOfStock}
-            className="btn-dark flex-1 py-2.5 text-sm"
+            type="button"
+            aria-pressed={compared}
+            onClick={() => {
+              const now = toggleCompare(product.id);
+              pushToast(
+                now ? "Added to compare." : "Removed from compare.",
+                "info"
+              );
+            }}
+            className={`mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold transition ${
+              compared
+                ? "bg-ink text-white"
+                : "bg-[#EEF2F7] text-ink/70 hover:text-ink"
+            }`}
           >
-            <ShoppingCart size={15} />
-            {outOfStock ? "Out of Stock" : "Add to Cart"}
+            <Scale size={15} />
+            {compared ? "In compare" : "Compare"}
           </button>
-          <a
-            href={`https://wa.me/918454804048?text=${encodeURIComponent(`Assalamualaikum, I want to ask about ${product.name} (${formatPrice(product.price)})`)}`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Ask about ${product.name} on WhatsApp`}
-            className="grid w-11 shrink-0 place-items-center rounded-full bg-accent text-white shadow-lg shadow-accent/25 transition hover:-translate-y-0.5 hover:bg-accent-dark"
-          >
-            <MessageCircle size={17} />
-          </a>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 

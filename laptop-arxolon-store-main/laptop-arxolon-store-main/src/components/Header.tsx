@@ -1,78 +1,106 @@
-import { useState, type FormEvent } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  KeyRound,
+  Briefcase,
+  ChevronRight,
+  Code2,
+  GraduationCap,
+  Heart,
+  HelpCircle,
+  Home,
+  Info,
+  Laptop,
   Lock,
   Menu,
+  PackageSearch,
+  Phone,
   Search,
   ShieldCheck,
-  ShoppingBag,
-  User,
+  ShoppingCart,
   X,
 } from "lucide-react";
-import Logo from "./Logo";
 import { cartCount, useCart } from "../store/cart";
 import { useUI } from "../store/ui";
-import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
-import { isAdminUnlocked, unlockAdmin } from "../api/store";
-import { cx } from "../lib/format";
+import { useWishlist } from "../store/wishlist";
+import { isAdminUnlocked, listProducts, unlockAdmin } from "../api/store";
+import { formatPrice, salePriceOf } from "../lib/format";
 
-const NAV = [
-  { label: "Home", to: "/" },
-  { label: "Products", to: "/shop" },
-  { label: "Sell", to: "/sell" },
-  { label: "Repair", to: "/repair" },
-  { label: "Company", to: "/about" },
-  { label: "Contact", to: "/contact" },
+const TICKER = [
+  "Quality-checked laptops in Kurla, Mumbai",
+  "Call or WhatsApp: +91 84548 04048",
+  "Rated 4.9★ by customers on Google",
+];
+
+const MENU = [
+  { label: "Home", to: "/", Icon: Home },
+  { label: "All laptops", to: "/shop", Icon: Laptop },
+  { label: "Student laptops", to: "/shop?use=student", Icon: GraduationCap },
+  { label: "Office laptops", to: "/shop?use=office", Icon: Briefcase },
+  { label: "Coding & programming", to: "/shop?use=coding", Icon: Code2 },
+  { label: "Wishlist", to: "/wishlist", Icon: Heart },
+  { label: "Your orders", to: "/orders", Icon: PackageSearch },
+  { label: "About Noor Computers", to: "/about", Icon: Info },
+  { label: "Questions people ask", to: "/faq", Icon: HelpCircle },
+  { label: "Warranty & support", to: "/warranty", Icon: ShieldCheck },
+  { label: "Contact us", to: "/contact", Icon: Phone },
 ];
 
 export function Header() {
-  const location = useLocation();
   const navigate = useNavigate();
   const items = useCart((s) => s.items);
   const count = cartCount(items);
+  const wishCount = useWishlist((s) => s.ids.length);
   const setCartOpen = useUI((s) => s.setCartOpen);
-  const mobileMenuOpen = useUI((s) => s.mobileMenuOpen);
-  const setMobileMenuOpen = useUI((s) => s.setMobileMenuOpen);
-  const user = useAuth((s) => s.user);
+  const menuOpen = useUI((s) => s.mobileMenuOpen);
+  const setMenuOpen = useUI((s) => s.setMobileMenuOpen);
+  const setTrackOpen = useUI((s) => s.setTrackOpen);
   const pushToast = useToast((s) => s.push);
-  const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
 
-  // Management modal state
+  const [tick, setTick] = useState(0);
+  const [query, setQuery] = useState("");
+  const [searchFocus, setSearchFocus] = useState(false);
+
+  // Management entry — same unlock behaviour and /admin destination as before.
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminPassword, setAdminPassword] = useState("");
   const [adminError, setAdminError] = useState("");
 
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((v) => (v + 1) % TICKER.length), 4000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const suggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return listProducts()
+      .filter((p) =>
+        [p.name, p.brand, p.category, p.specs.cpu ?? ""]
+          .join(" ")
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 6);
+  }, [query]);
+
   const submitSearch = (e: FormEvent) => {
     e.preventDefault();
+    setSearchFocus(false);
     navigate(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : "/shop");
-    setMobileMenuOpen(false);
-    setSearchOpen(false);
-  };
-
-  const isActive = (to: string) => {
-    if (to === "/") return location.pathname === "/";
-    if (to === "/shop")
-      return location.pathname === "/shop" || location.pathname.startsWith("/product/");
-    if (to === "/contact")
-      return location.pathname === "/store" || location.pathname === "/contact";
-    return location.pathname === to;
   };
 
   const goAdmin = () => {
     setAdminOpen(false);
     setAdminPassword("");
     setAdminError("");
-    setMobileMenuOpen(false);
+    setMenuOpen(false);
     navigate("/admin");
   };
 
   const openManage = () => {
     if (isAdminUnlocked()) return goAdmin();
-    setMobileMenuOpen(false);
+    setMenuOpen(false);
     setAdminOpen(true);
   };
 
@@ -88,274 +116,238 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40">
-        {/* Main bar — sticky with transparent blur */}
-        <div className="border-b border-ink/10 bg-white/80 shadow-[0_8px_30px_rgba(8,33,74,0.08)] backdrop-blur-xl">
-          <div className="container-x flex h-16 min-w-0 items-center gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4 sm:px-6 md:h-[72px] md:gap-6 lg:px-8">
-            <Logo />
+      <header className="relative z-40 bg-white shadow-[0_1px_0_rgba(8,33,74,0.08)]">
+        {/* Navy announcement ticker */}
+        <div className="flex h-9 items-center justify-center overflow-hidden bg-ink px-4">
+          <p key={tick} className="nc-ticker-msg text-center text-[12px] font-semibold text-white">
+            {TICKER[tick]}
+          </p>
+        </div>
 
-            {/* Desktop nav */}
-            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex">
-              {NAV.map((item) => (
-                <NavLink
-                  key={item.label}
-                  to={item.to}
-                  className={cx(
-                    "whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-semibold transition 2xl:px-2.5",
-                    isActive(item.to)
-                      ? "bg-ink text-white"
-                      : "text-ink/65 hover:bg-paper hover:text-ink"
-                  )}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
+        {/* Main row */}
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            aria-label="Open menu"
+            onClick={() => setMenuOpen(true)}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+          >
+            <Menu size={24} />
+          </button>
+          <Link to="/" aria-label="Noor Computers home" className="shrink-0">
+            <img
+              src="/images/noor-logo.png"
+              alt="Noor Computers"
+              className="h-10 w-auto max-w-[128px] object-contain sm:h-11 sm:max-w-[150px]"
+            />
+          </Link>
 
-            {/* Search */}
-            <form onSubmit={submitSearch} className="relative ml-auto hidden 2xl:block">
-              <Search
-                size={16}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search laptops, brands…"
-                className="w-44 rounded-full border border-ink/10 bg-paper py-2.5 pl-10 pr-4 text-sm outline-none transition-all placeholder:text-ink/40 focus:w-56 focus:border-accent focus:bg-white focus:ring-4 focus:ring-accent/10 xl:w-52"
-              />
-            </form>
-
-            {/* Actions: Search → Sign in → Cart → Manage (corner) */}
-            <div className="ml-auto flex shrink-0 items-center gap-1 min-[400px]:gap-1.5">
-              <button
-                onClick={() => {
-                  setSearchOpen(!searchOpen);
-                  setMobileMenuOpen(false);
-                }}
-                className={cx(
-                  "grid h-12 w-12 shrink-0 place-items-center rounded-full shadow-lg shadow-accent/30 transition 2xl:hidden",
-                  searchOpen
-                    ? "bg-ink text-white"
-                    : "bg-accent text-white hover:bg-accent-dark"
-                )}
-                aria-label="Search laptops"
-                aria-expanded={searchOpen}
-              >
-                {searchOpen ? <X size={22} /> : <Search size={22} strokeWidth={2.6} />}
-              </button>
+          <nav className="mx-4 hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Main">
+            {[
+              ["Home", "/"],
+              ["All laptops", "/shop"],
+              ["Student laptops", "/shop?use=student"],
+              ["Office laptops", "/shop?use=office"],
+              ["Coding & programming", "/shop?use=coding"],
+              ["Contact us", "/contact"],
+            ].map(([label, to]) => (
               <Link
-                to={user ? "/orders" : "/login"}
-                className="hidden h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 px-2.5 text-xs font-semibold text-ink/70 transition hover:border-ink/30 hover:text-ink sm:flex"
-                title={user ? "My Orders" : "Sign in"}
+                key={label}
+                to={to}
+                className="whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-semibold text-ink/75 hover:bg-[#EEF2F7] hover:text-ink"
               >
-                <User size={15} />
-                <span className="hidden 2xl:inline">
-                  {user ? user.name.split(" ")[0] : "Sign in"}
-                </span>
+                {label}
               </Link>
+            ))}
+          </nav>
 
-              <button
-                onClick={() => setCartOpen(true)}
-                className="relative flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink px-2.5 text-xs font-semibold text-white transition hover:bg-ink-700 min-[400px]:h-10 min-[400px]:px-3.5"
-                aria-label="Open cart"
-              >
-                <ShoppingBag size={15} />
-                <span className="hidden 2xl:inline">Cart</span>
-                {count > 0 && (
-                  <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-deal px-1 text-[11px] font-bold text-white ring-2 ring-white">
-                    {count}
-                  </span>
-                )}
-              </button>
-
-              <button
-                onClick={openManage}
-                className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white text-xs font-semibold text-ink transition hover:border-ink/30 hover:bg-paper min-[400px]:h-10 min-[400px]:w-10 sm:w-auto sm:px-3"
-                title="Management access"
-                aria-label="Management access"
-              >
-                {isAdminUnlocked() ? (
-                  <ShieldCheck size={15} className="text-accent" />
-                ) : (
-                  <Lock size={14} />
-                )}
-                <span className="hidden 2xl:inline">Manage</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(!mobileMenuOpen);
-                  setSearchOpen(false);
-                }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ink/10 text-ink transition hover:border-ink/30 min-[400px]:h-10 min-[400px]:w-10 xl:hidden"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              aria-label="Track your order"
+              onClick={() => setTrackOpen(true)}
+              className="grid h-11 w-11 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+            >
+              <PackageSearch size={22} />
+            </button>
+            <Link
+              to="/wishlist"
+              aria-label="Wishlist"
+              className="relative grid h-11 w-11 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+            >
+              <Heart size={22} />
+              {wishCount > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
+                  {wishCount}
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              aria-label="Open cart"
+              onClick={() => setCartOpen(true)}
+              className="relative grid h-11 w-11 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+            >
+              <ShoppingCart size={22} />
+              {count > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
+                  {count}
+                </span>
+              )}
+            </button>
           </div>
+        </div>
 
-          {/* Expandable search bar (below 2xl, where the inline bar is hidden) */}
-          {searchOpen && (
-            <div className="border-t border-ink/10 bg-white/95 px-4 py-3 backdrop-blur-xl 2xl:hidden">
-              <form onSubmit={submitSearch} className="container-x relative !px-0">
-                <Search
-                  size={18}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
-                />
-                <input
-                  autoFocus
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search laptops — try HP, Dell, ThinkPad…"
-                  className="input rounded-full py-3 pl-11 pr-24"
-                  aria-label="Search laptops"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-ink-700"
-                >
-                  Search
-                </button>
-              </form>
-            </div>
-          )}
-
-          {/* Mobile menu */}
-          {mobileMenuOpen && (
-            <div className="border-t border-ink/10 bg-white/95 px-4 pb-5 pt-4 shadow-lg backdrop-blur-xl xl:hidden">
-              <form onSubmit={submitSearch} className="relative mb-4">
-                <Search
-                  size={16}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search laptops, brands…"
-                  className="input rounded-full pl-10"
-                />
-              </form>
-              <nav className="grid grid-cols-2 gap-2">
-                {NAV.map((item) => (
-                  <NavLink
-                    key={item.label}
-                    to={item.to}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={cx(
-                      "rounded-xl px-4 py-3 text-sm font-semibold transition",
-                      isActive(item.to)
-                        ? "bg-ink text-white"
-                        : "bg-paper text-ink/75 hover:text-ink"
-                    )}
+        {/* Search row */}
+        <div className="mx-auto w-full max-w-7xl px-4 pb-3 sm:px-6 lg:px-8">
+          <form onSubmit={submitSearch} className="relative">
+            <Search
+              size={19}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40"
+            />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setSearchFocus(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocus(false), 150)}
+              placeholder="Search laptops"
+              aria-label="Search laptops"
+              className="h-12 w-full rounded-xl border border-ink/10 bg-[#EEF2F7] pl-11 pr-4 text-[15px] text-ink outline-none placeholder:text-ink/45 focus:border-accent focus:bg-white"
+            />
+            {searchFocus && suggestions.length > 0 && (
+              <div className="absolute inset-x-0 top-[52px] z-50 overflow-hidden rounded-xl border border-ink/10 bg-white shadow-xl">
+                {suggestions.map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/product/${p.id}`}
+                    className="flex items-center gap-3 border-b border-ink/5 px-3 py-2.5 last:border-0 hover:bg-[#F6F7FA]"
                   >
-                    {item.label}
-                  </NavLink>
+                    <img src={p.image} alt="" className="h-11 w-14 shrink-0 rounded-lg bg-[#EEF2F7] object-contain p-1" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-semibold text-ink">{p.name}</span>
+                      <span className="block text-[13px] font-bold text-accent-dark">
+                        {formatPrice(salePriceOf(p.price, p.discount))}
+                      </span>
+                    </span>
+                  </Link>
                 ))}
-                <NavLink
-                  to="/orders"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl bg-paper px-4 py-3 text-sm font-semibold text-ink/75 transition hover:text-ink"
-                >
-                  Track Order
-                </NavLink>
-              </nav>
-              <div className="mt-3 flex items-center gap-2">
-                <Link
-                  to={user ? "/orders" : "/login"}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="btn-outline flex-1 py-2.5 text-sm"
-                >
-                  {user ? `My Orders (${user.name.split(" ")[0]})` : "Sign in / Register"}
-                </Link>
-                <button
-                  type="button"
-                  onClick={openManage}
-                  className="btn-outline px-4 py-2.5 text-sm"
-                >
-                  {isAdminUnlocked() ? (
-                    <ShieldCheck size={15} className="text-accent" />
-                  ) : (
-                    <Lock size={15} />
-                  )}
-                  Manage
-                </button>
               </div>
-            </div>
-          )}
+            )}
+          </form>
         </div>
       </header>
 
+      {/* Menu bottom sheet */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Menu">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 bg-ink/50"
+          />
+          <div className="nc-sheet absolute inset-x-0 bottom-0 mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white px-4 pb-6 pt-2 shadow-2xl">
+            <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink/15" />
+            <div className="flex items-center justify-between py-1">
+              <p className="text-[17px] font-bold text-ink">Menu</p>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+                className="grid h-10 w-10 place-items-center rounded-full bg-[#EEF2F7] text-ink"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <nav aria-label="Menu">
+              {MENU.map(({ label, to, Icon }) => (
+                <Link
+                  key={label}
+                  to={to}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-16 items-center gap-3 border-b border-ink/5"
+                >
+                  <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-[#EEF2F7] text-ink">
+                    <Icon size={20} />
+                  </span>
+                  <span className="flex-1 text-[16px] font-bold text-ink">{label}</span>
+                  <ChevronRight size={19} className="text-ink/35" />
+                </Link>
+              ))}
+              <button
+                type="button"
+                onClick={openManage}
+                className="mt-3 flex h-16 w-full items-center gap-3 rounded-2xl border border-ink/10 px-2 text-left"
+              >
+                <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-xl bg-ink text-white">
+                  <Lock size={19} />
+                </span>
+                <span className="flex-1 text-[16px] font-bold text-ink">Manage</span>
+                <ChevronRight size={19} className="text-ink/35" />
+              </button>
+            </nav>
+            <p className="mt-4 text-center text-[13px] text-ink/55">
+              Noor Computers · Kurla, Mumbai · +91 84548 04048
+            </p>
+          </div>
+        </div>
+      )}
 
-      {/* Management Password Modal (full centered) */}
-      <AnimatePresence>
-        {adminOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setAdminOpen(false)}
-              className="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 16 }}
-              transition={{ type: "spring", damping: 26, stiffness: 320 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
-            >
-              <div className="pointer-events-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overflow-x-hidden rounded-3xl bg-white shadow-2xl">
-                <div className="relative bg-ink px-5 sm:px-6 pb-7 pt-6 text-white">
-                  <button
-                    onClick={() => setAdminOpen(false)}
-                    className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 transition hover:bg-white/20"
-                    aria-label="Close"
-                  >
-                    <X size={15} />
-                  </button>
-                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-accent to-neon shadow-lg shadow-accent/40">
-                    <KeyRound size={22} />
-                  </div>
-                  <h3 className="mt-4 font-display text-xl font-bold">
-                    Management Access
-                  </h3>
-                  <p className="mt-1 text-sm text-white/60">
-                    Enter the admin password to manage stock and orders.
-                  </p>
-                </div>
-
-                <div className="min-w-0 px-5 sm:px-6 py-6">
-                  <label className="label" htmlFor="header-admin-pw">
-                    Admin Password
-                  </label>
-                  <input
-                    id="header-admin-pw"
-                    type="password"
-                    autoFocus
-                    value={adminPassword}
-                    onChange={(e) => {
-                      setAdminPassword(e.target.value);
-                      setAdminError("");
-                    }}
-                    onKeyDown={(e) => e.key === "Enter" && handleUnlock()}
-                    placeholder="••••••••"
-                    className="input w-full min-w-0"
-                  />
-                  {adminError && <p className="field-error">{adminError}</p>}
-                  <button
-                    onClick={handleUnlock}
-                    className="btn-primary mt-4 w-full py-3"
-                  >
-                    <Lock size={15} /> Unlock Dashboard
-                  </button>
-                </div>
+      {/* Management password modal — existing unlock behaviour preserved */}
+      {adminOpen && (
+        <div className="fixed inset-0 z-[110] grid place-items-center px-4" role="dialog" aria-modal="true" aria-label="Management access">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => setAdminOpen(false)}
+            className="absolute inset-0 bg-ink/60"
+          />
+          <form
+            className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleUnlock();
+            }}
+          >
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-[18px] font-bold text-ink">Management Access</p>
+                <p className="mt-1 text-[13px] text-ink/55">Enter the management password to continue.</p>
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setAdminOpen(false)}
+                className="grid h-9 w-9 place-items-center rounded-full bg-[#EEF2F7] text-ink"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <label className="mt-5 block text-[13px] font-bold text-ink" htmlFor="nc-admin-password">
+              Password
+            </label>
+            <input
+              id="nc-admin-password"
+              type="password"
+              autoComplete="current-password"
+              value={adminPassword}
+              onChange={(e) => {
+                setAdminPassword(e.target.value);
+                setAdminError("");
+              }}
+              className="mt-1.5 h-12 w-full rounded-xl border border-ink/15 px-4 text-[15px] outline-none focus:border-accent"
+              autoFocus
+            />
+            {adminError && <p className="mt-2 text-[13px] font-semibold text-red-600">{adminError}</p>}
+            <button
+              type="submit"
+              className="mt-5 h-12 w-full rounded-xl bg-ink text-[15px] font-bold text-white hover:bg-ink-700"
+            >
+              Open Manage
+            </button>
+          </form>
+        </div>
+      )}
     </>
   );
 }
