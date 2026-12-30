@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowUpRight,
   BadgePercent,
   ExternalLink,
   Image as ImageIcon,
   LayoutDashboard,
   Lock,
-  LogOut,
-  MessageSquare,
   Package,
   Pencil,
   Plus,
@@ -16,40 +15,32 @@ import {
   Settings as SettingsIcon,
   ShoppingCart,
   Store,
-  HandCoins,
-  Wrench,
   Trash2,
   TrendingUp,
+  Upload,
   X,
 } from "lucide-react";
 import Logo from "../../components/Logo";
 import {
   changeAdminPassword,
-  deleteEnquiry,
-  deleteMessage,
   deleteOrder,
   deleteProduct,
   getSettings,
   isAdminUnlocked,
-  listEnquiries,
-  listMessages,
   listOrders,
   listProducts,
   lockAdmin,
-  markEnquiryRead,
-  markMessageRead,
   requestAdminResetCode,
   resetAdminPasswordWithCode,
   saveProduct,
   saveSettings,
   unlockAdmin,
-  updateEnquiryStatus,
   updateOrderStatus,
 } from "../../api/store";
 import { cx, formatDate, formatDateTime, formatPrice } from "../../lib/format";
 import { BRANDS, CATEGORIES } from "../../data/seed";
-import type { Enquiry, EnquiryKind, EnquiryStatus, Order, OrderStatus, Product, Settings } from "../../types";
-import { ENQUIRY_STATUSES, ORDER_STATUSES } from "../../types";
+import type { Order, OrderStatus, Product, Settings } from "../../types";
+import { ORDER_STATUSES } from "../../types";
 
 /* =================================================================== */
 /* Helpers                                                             */
@@ -90,15 +81,22 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
 
 const PAYMENT_LABEL: Record<string, string> = { whatsapp: "WhatsApp enquiry" };
 
+/* Main Admin sections, in header order. Low Stock is always last.
+   The old Sell / Repair enquiry sections are removed from the panel;
+   any stored enquiry data is left untouched in storage. */
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "products", label: "Products & Stock", icon: Package },
   { id: "orders", label: "Orders", icon: ShoppingCart },
-  { id: "sell", label: "Sell Enquiries", icon: HandCoins },
-  { id: "repair", label: "Repair Enquiries", icon: Wrench },
-  { id: "messages", label: "Messages", icon: MessageSquare },
+  { id: "inventory", label: "Inventory", icon: Package },
+  { id: "add", label: "Add New Laptop", icon: Plus },
   { id: "settings", label: "Settings", icon: SettingsIcon },
+  { id: "lowstock", label: "Low Stock", icon: AlertTriangle },
 ] as const;
+
+export function lowStockThreshold(): number {
+  const value = getSettings().lowStockThreshold ?? 4;
+  return Math.min(50, Math.max(0, Math.round(value) || 0));
+}
 
 type TabId = (typeof TABS)[number]["id"];
 
@@ -130,7 +128,7 @@ function AdminGateScreen({ onSuccess }: { onSuccess: () => void }) {
   };
 
   return (
-    <div className="grid min-h-screen w-full overflow-x-hidden place-items-center bg-ink px-4 py-6">
+    <div className="nc-admin grid min-h-screen w-full overflow-x-hidden place-items-center bg-ink px-4 py-6">
       <form
         onSubmit={submit}
         className="w-full max-w-md min-w-0 overflow-hidden rounded-3xl bg-white shadow-2xl"
@@ -141,8 +139,8 @@ function AdminGateScreen({ onSuccess }: { onSuccess: () => void }) {
           <p className="mt-1.5 text-sm text-white/55">
             Enter the admin password to manage stock and orders.
           </p>
-          <span className="absolute right-5 sm:right-6 top-6 grid h-12 w-12 place-items-center rounded-2xl bg-white/10">
-            <Lock size={22} className="text-neon" />
+          <span className="absolute right-5 sm:right-6 top-6 grid h-12 w-12 place-items-center rounded-2xl bg-[#FDA739]">
+            <Lock size={22} className="text-ink" />
           </span>
         </div>
         <div className="px-5 sm:px-7 py-7">
@@ -372,7 +370,13 @@ function ProductModal({
       return;
     }
     if (!draft.image.trim()) {
-      setError("Upload or paste an image URL.");
+      setError("Please upload a picture of the laptop.");
+      return;
+    }
+    if (draft.showCompare === "no" && draft.compareAtPrice <= draft.price) {
+      setError(
+        "Cross price is ON (No): the old price must be higher than the new price."
+      );
       return;
     }
 
@@ -479,7 +483,7 @@ function ProductModal({
               </select>
             </div>
             <div className="min-w-0">
-              <label className="label">Price (₹) *</label>
+              <label className="label">New Price (₹) *</label>
               <input
                 type="number"
                 min={0}
@@ -490,7 +494,7 @@ function ProductModal({
               />
             </div>
             <div className="min-w-0">
-              <label className="label">Old Price / Discount Price (₹)</label>
+              <label className="label">Old Price (₹) — cross karne ke liye</label>
               <input
                 type="number" min={0} className="input w-full min-w-0"
                 value={draft.compareAtPrice || ""}
@@ -499,13 +503,49 @@ function ProductModal({
               />
               <p className="mt-1 text-xs text-ink/45">Manager yahan purani/high price likhe. Neeche No select ho to ye price cross karke new price dikhegi.</p>
             </div>
-            <div className="min-w-0">
-              <label className="label">Direct Price? Yes / No</label>
-              <select className="input w-full min-w-0" value={draft.showCompare}
-                onChange={(e) => setField("showCompare", e.target.value as "yes" | "no")}>
-                <option value="yes">Yes — sirf direct price dikhao</option>
-                <option value="no">No — purani price cross + new price dikhao</option>
-              </select>
+            <div className="min-w-0 sm:col-span-2">
+              <label className="label">Cross Price? Yes / No</label>
+              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Cross price yes or no">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.showCompare === "yes"}
+                  onClick={() => setField("showCompare", "yes")}
+                  className={cx(
+                    "min-h-[52px] rounded-xl border-2 px-3 py-2 text-left text-sm font-bold transition",
+                    draft.showCompare === "yes"
+                      ? "border-[#FB9D22] bg-[#FFF4E0] text-ink"
+                      : "border-ink/12 bg-white text-ink/60 hover:border-ink/30"
+                  )}
+                >
+                  Yes
+                  <span className="block text-xs font-semibold text-ink/55">
+                    Sirf direct new price dikhao
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.showCompare === "no"}
+                  onClick={() => setField("showCompare", "no")}
+                  className={cx(
+                    "min-h-[52px] rounded-xl border-2 px-3 py-2 text-left text-sm font-bold transition",
+                    draft.showCompare === "no"
+                      ? "border-[#FB9D22] bg-[#FFF4E0] text-ink"
+                      : "border-ink/12 bg-white text-ink/60 hover:border-ink/30"
+                  )}
+                >
+                  No
+                  <span className="block text-xs font-semibold text-ink/55">
+                    Old price cross + new price dikhao
+                  </span>
+                </button>
+              </div>
+              <p className="mt-1.5 text-xs text-ink/45">
+                {draft.showCompare === "yes"
+                  ? "Website par sirf new price nazar aayegi."
+                  : "Website par old price cross (line ke saath) aur neeche new price nazar aayegi. Old price, new price se zyada honi chahiye."}
+              </p>
             </div>
             <div className="min-w-0">
               <label className="label">Discount % (manager likh sakta hai)</label>
@@ -538,9 +578,9 @@ function ProductModal({
           </div>
 
           <div>
-            <label className="label">Product Image *</label>
+            <label className="label">Laptop Picture *</label>
             <div className="flex flex-col sm:flex-row gap-4">
-              <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border border-ink/10 bg-paper">
+              <div className="grid h-32 w-full shrink-0 place-items-center overflow-hidden rounded-xl border border-ink/10 bg-paper sm:w-40">
                 {draft.image ? (
                   <img src={draft.image} alt="" className="h-full w-full object-cover" />
                 ) : (
@@ -558,20 +598,31 @@ function ProductModal({
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="btn-outline px-4 py-2 text-sm"
+                  className="btn-primary min-h-[52px] w-full justify-center px-5 py-3 text-[15px] sm:w-auto"
                   disabled={uploading}
                 >
-                  {uploading ? "Processing…" : "Upload from device"}
+                  <Upload size={18} />
+                  {uploading
+                    ? "Picture tayyar ho rahi hai…"
+                    : draft.image
+                      ? "Change Picture — nayi picture upload karein"
+                      : "Upload Picture — apni picture lagayein"}
                 </button>
+                {draft.image.startsWith("data:") && (
+                  <p className="text-xs font-bold text-success">
+                    ✓ Picture upload ho gayi hai — upar preview dekh lein. Save karne par website par dikhegi.
+                  </p>
+                )}
                 <input
                   className="input w-full min-w-0"
                   value={draft.image.startsWith("data:") ? "" : draft.image}
                   onChange={(e) => setField("image", e.target.value)}
-                  placeholder="…or paste an image URL (https://…)"
+                  placeholder="Picture link (optional — sirf agar link ho)"
+                  aria-label="Picture link, optional"
                 />
                 <p className="text-[11px] text-ink/45">
-                  Uploaded images are compressed automatically and stored with the
-                  product.
+                  Picture phone/computer se upload karein — link likhna lazmi nahi.
+                  Picture khud chhoti/compress hokar save hoti hai taake storage full na ho.
                 </p>
               </div>
             </div>
@@ -634,13 +685,14 @@ function ProductModal({
 function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
   const orders = listOrders();
   const products = listProducts();
-  const sellEnquiries = listEnquiries("sell");
-  const repairEnquiries = listEnquiries("repair");
   const pending = orders.filter((o) => o.status === "Pending");
   const revenue = orders
     .filter((o) => o.status !== "Cancelled")
     .reduce((s, o) => s + o.total, 0);
-  const lowStock = products.filter((p) => p.stock <= 4);
+  const threshold = lowStockThreshold();
+  const lowStock = products
+    .filter((p) => p.stock <= threshold)
+    .sort((a, b) => a.stock - b.stock);
   const dealCount = products.length;
 
   const stats = [
@@ -669,9 +721,9 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "New Orders", value: pending.length, tab: "orders" as TabId, icon: ShoppingCart, tone: "bg-accent/10 text-accent" },
-          { label: "Sell Enquiries", value: sellEnquiries.length, tab: "sell" as TabId, icon: HandCoins, tone: "bg-success/10 text-success" },
-          { label: "Repair Enquiries", value: repairEnquiries.length, tab: "repair" as TabId, icon: Wrench, tone: "bg-ink/5 text-ink" },
+          { label: "New Orders", value: pending.length, tab: "orders" as TabId, icon: ShoppingCart, tone: "bg-[#FFF4E0] text-[#B95E00]" },
+          { label: "Inventory — saaray laptops", value: products.length, tab: "inventory" as TabId, icon: Package, tone: "bg-ink/5 text-ink" },
+          { label: `Low Stock — ${threshold} ya kam`, value: lowStock.length, tab: "lowstock" as TabId, icon: AlertTriangle, tone: "bg-[#FFF4E0] text-[#B95E00]" },
         ].map(({ label, value, tab, icon: Icon, tone }) => (
           <button
             key={label}
@@ -726,10 +778,10 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
 
         <div className="min-w-0 rounded-2xl border border-ink/8 bg-white">
           <div className="flex items-center justify-between border-b border-ink/8 px-4 sm:px-5 py-4">
-            <h3 className="font-display font-bold">Low Stock Alert</h3>
+            <h3 className="font-display font-bold">Low Stock — {threshold} ya kam bache hain</h3>
             <button
               type="button"
-              onClick={() => onTab("products")}
+              onClick={() => onTab("lowstock")}
               className="shrink-0 text-xs font-bold text-accent hover:underline"
             >
               Manage →
@@ -741,7 +793,7 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
             </p>
           ) : (
             <ul className="divide-y divide-ink/6">
-              {lowStock.map((p) => (
+              {lowStock.slice(0, 6).map((p) => (
                 <li key={p.id} className="flex items-center gap-3 px-4 sm:px-5 py-3.5">
                   <img src={p.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0 flex-1">
@@ -767,18 +819,32 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
 }
 
 /* =================================================================== */
-/* Products tab                                                        */
+/* Inventory tab — every laptop, fully editable, mobile cards          */
 /* =================================================================== */
 
-function ProductsTab({ bump }: { bump: () => void }) {
-  const [search, setSearch] = useState("");
-  const [modal, setModal] = useState<{ open: boolean; edit?: Product }>({ open: false });
+function stockBadge(stock: number, threshold: number) {
+  if (stock === 0) return "bg-red-50 text-red-700";
+  if (stock <= threshold) return "bg-[#FFF4E0] text-[#B95E00]";
+  return "bg-success/12 text-success";
+}
 
+function InventoryTab({
+  bump,
+  onAdd,
+  onEdit,
+}: {
+  bump: () => void;
+  onAdd: () => void;
+  onEdit: (p: Product) => void;
+}) {
+  const [search, setSearch] = useState("");
   const products = listProducts();
+  const threshold = lowStockThreshold();
   const filtered = products.filter(
     (p) =>
       p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.brand.toLowerCase().includes(search.toLowerCase())
+      p.brand.toLowerCase().includes(search.toLowerCase()) ||
+      p.category.toLowerCase().includes(search.toLowerCase())
   );
 
   const handleDelete = (p: Product) => {
@@ -789,8 +855,8 @@ function ProductsTab({ bump }: { bump: () => void }) {
   };
 
   return (
-    <div className="min-w-0 rounded-2xl border border-ink/8 bg-white">
-      <div className="flex flex-wrap items-center gap-3 border-b border-ink/8 px-4 sm:px-5 py-4">
+    <div className="space-y-4 min-w-0">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink/8 bg-white p-4">
         <div className="relative w-full sm:w-auto sm:min-w-52 flex-1 min-w-0">
           <Search
             size={15}
@@ -799,118 +865,227 @@ function ProductsTab({ bump }: { bump: () => void }) {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products…"
-            className="input w-full min-w-0 !py-2.5 pl-9"
+            placeholder="Laptop search karein…"
+            aria-label="Search laptops"
+            className="input w-full min-w-0 !py-3 pl-9"
           />
         </div>
-        <span className="text-xs font-bold text-ink/45">{products.length} products</span>
+        <span className="text-xs font-bold text-ink/45">
+          {products.length} laptops inventory mein
+        </span>
         <button
           type="button"
-          onClick={() => setModal({ open: true })}
-          className="btn-primary w-full sm:w-auto justify-center px-5 py-2.5 text-sm"
+          onClick={onAdd}
+          className="btn-primary min-h-[48px] w-full justify-center px-5 py-3 text-sm sm:w-auto"
         >
           <Plus size={16} /> Add New Laptop
         </button>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead>
-            <tr className="border-b border-ink/8 text-left text-xs font-bold uppercase tracking-wider text-ink/45">
-              <th className="px-5 py-3">Product</th>
-              <th className="px-3 py-3">Category</th>
-              <th className="px-3 py-3">Price</th>
-              <th className="px-3 py-3">Stock</th>
-              <th className="px-3 py-3">Flags</th>
-              <th className="px-5 py-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-ink/6">
-            {filtered.map((p) => (
-              <tr key={p.id} className="transition hover:bg-paper/60">
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={p.image}
-                      alt=""
-                      className="h-11 w-11 shrink-0 rounded-lg border border-ink/8 object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="text-clamp-2 max-w-56 text-sm font-bold leading-tight">
-                        {p.name}
-                      </p>
-                      <p className="text-xs text-ink/50">{p.brand}</p>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-3 py-3 text-xs font-semibold text-ink/60">{p.category}</td>
-                <td className="px-3 py-3 text-sm font-bold">
-                  {formatPrice(p.price)}
-                </td>
-                <td className="px-3 py-3">
-                  <span
-                    className={cx(
-                      "badge",
-                      p.stock === 0
-                        ? "bg-deal/12 text-deal"
-                        : p.stock <= 4
-                          ? "bg-gold/15 text-gold"
-                          : "bg-success/12 text-success"
-                    )}
-                  >
-                    {p.stock}
-                  </span>
-                </td>
-                <td className="px-3 py-3">
-                  <div className="flex gap-1">
-                    {p.featured && (
-                      <span className="badge bg-accent/10 text-accent">Featured</span>
-                    )}
-                  </div>
-                </td>
-                <td className="px-5 py-3">
-                  <div className="flex justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setModal({ open: true, edit: p })}
-                      className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/60 transition hover:border-accent hover:text-accent"
-                      aria-label="Edit"
-                    >
-                      <Pencil size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(p)}
-                      className="grid h-10 w-10 place-items-center rounded-lg border border-ink/10 text-ink/60 transition hover:border-deal hover:text-deal"
-                      aria-label="Delete"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-5 py-10 text-center text-sm text-ink/45">
-                  No products match &quot;{search}&quot;.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      {filtered.length === 0 && (
+        <div className="rounded-2xl border border-ink/8 bg-white px-6 py-14 text-center">
+          <Package size={30} className="mx-auto text-ink/25" />
+          <p className="mt-3 font-display font-bold">Koi laptop nahi mila</p>
+          <p className="mt-1 text-sm text-ink/50">
+            Search change karke dekhein, ya naya laptop add karein.
+          </p>
+        </div>
+      )}
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {filtered.map((p) => (
+          <article
+            key={p.id}
+            className="min-w-0 rounded-2xl border border-ink/8 bg-white p-4"
+          >
+            <div className="flex items-start gap-3">
+              <img
+                src={p.image}
+                alt=""
+                className="h-16 w-20 shrink-0 rounded-xl border border-ink/8 bg-[#EEF2F7] object-contain p-1"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-clamp-2 text-sm font-bold leading-snug">{p.name}</p>
+                <p className="mt-0.5 text-xs text-ink/50">
+                  {p.brand} · {p.category}
+                  {p.featured ? " · Featured" : ""}
+                </p>
+                <p className="mt-1.5 text-[15px] font-extrabold text-ink">
+                  {p.showCompare === "no" &&
+                  typeof p.compareAtPrice === "number" &&
+                  p.compareAtPrice > p.price ? (
+                    <>
+                      <span className="mr-1.5 text-[13px] font-semibold text-ink/45 line-through">
+                        {formatPrice(p.compareAtPrice)}
+                      </span>
+                      {formatPrice(p.price)}
+                    </>
+                  ) : (
+                    formatPrice(p.price)
+                  )}
+                </p>
+              </div>
+              <span className={cx("badge shrink-0", stockBadge(p.stock, threshold))}>
+                Stock {p.stock}
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+              <button
+                type="button"
+                onClick={() => onEdit(p)}
+                className="btn-primary min-h-[48px] justify-center px-4 py-3 text-sm"
+              >
+                <Pencil size={15} /> Edit — price, picture, stock
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(p)}
+                className="grid min-h-[48px] w-12 place-items-center rounded-full border border-ink/12 text-ink/55 transition hover:border-red-300 hover:text-red-600"
+                aria-label={`Delete ${p.name}`}
+                title="Delete laptop"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* =================================================================== */
+/* Add New Laptop tab                                                  */
+/* =================================================================== */
+
+function AddTab({ onAdd }: { onAdd: () => void }) {
+  return (
+    <div className="mx-auto max-w-xl rounded-2xl border border-ink/8 bg-white px-5 py-10 text-center">
+      <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#FFF4E0] text-[#B95E00]">
+        <Plus size={30} />
+      </span>
+      <h2 className="mt-4 font-display text-xl font-bold">Add New Laptop</h2>
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink/60">
+        Naya laptop shop mein lagayein — name, brand, price, stock, details
+        aur apni picture upload karke. Save karte hi website par nazar aayega.
+      </p>
+      <button
+        type="button"
+        onClick={onAdd}
+        className="btn-primary mt-6 min-h-[52px] w-full justify-center px-6 py-3.5 text-[15px]"
+      >
+        <Plus size={18} /> Naya Laptop Add Karein
+      </button>
+    </div>
+  );
+}
+
+/* =================================================================== */
+/* Low Stock tab (last) — kam stock walay laptops, stock yahin update  */
+/* =================================================================== */
+
+function LowStockTab({
+  bump,
+  onEdit,
+}: {
+  bump: () => void;
+  onEdit: (p: Product) => void;
+}) {
+  const threshold = lowStockThreshold();
+  const products = listProducts()
+    .filter((p) => p.stock <= threshold)
+    .sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name));
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [savedId, setSavedId] = useState("");
+
+  const saveStock = (p: Product) => {
+    const next = Math.max(0, Math.round(Number(drafts[p.id] ?? p.stock) || 0));
+    saveProduct({ ...p, stock: next });
+    setSavedId(p.id);
+    bump();
+  };
+
+  return (
+    <div className="space-y-4 min-w-0">
+      <div className="rounded-2xl border border-[#FB9D22]/40 bg-[#FFF4E0] p-4 sm:p-5">
+        <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+          <AlertTriangle size={20} className="text-[#B95E00]" /> Low Stock
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink/70">
+          Jin laptops ka stock <strong>{threshold} ya us se kam</strong> hai, wo
+          yahan hain ({products.length}). Naya stock likh kar Save dabayein —
+          website par foran update ho jayega. Ye limit Settings mein change
+          ho sakti hai.
+        </p>
       </div>
 
-      {modal.open && (
-        <ProductModal
-          initial={modal.edit}
-          onClose={() => setModal({ open: false })}
-          onSaved={() => {
-            setModal({ open: false });
-            bump();
-          }}
-        />
+      {products.length === 0 && (
+        <div className="rounded-2xl border border-ink/8 bg-white px-6 py-14 text-center">
+          <Package size={30} className="mx-auto text-ink/25" />
+          <p className="mt-3 font-display font-bold">Sab laptops ka stock theek hai</p>
+          <p className="mt-1 text-sm text-ink/50">
+            Kisi laptop ka stock {threshold} ya kam nahi hai.
+          </p>
+        </div>
       )}
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {products.map((p) => (
+          <article key={p.id} className="min-w-0 rounded-2xl border border-ink/8 bg-white p-4">
+            <div className="flex items-start gap-3">
+              <img
+                src={p.image}
+                alt=""
+                className="h-16 w-20 shrink-0 rounded-xl border border-ink/8 bg-[#EEF2F7] object-contain p-1"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-clamp-2 text-sm font-bold leading-snug">{p.name}</p>
+                <p className="mt-0.5 text-xs text-ink/50">
+                  {p.brand} · {formatPrice(p.price)}
+                </p>
+                <span className={cx("badge mt-2", stockBadge(p.stock, threshold))}>
+                  {p.stock === 0 ? "Stock khatam — 0" : `Sirf ${p.stock} bache hain`}
+                </span>
+              </div>
+            </div>
+            <div className="mt-3 flex items-end gap-2">
+              <label className="min-w-0 flex-1">
+                <span className="label">Naya stock</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  className="input w-full min-w-0 !py-3"
+                  value={drafts[p.id] ?? String(p.stock)}
+                  onChange={(e) =>
+                    setDrafts((d) => ({ ...d, [p.id]: e.target.value }))
+                  }
+                  aria-label={`New stock for ${p.name}`}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => saveStock(p)}
+                className="btn-primary min-h-[48px] shrink-0 justify-center px-5 py-3 text-sm"
+              >
+                Save
+              </button>
+            </div>
+            {savedId === p.id && (
+              <p className="mt-2 text-xs font-bold text-success">
+                ✓ Stock save ho gaya.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => onEdit(p)}
+              className="btn-outline mt-3 min-h-[44px] w-full justify-center px-4 py-2.5 text-sm"
+            >
+              <Pencil size={14} /> Poora laptop edit karein
+            </button>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }
@@ -961,8 +1136,8 @@ function OrdersTab({ bump }: { bump: () => void }) {
               type="button"
               onClick={() => setFilter(s)}
               className={cx(
-                "rounded-full px-3.5 py-2 text-xs font-bold transition",
-                filter === s ? "bg-ink text-white" : "bg-paper text-ink/60 hover:text-ink"
+                "min-h-[44px] rounded-full px-4 py-2.5 text-[13px] font-bold transition",
+                filter === s ? "bg-[#FDA739] text-ink" : "bg-paper text-ink/60 hover:text-ink"
               )}
             >
               {s}
@@ -1090,208 +1265,6 @@ function OrdersTab({ bump }: { bump: () => void }) {
 }
 
 /* =================================================================== */
-/* Sell / Repair enquiries tab                                         */
-/* =================================================================== */
-
-function EnquiriesTab({ kind, bump }: { kind: EnquiryKind; bump: () => void }) {
-  const enquiries = listEnquiries(kind);
-  const title = kind === "sell" ? "Sell" : "Repair";
-  if (enquiries.length === 0) {
-    return (
-      <div className="rounded-2xl border border-ink/8 bg-white px-6 py-14 text-center">
-        {kind === "sell" ? (
-          <HandCoins size={30} className="mx-auto text-ink/25" />
-        ) : (
-          <Wrench size={30} className="mx-auto text-ink/25" />
-        )}
-        <p className="mt-3 font-display font-bold">No {title.toLowerCase()} enquiries yet</p>
-        <p className="mt-1 text-sm text-ink/50">
-          {title} form submissions from customers will land here.
-        </p>
-      </div>
-    );
-  }
-  const rows = (e: Enquiry): [string, string][] =>
-    kind === "sell"
-      ? [
-          ["Laptop", `${e.brand} ${e.model}`],
-          ...(e.generation ? [["Generation", e.generation] as [string, string]] : []),
-          ...(e.boughtPrice ? [["Bought for", e.boughtPrice] as [string, string]] : []),
-          ...(e.expectedPrice ? [["Wants approx", e.expectedPrice] as [string, string]] : []),
-          ...(e.condition ? [["Condition", e.condition] as [string, string]] : []),
-        ]
-      : [
-          ["Laptop", `${e.brand} ${e.model}`],
-          ...(e.issue ? [["Issue", e.issue] as [string, string]] : []),
-          ...(e.desiredDays ? [["Repair chahiye", `${e.desiredDays} din mein`] as [string, string]] : []),
-        ];
-  return (
-    <div className="space-y-4 min-w-0">
-      <p className="text-sm font-bold text-ink/50">
-        {enquiries.length} {title.toLowerCase()} enquir{enquiries.length === 1 ? "y" : "ies"} ·{" "}
-        {enquiries.filter((e) => e.status === "New").length} new
-      </p>
-      {enquiries.map((e) => (
-        <div
-          key={e.id}
-          className={cx(
-            "min-w-0 rounded-2xl border bg-white p-4 sm:p-5",
-            e.read ? "border-ink/8" : "border-accent/40 ring-2 ring-accent/10"
-          )}
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">
-                {e.name}
-                {!e.read && <span className="badge ml-2 bg-accent/10 text-accent">New</span>}
-              </p>
-              <p className="break-all text-xs text-ink/50">
-                {e.phone} · {formatDateTime(e.createdAt)}
-              </p>
-            </div>
-            <select
-              value={e.status}
-              onChange={(ev) => {
-                updateEnquiryStatus(e.id, ev.target.value as EnquiryStatus);
-                bump();
-              }}
-              className="shrink-0 rounded-xl border border-ink/10 bg-white px-3 py-2 text-base font-bold outline-none lg:text-sm"
-              aria-label="Enquiry status"
-            >
-              {ENQUIRY_STATUSES.map((st) => (
-                <option key={st} value={st}>{st}</option>
-              ))}
-            </select>
-          </div>
-          <dl className="mt-3 grid gap-2 rounded-xl bg-paper p-4 text-sm sm:grid-cols-2">
-            {rows(e).map(([k, v]) => (
-              <div key={k} className="min-w-0">
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-ink/45">{k}</dt>
-                <dd className="break-words font-semibold text-ink/80">{v}</dd>
-              </div>
-            ))}
-            {e.details && (
-              <div className="min-w-0 sm:col-span-2">
-                <dt className="text-[11px] font-bold uppercase tracking-wider text-ink/45">Details</dt>
-                <dd className="whitespace-pre-line break-words text-ink/70">{e.details}</dd>
-              </div>
-            )}
-          </dl>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a
-              href={`https://wa.me/${e.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${e.name}, Noor Computers here — about your ${title.toLowerCase()} enquiry for ${e.brand} ${e.model}.`)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary px-4 py-2 text-xs"
-            >
-              WhatsApp customer
-            </a>
-            {!e.read && (
-              <button type="button" onClick={() => { markEnquiryRead(e.id); bump(); }} className="btn-outline px-4 py-2 text-xs">
-                Mark read
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm("Delete this enquiry?")) {
-                  deleteEnquiry(e.id);
-                  bump();
-                }
-              }}
-              className="grid h-9 w-9 place-items-center rounded-lg border border-ink/10 text-ink/50 transition hover:border-deal hover:text-deal"
-              aria-label="Delete enquiry"
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* =================================================================== */
-/* Messages tab                                                        */
-/* =================================================================== */
-
-function MessagesTab({ bump }: { bump: () => void }) {
-  const messages = listMessages();
-
-  if (messages.length === 0) {
-    return (
-      <div className="rounded-2xl border border-ink/8 bg-white px-6 py-14 text-center">
-        <MessageSquare size={30} className="mx-auto text-ink/25" />
-        <p className="mt-3 font-display font-bold">No messages yet</p>
-        <p className="mt-1 text-sm text-ink/50">
-          Contact-form submissions from customers will land here.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-4 min-w-0">
-      {messages.map((m) => (
-        <div
-          key={m.id}
-          className={cx(
-            "min-w-0 rounded-2xl border bg-white p-4 sm:p-5",
-            m.read ? "border-ink/8" : "border-accent/40 ring-2 ring-accent/10"
-          )}
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-bold truncate">
-                {m.name}
-                {!m.read && (
-                  <span className="badge ml-2 bg-accent/10 text-accent">New</span>
-                )}
-              </p>
-              <p className="text-xs text-ink/50 break-all">
-                {m.email}
-                {m.phone ? ` · ${m.phone}` : ""} · {formatDateTime(m.createdAt)}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {!m.read && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    markMessageRead(m.id);
-                    bump();
-                  }}
-                  className="btn-outline px-4 py-2 text-xs"
-                >
-                  Mark read
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm("Delete this message?")) {
-                    deleteMessage(m.id);
-                    bump();
-                  }
-                }}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-ink/10 text-ink/50 transition hover:border-deal hover:text-deal"
-                aria-label="Delete"
-              >
-                <Trash2 size={15} />
-              </button>
-            </div>
-          </div>
-          <p className="mt-3 text-sm font-bold break-words">{m.subject}</p>
-          <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-ink/65">
-            {m.body}
-          </p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* =================================================================== */
 /* Settings tab                                                        */
 /* =================================================================== */
 
@@ -1308,7 +1281,24 @@ function SettingsTab({ bump }: { bump: () => void }) {
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    saveSettings(form);
+    // Phone / WhatsApp number kabhi yahan se change nahi hota.
+    const current = getSettings();
+    saveSettings({
+      ...form,
+      phone: current.phone,
+      whatsapp: current.whatsapp,
+      adminPassword: current.adminPassword,
+      budgetMax: Math.min(
+        300000,
+        Math.max(20000, Math.round(Number(form.budgetMax) || 90000))
+      ),
+      lowStockThreshold: Math.min(
+        50,
+        Math.max(0, Math.round(Number(form.lowStockThreshold) || 0))
+      ),
+      tickerText: (form.tickerText ?? "").trim(),
+    });
+    setForm(getSettings());
     setSaved(true);
     bump();
   };
@@ -1331,13 +1321,14 @@ function SettingsTab({ bump }: { bump: () => void }) {
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] min-w-0">
       <form onSubmit={save} className="min-w-0 rounded-2xl border border-ink/8 bg-white p-4 sm:p-6">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-display text-lg font-bold">Store Information</h3>
+          <h3 className="font-display text-lg font-bold">Website Settings</h3>
           {saved && (
             <span className="badge shrink-0 bg-success/10 text-success">✓ Saved</span>
           )}
         </div>
         <p className="mt-1 text-xs text-ink/50">
-          Shown across the storefront, footer and checkout.
+          Ye settings save karte hi main website par lag jati hain — upar wali
+          blue line, budget range aur shop ki maloomat.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -1358,19 +1349,21 @@ function SettingsTab({ bump }: { bump: () => void }) {
             />
           </div>
           <div className="min-w-0">
-            <label className="label">Phone</label>
+            <label className="label">Phone (change nahi hota)</label>
             <input
-              className="input w-full min-w-0"
+              className="input w-full min-w-0 bg-paper text-ink/60"
               value={form.phone}
-              onChange={(e) => setField("phone", e.target.value)}
+              readOnly
+              aria-readonly="true"
             />
           </div>
           <div className="min-w-0">
-            <label className="label">WhatsApp</label>
+            <label className="label">WhatsApp (change nahi hota)</label>
             <input
-              className="input w-full min-w-0"
+              className="input w-full min-w-0 bg-paper text-ink/60"
               value={form.whatsapp}
-              onChange={(e) => setField("whatsapp", e.target.value)}
+              readOnly
+              aria-readonly="true"
             />
           </div>
           <div className="min-w-0">
@@ -1390,6 +1383,53 @@ function SettingsTab({ bump }: { bump: () => void }) {
             />
           </div>
           <div className="sm:col-span-2 min-w-0">
+            <label className="label">Upar wali blue line ka text</label>
+            <textarea
+              rows={2}
+              className="input w-full min-w-0 resize-none"
+              value={form.tickerText ?? ""}
+              onChange={(e) => setField("tickerText", e.target.value)}
+              placeholder="Quality-checked laptops in Kurla, Mumbai"
+            />
+            <p className="mt-1 text-xs text-ink/45">
+              Ye text website ke sab se upar blue patti mein dikhta hai (barf/snow
+              bhi sirf usi patti mein girti hai). Ek se zyada messages ke liye
+              darmiyan mein | lagayein, wo bari bari badlenge.
+            </p>
+          </div>
+          <div className="min-w-0">
+            <label className="label">Budget Range — maximum (₹)</label>
+            <input
+              type="number"
+              min={20000}
+              max={300000}
+              step={1000}
+              className="input w-full min-w-0"
+              value={form.budgetMax ?? 90000}
+              onChange={(e) => setField("budgetMax", Number(e.target.value))}
+            />
+            <p className="mt-1 text-xs text-ink/45">
+              Home page par “What is your budget?” wali range yahan tak jayegi.
+              Barhana ho to zyada number likhein, maslan 120000.
+            </p>
+          </div>
+          <div className="min-w-0">
+            <label className="label">Low Stock limit</label>
+            <input
+              type="number"
+              min={0}
+              max={50}
+              className="input w-full min-w-0"
+              value={form.lowStockThreshold ?? 4}
+              onChange={(e) =>
+                setField("lowStockThreshold", Number(e.target.value))
+              }
+            />
+            <p className="mt-1 text-xs text-ink/45">
+              Stock is number ya is se kam ho to laptop Low Stock mein aayega.
+            </p>
+          </div>
+          <div className="sm:col-span-2 min-w-0">
             <label className="label">Address</label>
             <input
               className="input w-full min-w-0"
@@ -1400,7 +1440,7 @@ function SettingsTab({ bump }: { bump: () => void }) {
         </div>
 
         <button type="submit" className="btn-primary mt-5 w-full sm:w-auto px-7 py-3">
-          Save Store Settings
+          Save Settings — website par lagayein
         </button>
       </form>
 
@@ -1460,13 +1500,17 @@ function SettingsTab({ bump }: { bump: () => void }) {
         <div className="min-w-0 rounded-2xl border border-ink/8 bg-ink p-4 sm:p-6 text-white">
           <h3 className="font-display text-lg font-bold">Storage &amp; data</h3>
           <p className="mt-2 text-sm leading-relaxed text-white/60">
-            Products, orders, customers and messages are stored in this browser&apos;s
+            Products, orders, customers and settings are stored in this browser&apos;s
             local storage. Connect a real database later without changing the
             storefront.
           </p>
           <p className="mt-3 text-xs text-white/40">
-            {listProducts().length} products · {listOrders().length} orders ·{" "}
-            {listMessages().length} messages
+            {listProducts().length} laptops · {listOrders().length} orders ·{" "}
+            {
+              listProducts().filter((p) => p.stock <= lowStockThreshold())
+                .length
+            }{" "}
+            low stock
           </p>
         </div>
       </div>
@@ -1475,39 +1519,31 @@ function SettingsTab({ bump }: { bump: () => void }) {
 }
 
 /* =================================================================== */
-/* Admin page                                                          */
+/* Admin page — sticky blurred header, every main button in one line   */
 /* =================================================================== */
 
 export function Admin() {
   const [unlocked, setUnlocked] = useState(() => isAdminUnlocked());
   const [tab, setTab] = useState<TabId>("overview");
   const [tick, setTick] = useState(0);
+  const [modal, setModal] = useState<{ open: boolean; edit?: Product }>({
+    open: false,
+  });
   const bump = () => setTick((t) => t + 1);
-
-  const unread = useMemo(() => {
-    void tick;
-    return listMessages().filter((m) => !m.read).length;
-  }, [tick]);
 
   const pending = useMemo(() => {
     void tick;
     return listOrders().filter((o) => o.status === "Pending").length;
   }, [tick]);
 
-  const newSell = useMemo(() => {
+  const lowCount = useMemo(() => {
     void tick;
-    return listEnquiries("sell").filter((e) => e.status === "New").length;
-  }, [tick]);
-
-  const newRepair = useMemo(() => {
-    void tick;
-    return listEnquiries("repair").filter((e) => e.status === "New").length;
+    const threshold = lowStockThreshold();
+    return listProducts().filter((p) => p.stock <= threshold).length;
   }, [tick]);
 
   useEffect(() => {
-    if (!unlocked) {
-      setTab("overview");
-    }
+    if (!unlocked) setTab("overview");
   }, [unlocked]);
 
   if (!unlocked) return <AdminGateScreen onSuccess={() => setUnlocked(true)} />;
@@ -1517,82 +1553,31 @@ export function Admin() {
     setUnlocked(false);
   };
 
+  const openAdd = () => {
+    setTab("add");
+    setModal({ open: true });
+  };
+  const openEdit = (product: Product) => setModal({ open: true, edit: product });
+  const selectTab = (id: TabId) => {
+    if (id === "add") return openAdd();
+    setTab(id);
+  };
   const tabTitle = TABS.find((t) => t.id === tab)?.label ?? "Dashboard";
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-paper">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-ink text-white lg:flex">
-        <div className="border-b border-white/10 px-5 py-5">
-          <Logo inverted />
-        </div>
-
-        <nav className="flex-1 space-y-1 p-3">
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={cx(
-                "flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition",
-                tab === id
-                  ? "bg-accent text-white shadow-lg shadow-accent/30"
-                  : "text-white/60 hover:bg-white/5 hover:text-white"
-              )}
-            >
-              <Icon size={17} />
-              {label}
-              {id === "orders" && pending > 0 && (
-                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-deal px-1.5 text-[10px] font-bold">
-                  {pending}
-                </span>
-              )}
-              {id === "sell" && newSell > 0 && (
-                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-success px-1.5 text-[10px] font-bold text-white">
-                  {newSell}
-                </span>
-              )}
-              {id === "repair" && newRepair > 0 && (
-                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">
-                  {newRepair}
-                </span>
-              )}
-              {id === "messages" && unread > 0 && (
-                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1.5 text-[10px] font-bold text-ink">
-                  {unread}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="space-y-1 border-t border-white/10 p-3">
-          <Link
-            to="/"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white/60 transition hover:bg-white/5 hover:text-white"
-          >
-            <ExternalLink size={17} /> View storefront
-          </Link>
-          <button
-            type="button"
-            onClick={logout}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-white/60 transition hover:bg-deal/20 hover:text-deal"
-          >
-            <LogOut size={17} /> Lock dashboard
-          </button>
-        </div>
-      </aside>
-
-      <div className="min-w-0 flex-1 overflow-x-hidden">
-        <header className="sticky top-0 z-30 border-b border-ink/8 bg-white/95 backdrop-blur">
-          <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-3.5 md:px-7">
-            <div className="shrink-0 lg:hidden">
+    <div className="nc-admin min-h-screen w-full overflow-x-clip bg-paper">
+      {/* Sticky header: buttons stay visible, background blurs on scroll */}
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-white/75 shadow-[0_8px_30px_-18px_rgba(8,33,74,0.45)] backdrop-blur-xl">
+        <div className="mx-auto w-full max-w-7xl px-3 sm:px-5 lg:px-7">
+          <div className="flex items-center gap-2 pt-3 sm:gap-3">
+            <div className="shrink-0">
               <Logo compact />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-base sm:text-lg font-bold md:text-xl">
+              <h1 className="truncate font-display text-base font-bold sm:text-lg">
                 {tabTitle}
               </h1>
-              <p className="hidden text-xs text-ink/50 sm:block">
+              <p className="hidden truncate text-xs text-ink/50 sm:block">
                 Noor Computers management ·{" "}
                 {new Date().toLocaleDateString("en-GB", {
                   weekday: "long",
@@ -1602,43 +1587,99 @@ export function Admin() {
                 })}
               </p>
             </div>
-
-            <select
-              value={tab}
-              onChange={(e) => setTab(e.target.value as TabId)}
-              className="max-w-[150px] sm:max-w-none shrink-0 rounded-xl border border-ink/10 bg-white px-2.5 sm:px-3 py-2 text-base lg:text-sm font-bold outline-none lg:hidden"
+            <Link
+              to="/"
+              className="btn-outline hidden min-h-[44px] shrink-0 px-4 py-2.5 text-sm sm:flex"
             >
-              {TABS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-
-            <Link to="/" className="btn-outline hidden px-4 py-2.5 text-sm sm:flex">
               <Store size={15} /> View Store
+            </Link>
+            <Link
+              to="/"
+              aria-label="View storefront"
+              title="View storefront"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ink/12 bg-white/70 text-ink sm:hidden"
+            >
+              <ExternalLink size={17} />
             </Link>
             <button
               type="button"
               onClick={logout}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink text-white transition hover:bg-deal"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-ink text-white transition hover:bg-ink-700"
               title="Lock dashboard"
+              aria-label="Lock dashboard"
             >
               <Lock size={16} />
             </button>
           </div>
-        </header>
 
-        <div className="min-w-0 px-3 sm:px-4 py-5 sm:py-6 md:px-7 md:py-8">
-          {tab === "overview" && <OverviewTab onTab={setTab} />}
-          {tab === "products" && <ProductsTab key={tick} bump={bump} />}
-          {tab === "orders" && <OrdersTab key={tick} bump={bump} />}
-          {tab === "sell" && <EnquiriesTab kind="sell" key={tick} bump={bump} />}
-          {tab === "repair" && <EnquiriesTab kind="repair" key={tick} bump={bump} />}
-          {tab === "messages" && <MessagesTab key={tick} bump={bump} />}
-          {tab === "settings" && <SettingsTab key={tick} bump={bump} />}
+          {/* Every main button, one line, always visible */}
+          <nav
+            aria-label="Admin sections"
+            className="nc-admin-nav -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-3 pt-2.5 sm:-mx-5 sm:px-5 lg:-mx-7 lg:px-7"
+          >
+            {TABS.map(({ id, label, icon: Icon }) => {
+              const badge =
+                id === "orders" && pending > 0
+                  ? pending
+                  : id === "lowstock" && lowCount > 0
+                    ? lowCount
+                    : 0;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => selectTab(id)}
+                  aria-current={tab === id ? "page" : undefined}
+                  className={cx(
+                    "flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition",
+                    tab === id
+                      ? "bg-[#FDA739] text-ink shadow-[0_8px_20px_-8px_rgba(251,157,34,0.8)]"
+                      : "bg-white/70 text-ink/65 ring-1 ring-ink/10 hover:bg-white hover:text-ink"
+                  )}
+                >
+                  <Icon size={17} className="shrink-0" />
+                  {label}
+                  {badge > 0 && (
+                    <span
+                      className={cx(
+                        "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-extrabold",
+                        tab === id ? "bg-ink text-white" : "bg-[#FDA739] text-ink"
+                      )}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
-      </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-7xl min-w-0 px-3 py-5 sm:px-5 sm:py-6 lg:px-7 lg:py-8">
+        {tab === "overview" && <OverviewTab key={tick} onTab={selectTab} />}
+        {tab === "orders" && <OrdersTab key={tick} bump={bump} />}
+        {tab === "inventory" && (
+          <InventoryTab key={tick} bump={bump} onAdd={openAdd} onEdit={openEdit} />
+        )}
+        {tab === "add" && <AddTab onAdd={openAdd} />}
+        {tab === "settings" && <SettingsTab key={tick} bump={bump} />}
+        {tab === "lowstock" && (
+          <LowStockTab key={tick} bump={bump} onEdit={openEdit} />
+        )}
+      </main>
+
+      {modal.open && (
+        <ProductModal
+          initial={modal.edit}
+          onClose={() => setModal({ open: false })}
+          onSaved={() => {
+            setModal({ open: false });
+            setTab("inventory");
+            bump();
+          }}
+        />
+      )}
     </div>
   );
 }
