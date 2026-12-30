@@ -137,6 +137,12 @@ export interface Settings {
   bankTitle: string;
   bankAccount: string;
   jazzcashNumber: string;
+  /** Top blue ticker text; separate rotating messages with | */
+  tickerText?: string;
+  /** Home budget finder slider maximum (₹) */
+  budgetMax?: number;
+  /** Stock at or below this number counts as low stock in Admin */
+  lowStockThreshold?: number;
 }
 
 export type EnquiryKind = "sell" | "repair";
