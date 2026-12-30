@@ -77,21 +77,123 @@
   animation: nc-ticker 4s ease-in-out both;
 }
 
-/* Opening splash */
-@keyframes nc-splash-in {
-  from { opacity: 0; transform: scale(0.96); }
+/* Opening splash — exact Noor logo, layered reveal then split open.
+   Layers are clipped copies of the one logo image:
+   middle NCSS first, then NOOR COMPUTER, then SALES & SERVICE,
+   then the logo halves split to the sides over the home screen. */
+.nc-splash { transition: background-color 0.65s ease-in; }
+.nc-splash-stage {
+  position: relative;
+  width: min(88vw, 560px);
+  aspect-ratio: 1000 / 380;
+}
+.nc-splash-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+@keyframes nc-splash-middle-in {
+  from { opacity: 0; transform: scale(0.92); }
   to { opacity: 1; transform: scale(1); }
 }
-@keyframes nc-splash-out {
-  from { opacity: 1; }
-  to { opacity: 0; visibility: hidden; }
+@keyframes nc-splash-top-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.nc-splash-logo {
-  animation: nc-splash-in 0.45s ease-out both;
+@keyframes nc-splash-bottom-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.nc-splash-leaving {
-  animation: nc-splash-out 0.35s ease-in both;
+.nc-splash-middle {
+  clip-path: inset(16% 0 23% 0);
+  animation: nc-splash-middle-in 0.55s ease-out 0.1s both;
 }
+.nc-splash-top {
+  clip-path: inset(0 0 81% 0);
+  animation: nc-splash-top-in 0.5s ease-out 0.78s both;
+}
+.nc-splash-bottom {
+  clip-path: inset(70% 0 0 0);
+  animation: nc-splash-bottom-in 0.5s ease-out 1.28s both;
+}
+.nc-splash-half-left { clip-path: inset(0 50% 0 0); }
+.nc-splash-half-right { clip-path: inset(0 0 0 50%); }
+.nc-splash-leaving { background-color: transparent; }
+.nc-splash-leaving .nc-splash-middle,
+.nc-splash-leaving .nc-splash-top,
+.nc-splash-leaving .nc-splash-bottom {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.16s ease-in;
+}
+.nc-splash-leaving .nc-splash-half-left,
+.nc-splash-leaving .nc-splash-half-right {
+  opacity: 1;
+  transition: transform 0.65s cubic-bezier(0.55, 0, 0.85, 0.36), opacity 0.65s ease-in;
+}
+.nc-splash-leaving .nc-splash-half-left {
+  transform: translateX(-58vw) rotate(-2deg);
+}
+.nc-splash-leaving .nc-splash-half-right {
+  transform: translateX(58vw) rotate(2deg);
+}
+
+/* Snow only inside the navy ticker strip (clipped by the strip). */
+.nc-ticker-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@keyframes nc-snow-fall {
+  0% { transform: translate3d(0, -6px, 0); }
+  100% { transform: translate3d(var(--nc-snow-drift, 0px), 42px, 0); }
+}
+.nc-snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 999px;
+  background: #fff;
+  animation-name: nc-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Admin panel: same simple navy / light-orange / white combo.
+   Scoped to .nc-admin so the public site and Admin stay separate. */
+.nc-admin {
+  --nc-navy: #08214a;
+  --nc-orange: #fda739;
+  --nc-orange-hover: #fb9d22;
+  --nc-orange-text: #b95e00;
+}
+.nc-admin .btn-primary {
+  background: var(--nc-orange);
+  color: var(--nc-navy);
+  box-shadow: 0 10px 15px -3px rgb(253 167 57 / 0.35);
+}
+.nc-admin .btn-primary:hover {
+  background: var(--nc-orange-hover);
+  color: var(--nc-navy);
+  box-shadow: 0 10px 15px -3px rgb(251 157 34 / 0.4);
+}
+.nc-admin .text-accent,
+.nc-admin .text-accent-dark { color: var(--nc-orange-text); }
+.nc-admin .bg-accent {
+  background-color: var(--nc-orange);
+  color: var(--nc-navy);
+}
+.nc-admin .input:focus {
+  border-color: var(--nc-orange-hover);
+  box-shadow: 0 0 0 4px rgb(253 167 57 / 0.16);
+}
+.nc-admin .accent-accent { accent-color: var(--nc-orange-hover); }
+.nc-admin-nav { scrollbar-width: none; -ms-overflow-style: none; }
+.nc-admin-nav::-webkit-scrollbar { display: none; }
 
 /* Budget slider */
 input.nc-range {
@@ -135,11 +237,23 @@ input.nc-range::-moz-range-thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .nc-ticker-msg,
-  .nc-splash-logo,
-  .nc-splash-leaving,
   .nc-sheet {
     animation: none;
   }
+  .nc-snowflake { display: none; }
+  .nc-splash { transition: opacity 0.3s ease-in; }
+  .nc-splash-middle,
+  .nc-splash-top,
+  .nc-splash-bottom {
+    animation: none;
+    opacity: 1;
+  }
+  .nc-splash-half-left,
+  .nc-splash-half-right { display: none; }
+  .nc-splash-leaving { opacity: 0; }
+  .nc-splash-leaving .nc-splash-middle,
+  .nc-splash-leaving .nc-splash-top,
+  .nc-splash-leaving .nc-splash-bottom { opacity: 1; }
 }
 
 /* Shared sample-style public page system (Admin unaffected). */
