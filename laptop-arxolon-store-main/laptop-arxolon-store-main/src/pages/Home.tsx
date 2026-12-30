@@ -92,9 +92,9 @@ export function Home() {
           alt=""
           aria-hidden
           style={{ y: bgY, scale: bgScale }}
-          className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-100 brightness-110 saturate-[1.15] will-change-transform"
+          className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-100 will-change-transform"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/35 to-ink/75 sm:bg-gradient-to-r sm:from-ink/95 sm:via-ink/60 sm:to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/55 to-ink/10" />
         {/* Orange / white background lights */}
         <div aria-hidden className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/35 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute right-1/3 top-0 h-40 w-40 rounded-full bg-white/25 blur-3xl" />
@@ -104,7 +104,7 @@ export function Home() {
 
         <div className="container-x relative grid items-center gap-8 py-14 sm:py-20 md:gap-10 md:py-28 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="min-w-0">
-            <span className="eyebrow inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-accent/60 bg-white px-3.5 py-1.5 text-[10px] tracking-[0.18em] text-ink shadow-lg sm:text-[11px]">
+            <span className="eyebrow inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-accent/50 bg-ink/40 px-3.5 py-1.5 text-[10px] tracking-[0.18em] text-neon backdrop-blur sm:text-[11px]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
               Noor Computers · Kurla, Mumbai
             </span>
@@ -128,18 +128,18 @@ export function Home() {
               <Link to="/shop" className="btn-primary px-7 py-3.5">
                 Shop All Laptops <ArrowRight size={17} />
               </Link>
-              <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn bg-white px-7 py-3.5 text-ink shadow-lg hover:-translate-y-0.5 hover:bg-orange-50">
+              <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-outline-light px-7 py-3.5">
                 Chat on WhatsApp
               </a>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold">
               {["Quality tested", "Warranty available", "Genuine accessories", "Easy WhatsApp enquiry"].map((t) => (
-                <span key={t} className="rounded-full border border-white bg-white/95 px-3 py-1.5 text-ink shadow">{t}</span>
+                <span key={t} className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white/85 backdrop-blur">{t}</span>
               ))}
             </div>
 
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4 rounded-2xl bg-white/95 p-4 text-ink shadow-2xl sm:mt-12 sm:grid-cols-4 sm:gap-6 sm:p-5">
+            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4 sm:mt-12 sm:grid-cols-4 sm:gap-6">
               {[
                 ["4.9★", "Customer Rating"],
                 ["5,000+", "Happy Customers"],
@@ -150,7 +150,7 @@ export function Home() {
                   <dt className="font-display text-lg font-bold tabular-nums sm:text-xl md:text-2xl">
                     {value}
                   </dt>
-                  <dd className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink/60 sm:text-[11px]">
+                  <dd className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-white/55 sm:text-[11px]">
                     {label}
                   </dd>
                 </div>
@@ -164,7 +164,7 @@ export function Home() {
               style={{ y: cardY }}
               className="perspective-1000 relative w-full max-w-md lg:ml-auto lg:w-[380px] will-change-transform"
             >
-              <div className="animate-floaty tilt-card preserve-3d relative z-10 overflow-hidden rounded-3xl border-2 border-white bg-white p-4 text-ink shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)]">
+              <div className="animate-floaty tilt-card preserve-3d relative z-10 overflow-hidden rounded-3xl border border-white/20 bg-ink/45 p-4 text-white shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)] backdrop-blur-xl">
                 <div className="relative -mx-4 -mt-4">
                   <img
                     src={heroDeal.image}
@@ -176,33 +176,17 @@ export function Home() {
                   </span>
                   <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent" />
                 </div>
-                <p className="text-clamp-2 mt-3 text-base font-bold leading-tight text-ink">
+                <p className="text-clamp-2 mt-3 text-base font-bold leading-tight text-white">
                   {heroDeal.name}
                 </p>
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="font-display text-2xl font-black tabular-nums text-accent-dark">
+                  <span className="font-display text-2xl font-black tabular-nums text-white">
                     {formatPrice(heroDeal.price)}
                   </span>
                 </div>
-                {/* Mini laptop typing animation */}
-                <div aria-hidden className="mt-3 rounded-xl bg-ink px-3 py-2.5 ring-1 ring-ink/10">
-                  <p className="truncate text-[11px] font-semibold text-white/85">
-                    <span className="typing-line">Best laptop under ₹30,000?</span>
-                    <span className="typing-cursor" />
-                  </p>
-                  <div className="mt-2 flex gap-1">
-                    {Array.from({ length: 10 }).map((_, i) => (
-                      <span
-                        key={i}
-                        className="key-pop h-1.5 flex-1 rounded-full bg-white/25"
-                        style={{ animationDelay: `${i * 0.14}s` }}
-                      />
-                    ))}
-                  </div>
-                </div>
                 <Link
                   to={`/product/${heroDeal.id}`}
-                  className="shine mt-3 block rounded-xl bg-accent py-3 text-center text-sm font-black text-white shadow-lg shadow-accent/30 transition hover:bg-accent-dark"
+                  className="shine mt-3 block rounded-xl bg-white py-3 text-center text-sm font-black text-ink shadow-lg transition hover:bg-orange-50"
                 >
                   View this laptop →
                 </Link>
@@ -542,7 +526,7 @@ export function Home() {
                 href="https://wa.me/918454804048"
                 target="_blank"
                 rel="noreferrer"
-                className="btn bg-white px-7 py-3.5 text-ink shadow-lg hover:-translate-y-0.5 hover:bg-orange-50"
+                className="btn-outline-light px-7 py-3.5"
               >
                 Chat on WhatsApp
               </a>

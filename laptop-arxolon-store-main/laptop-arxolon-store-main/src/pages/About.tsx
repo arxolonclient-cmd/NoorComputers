@@ -152,11 +152,12 @@ export function About() {
           <div className="relative">
             <div className="overflow-hidden rounded-3xl">
               <img
-                src="https://noor-computers.odoo.com/web/image/649-446d43d4/WhatsApp%20Image%202026-07-26%20at%207.58.56%20PM.jpeg"
-                alt="Noor Computers owner at the Kurla store"
-                className="aspect-[4/3] w-full object-cover"
+                src="/images/about-store.jpg"
+                alt="Inside the Noor Computers store in Kurla, Mumbai"
+                className="aspect-[4/3] w-full object-cover" loading="eager"
               />
             </div>
+            <p className="mt-3 text-center text-xs font-semibold text-ink/50">Noor Computers · Phoenix Paragon Plaza, Kurla West, Mumbai</p>
             <div className="absolute -bottom-6 -right-2 hidden rounded-2xl bg-accent px-6 py-5 text-white shadow-2xl md:block">
               <p className="font-display text-3xl font-bold">4.9★</p>
               <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
