@@ -16,6 +16,8 @@ import {
   Settings as SettingsIcon,
   ShoppingCart,
   Store,
+  HandCoins,
+  Wrench,
   Trash2,
   TrendingUp,
   X,
@@ -23,25 +25,31 @@ import {
 import Logo from "../../components/Logo";
 import {
   changeAdminPassword,
+  deleteEnquiry,
   deleteMessage,
   deleteOrder,
   deleteProduct,
   getSettings,
   isAdminUnlocked,
+  listEnquiries,
   listMessages,
   listOrders,
   listProducts,
   lockAdmin,
+  markEnquiryRead,
   markMessageRead,
+  requestAdminResetCode,
+  resetAdminPasswordWithCode,
   saveProduct,
   saveSettings,
   unlockAdmin,
+  updateEnquiryStatus,
   updateOrderStatus,
 } from "../../api/store";
 import { cx, formatDate, formatDateTime, formatPrice } from "../../lib/format";
 import { BRANDS, CATEGORIES } from "../../data/seed";
-import type { Order, OrderStatus, Product, Settings } from "../../types";
-import { ORDER_STATUSES } from "../../types";
+import type { Enquiry, EnquiryKind, EnquiryStatus, Order, OrderStatus, Product, Settings } from "../../types";
+import { ENQUIRY_STATUSES, ORDER_STATUSES } from "../../types";
 
 /* =================================================================== */
 /* Helpers                                                             */
@@ -86,6 +94,8 @@ const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "products", label: "Products & Stock", icon: Package },
   { id: "orders", label: "Orders", icon: ShoppingCart },
+  { id: "sell", label: "Sell Enquiries", icon: HandCoins },
+  { id: "repair", label: "Repair Enquiries", icon: Wrench },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ] as const;
@@ -106,6 +116,12 @@ function getStatusBadge(status: string): string {
 function AdminGateScreen({ onSuccess }: { onSuccess: () => void }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [forgot, setForgot] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [sentCode, setSentCode] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [msg, setMsg] = useState("");
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -149,6 +165,48 @@ function AdminGateScreen({ onSuccess }: { onSuccess: () => void }) {
           <button type="submit" className="btn-primary mt-4 w-full py-3.5">
             <Lock size={16} /> Unlock Dashboard
           </button>
+          <button type="button" onClick={() => setForgot((v) => !v)}
+            className="mt-3 block w-full text-center text-sm font-bold text-accent hover:underline">
+            Forgot Password?
+          </button>
+          {forgot && (
+            <div className="mt-4 space-y-3 rounded-2xl border border-ink/10 bg-paper p-4">
+              <p className="text-xs leading-relaxed text-ink/60">
+                Apna contact number likhein. Code Noor Computers ke WhatsApp number
+                (+91 84548 04048) par mangwaya jayega — code milne par yahan likh kar
+                naya password set kar dein.
+              </p>
+              <input className="input w-full min-w-0" inputMode="tel" placeholder="Contact number"
+                value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <button type="button" className="btn-dark w-full py-2.5 text-sm"
+                onClick={() => {
+                  const c = requestAdminResetCode(phone);
+                  if (!c) { setMsg("Sahi contact number likhein."); return; }
+                  setSentCode(c);
+                  window.open(`https://wa.me/918454804048?text=${encodeURIComponent(`Assalamualaikum, Noor Computers management password reset code chahiye. Mera number: ${phone}. Code: ${c}`)}`, "_blank");
+                  setMsg("WhatsApp khul gaya hai — message bhej dein, phir code yahan likhein.");
+                }}>
+                WhatsApp par code mangwayein
+              </button>
+              {sentCode && (
+                <>
+                  <input className="input w-full min-w-0" inputMode="numeric" placeholder="6-digit code"
+                    value={code} onChange={(e) => setCode(e.target.value)} />
+                  <input className="input w-full min-w-0" type="password" placeholder="Naya password"
+                    value={newPw} onChange={(e) => setNewPw(e.target.value)} />
+                  <button type="button" className="btn-primary w-full py-2.5 text-sm"
+                    onClick={() => {
+                      const err = resetAdminPasswordWithCode(code, newPw);
+                      setMsg(err ?? "Password reset ho gaya. Ab naye password se login karein.");
+                      if (!err) { setForgot(false); setSentCode(""); }
+                    }}>
+                    Password Reset Karein
+                  </button>
+                </>
+              )}
+              {msg && <p className="text-xs font-bold text-ink/70">{msg}</p>}
+            </div>
+          )}
           <Link
             to="/"
             className="mt-4 block text-center text-xs font-bold text-accent hover:underline"
@@ -185,6 +243,8 @@ interface ProductDraft {
   category: string;
   price: number;
   discount: number;
+  compareAtPrice: number;
+  showCompare: "yes" | "no";
   stock: number;
   image: string;
   description: string;
@@ -213,6 +273,8 @@ const EMPTY_PRODUCT: ProductDraft = {
   category: CATEGORIES[0] ?? "Laptops",
   price: 0,
   discount: 0,
+  compareAtPrice: 0,
+  showCompare: "yes",
   stock: 1,
   image: "",
   description: "",
@@ -252,6 +314,8 @@ function ProductModal({
           category: initial.category,
           price: initial.price,
           discount: initial.discount,
+          compareAtPrice: initial.compareAtPrice ?? 0,
+          showCompare: initial.showCompare ?? "yes",
           stock: initial.stock,
           image: initial.image,
           description: initial.description,
@@ -334,6 +398,9 @@ function ProductModal({
       category: draft.category,
       price: Number(draft.price),
       discount: Math.min(90, Math.max(0, Number(draft.discount))),
+      compareAtPrice: Number(draft.compareAtPrice) || undefined,
+      showCompare: draft.showCompare,
+      images: initial?.images,
       stock: Number(draft.stock),
       image: draft.image.trim(),
       description:
@@ -421,6 +488,31 @@ function ProductModal({
                 onChange={(e) => setField("price", Number(e.target.value))}
                 placeholder="31500"
               />
+            </div>
+            <div className="min-w-0">
+              <label className="label">Old Price / Discount Price (₹)</label>
+              <input
+                type="number" min={0} className="input w-full min-w-0"
+                value={draft.compareAtPrice || ""}
+                onChange={(e) => setField("compareAtPrice", Number(e.target.value))}
+                placeholder="e.g. 36000"
+              />
+              <p className="mt-1 text-xs text-ink/45">Manager yahan purani/high price likhe. Neeche No select ho to ye price cross karke new price dikhegi.</p>
+            </div>
+            <div className="min-w-0">
+              <label className="label">Direct Price? Yes / No</label>
+              <select className="input w-full min-w-0" value={draft.showCompare}
+                onChange={(e) => setField("showCompare", e.target.value as "yes" | "no")}>
+                <option value="yes">Yes — sirf direct price dikhao</option>
+                <option value="no">No — purani price cross + new price dikhao</option>
+              </select>
+            </div>
+            <div className="min-w-0">
+              <label className="label">Discount % (manager likh sakta hai)</label>
+              <input type="number" min={0} max={90} className="input w-full min-w-0"
+                value={draft.discount || ""}
+                onChange={(e) => setField("discount", Number(e.target.value))}
+                placeholder="0" />
             </div>
             <div className="min-w-0">
               <label className="label">Stock Units *</label>
@@ -542,6 +634,8 @@ function ProductModal({
 function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
   const orders = listOrders();
   const products = listProducts();
+  const sellEnquiries = listEnquiries("sell");
+  const repairEnquiries = listEnquiries("repair");
   const pending = orders.filter((o) => o.status === "Pending");
   const revenue = orders
     .filter((o) => o.status !== "Cancelled")
@@ -570,6 +664,27 @@ function OverviewTab({ onTab }: { onTab: (t: TabId) => void }) {
             <p className="mt-3 truncate font-display text-2xl font-bold">{value}</p>
             <p className="text-xs font-bold uppercase tracking-wider text-ink/45">{label}</p>
           </div>
+        ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[
+          { label: "New Orders", value: pending.length, tab: "orders" as TabId, icon: ShoppingCart, tone: "bg-accent/10 text-accent" },
+          { label: "Sell Enquiries", value: sellEnquiries.length, tab: "sell" as TabId, icon: HandCoins, tone: "bg-success/10 text-success" },
+          { label: "Repair Enquiries", value: repairEnquiries.length, tab: "repair" as TabId, icon: Wrench, tone: "bg-ink/5 text-ink" },
+        ].map(({ label, value, tab, icon: Icon, tone }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => onTab(tab)}
+            className="min-w-0 rounded-2xl border border-ink/8 bg-white p-5 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg"
+          >
+            <span className={cx("grid h-10 w-10 place-items-center rounded-xl", tone)}>
+              <Icon size={19} />
+            </span>
+            <p className="mt-3 font-display text-2xl font-bold">{value}</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-ink/45">{label} →</p>
+          </button>
         ))}
       </div>
 
@@ -975,6 +1090,128 @@ function OrdersTab({ bump }: { bump: () => void }) {
 }
 
 /* =================================================================== */
+/* Sell / Repair enquiries tab                                         */
+/* =================================================================== */
+
+function EnquiriesTab({ kind, bump }: { kind: EnquiryKind; bump: () => void }) {
+  const enquiries = listEnquiries(kind);
+  const title = kind === "sell" ? "Sell" : "Repair";
+  if (enquiries.length === 0) {
+    return (
+      <div className="rounded-2xl border border-ink/8 bg-white px-6 py-14 text-center">
+        {kind === "sell" ? (
+          <HandCoins size={30} className="mx-auto text-ink/25" />
+        ) : (
+          <Wrench size={30} className="mx-auto text-ink/25" />
+        )}
+        <p className="mt-3 font-display font-bold">No {title.toLowerCase()} enquiries yet</p>
+        <p className="mt-1 text-sm text-ink/50">
+          {title} form submissions from customers will land here.
+        </p>
+      </div>
+    );
+  }
+  const rows = (e: Enquiry): [string, string][] =>
+    kind === "sell"
+      ? [
+          ["Laptop", `${e.brand} ${e.model}`],
+          ...(e.generation ? [["Generation", e.generation] as [string, string]] : []),
+          ...(e.boughtPrice ? [["Bought for", e.boughtPrice] as [string, string]] : []),
+          ...(e.expectedPrice ? [["Wants approx", e.expectedPrice] as [string, string]] : []),
+          ...(e.condition ? [["Condition", e.condition] as [string, string]] : []),
+        ]
+      : [
+          ["Laptop", `${e.brand} ${e.model}`],
+          ...(e.issue ? [["Issue", e.issue] as [string, string]] : []),
+          ...(e.desiredDays ? [["Repair chahiye", `${e.desiredDays} din mein`] as [string, string]] : []),
+        ];
+  return (
+    <div className="space-y-4 min-w-0">
+      <p className="text-sm font-bold text-ink/50">
+        {enquiries.length} {title.toLowerCase()} enquir{enquiries.length === 1 ? "y" : "ies"} ·{" "}
+        {enquiries.filter((e) => e.status === "New").length} new
+      </p>
+      {enquiries.map((e) => (
+        <div
+          key={e.id}
+          className={cx(
+            "min-w-0 rounded-2xl border bg-white p-4 sm:p-5",
+            e.read ? "border-ink/8" : "border-accent/40 ring-2 ring-accent/10"
+          )}
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold">
+                {e.name}
+                {!e.read && <span className="badge ml-2 bg-accent/10 text-accent">New</span>}
+              </p>
+              <p className="break-all text-xs text-ink/50">
+                {e.phone} · {formatDateTime(e.createdAt)}
+              </p>
+            </div>
+            <select
+              value={e.status}
+              onChange={(ev) => {
+                updateEnquiryStatus(e.id, ev.target.value as EnquiryStatus);
+                bump();
+              }}
+              className="shrink-0 rounded-xl border border-ink/10 bg-white px-3 py-2 text-base font-bold outline-none lg:text-sm"
+              aria-label="Enquiry status"
+            >
+              {ENQUIRY_STATUSES.map((st) => (
+                <option key={st} value={st}>{st}</option>
+              ))}
+            </select>
+          </div>
+          <dl className="mt-3 grid gap-2 rounded-xl bg-paper p-4 text-sm sm:grid-cols-2">
+            {rows(e).map(([k, v]) => (
+              <div key={k} className="min-w-0">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-ink/45">{k}</dt>
+                <dd className="break-words font-semibold text-ink/80">{v}</dd>
+              </div>
+            ))}
+            {e.details && (
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-ink/45">Details</dt>
+                <dd className="whitespace-pre-line break-words text-ink/70">{e.details}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a
+              href={`https://wa.me/${e.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello ${e.name}, Noor Computers here — about your ${title.toLowerCase()} enquiry for ${e.brand} ${e.model}.`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary px-4 py-2 text-xs"
+            >
+              WhatsApp customer
+            </a>
+            {!e.read && (
+              <button type="button" onClick={() => { markEnquiryRead(e.id); bump(); }} className="btn-outline px-4 py-2 text-xs">
+                Mark read
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("Delete this enquiry?")) {
+                  deleteEnquiry(e.id);
+                  bump();
+                }
+              }}
+              className="grid h-9 w-9 place-items-center rounded-lg border border-ink/10 text-ink/50 transition hover:border-deal hover:text-deal"
+              aria-label="Delete enquiry"
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* =================================================================== */
 /* Messages tab                                                        */
 /* =================================================================== */
 
@@ -1257,6 +1494,16 @@ export function Admin() {
     return listOrders().filter((o) => o.status === "Pending").length;
   }, [tick]);
 
+  const newSell = useMemo(() => {
+    void tick;
+    return listEnquiries("sell").filter((e) => e.status === "New").length;
+  }, [tick]);
+
+  const newRepair = useMemo(() => {
+    void tick;
+    return listEnquiries("repair").filter((e) => e.status === "New").length;
+  }, [tick]);
+
   useEffect(() => {
     if (!unlocked) {
       setTab("overview");
@@ -1297,6 +1544,16 @@ export function Admin() {
               {id === "orders" && pending > 0 && (
                 <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-deal px-1.5 text-[10px] font-bold">
                   {pending}
+                </span>
+              )}
+              {id === "sell" && newSell > 0 && (
+                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-success px-1.5 text-[10px] font-bold text-white">
+                  {newSell}
+                </span>
+              )}
+              {id === "repair" && newRepair > 0 && (
+                <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[10px] font-bold text-white">
+                  {newRepair}
                 </span>
               )}
               {id === "messages" && unread > 0 && (
@@ -1376,6 +1633,8 @@ export function Admin() {
           {tab === "overview" && <OverviewTab onTab={setTab} />}
           {tab === "products" && <ProductsTab key={tick} bump={bump} />}
           {tab === "orders" && <OrdersTab key={tick} bump={bump} />}
+          {tab === "sell" && <EnquiriesTab kind="sell" key={tick} bump={bump} />}
+          {tab === "repair" && <EnquiriesTab kind="repair" key={tick} bump={bump} />}
           {tab === "messages" && <MessagesTab key={tick} bump={bump} />}
           {tab === "settings" && <SettingsTab key={tick} bump={bump} />}
         </div>
