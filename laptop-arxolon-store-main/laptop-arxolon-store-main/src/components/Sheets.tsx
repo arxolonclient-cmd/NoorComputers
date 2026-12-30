@@ -250,11 +250,9 @@ export function CompareBar() {
     pathname === "/wishlist" ||
     pathname.startsWith("/product/");
   if (ids.length < 2 || !showOnShoppingPage) return null;
-  // On product detail the tray leaves the right column free so the
-  // WhatsApp float sits beside it, clear of the sticky Buy now bar.
-  const placement = pathname.startsWith("/product/")
-    ? "left-4 right-[76px] bottom-[148px]"
-    : "inset-x-4 bottom-[148px] mx-auto";
+  // The WhatsApp button is docked at the top on shop/product pages,
+  // so the tray can use the full width above the sticky Buy now bar.
+  const placement = "inset-x-4 bottom-[148px] mx-auto";
   return (
     <div className={`fixed ${placement} z-[75] flex max-w-md items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl md:bottom-6`}>
       <Scale size={20} className="shrink-0" />

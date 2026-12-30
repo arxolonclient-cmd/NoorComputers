@@ -3,14 +3,40 @@ import { useEffect, useState } from "react";
 /**
  * Opening splash: only the Noor logo, with
  * "Noor Computer Sales and Services" underneath, then the site.
- * Short, dismissible by tap, respects reduced motion, never on /admin
- * (App only mounts it in the public shell).
+ * Shown once per browser session (first opening only) — internal
+ * navigation and full-page reloads in the same session do not
+ * repeat it. Short, dismissible by tap, respects reduced motion,
+ * never on /admin (App only mounts it in the public shell).
  */
+const SPLASH_SESSION_KEY = "noorcomputers:splash-shown:v1";
+let splashShownThisLoad = false;
+
+function splashAlreadyShown() {
+  if (splashShownThisLoad) return true;
+  try {
+    return window.sessionStorage.getItem(SPLASH_SESSION_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markSplashShown() {
+  splashShownThisLoad = true;
+  try {
+    window.sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
+  } catch {
+    // Storage unavailable: the module flag still prevents repeats
+    // during this page load / internal navigation.
+  }
+}
+
 export function Splash() {
   const [leaving, setLeaving] = useState(false);
-  const [gone, setGone] = useState(false);
+  const [gone, setGone] = useState(splashAlreadyShown);
 
   useEffect(() => {
+    if (gone) return;
+    markSplashShown();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hold = reduced ? 350 : 1400;
     const t1 = window.setTimeout(() => setLeaving(true), hold);
@@ -19,6 +45,7 @@ export function Splash() {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (gone) return null;
