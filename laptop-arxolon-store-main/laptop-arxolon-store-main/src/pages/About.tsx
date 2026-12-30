@@ -152,8 +152,8 @@ export function About() {
           <div className="relative">
             <div className="overflow-hidden rounded-3xl">
               <img
-                src="/images/about-store.jpg"
-                alt="Noor Computers laptop"
+                src="https://noor-computers.odoo.com/web/image/649-446d43d4/WhatsApp%20Image%202026-07-26%20at%207.58.56%20PM.jpeg"
+                alt="Noor Computers owner at the Kurla store"
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
@@ -171,6 +171,14 @@ export function About() {
               A store built on trust
             </h2>
             <div className="mt-4 space-y-4 text-sm leading-relaxed text-ink/65 md:text-base">
+              <p>
+                Noor Computers is Mumbai&apos;s trusted destination for premium
+                refurbished &amp; imported laptops. We offer quality-tested
+                laptops with warranty, genuine accessories, and reliable
+                customer support at affordable prices. 50,000+ happy customers
+                trust Noor Computers — visit our store today and find your
+                perfect laptop.
+              </p>
               <p>
                 Buying a refurbished laptop should be simple. At Noor
                 Computers, every machine is{" "}

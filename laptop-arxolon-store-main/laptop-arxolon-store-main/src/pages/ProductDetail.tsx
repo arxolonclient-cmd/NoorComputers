@@ -41,6 +41,9 @@ export function ProductDetail() {
   const pushToast = useToast((s) => s.push);
   const setCartOpen = useUI((s) => s.setCartOpen);
   const [qty, setQty] = useState(1);
+  const [imgIdx, setImgIdx] = useState(0);
+  const gallery = product ? [product.image, ...(product.images ?? [])].filter((v, i, a) => a.indexOf(v) === i) : [];
+  const showCrossed = !!product && product.showCompare === "no" && (product.compareAtPrice ?? 0) > product.price;
 
   const related = useMemo(
     () =>
@@ -114,12 +117,24 @@ export function ProductDetail() {
           <div className="flex gap-3">
             <div className="group relative aspect-square flex-1 overflow-hidden rounded-3xl border border-ink/8 bg-gradient-to-b from-white to-paper">
               <img
-                src={product.image}
+                src={gallery[imgIdx] ?? product.image}
                 alt={product.name}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                onMouseEnter={() => gallery.length > 1 && setImgIdx((i) => (i + 1) % gallery.length)}
+                onClick={() => gallery.length > 1 && setImgIdx((i) => (i + 1) % gallery.length)}
+                className="h-full w-full cursor-pointer object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
           </div>
+          {gallery.length > 1 && (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              {gallery.map((src, i) => (
+                <button key={src + i} onClick={() => setImgIdx(i)} onMouseEnter={() => setImgIdx(i)}
+                  className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === imgIdx ? "border-accent" : "border-ink/10"}`}>
+                  <img src={src} alt={`${product.name} angle ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
           <div className="mt-4 grid grid-cols-3 gap-3">
             {[
               ["Zap", "Quality Tested"],
@@ -166,7 +181,13 @@ export function ProductDetail() {
           {/* Price */}
           <div className="mt-5 rounded-2xl border border-ink/8 bg-white p-5">
             <div className="flex flex-wrap items-end gap-3">
+              {showCrossed && (
+                <span className="pb-1 text-xl font-semibold text-ink/40 line-through">{formatPrice(product.compareAtPrice ?? 0)}</span>
+              )}
               <span className="font-display text-4xl font-bold">{formatPrice(product.price)}</span>
+              {showCrossed && (
+                <span className="badge mb-1.5 bg-accent text-white">Save {formatPrice((product.compareAtPrice ?? 0) - product.price)}</span>
+              )}
             </div>
             <p className="mt-1 text-xs font-semibold text-ink/45">
               One clear price. Please confirm current stock on WhatsApp before ordering.
