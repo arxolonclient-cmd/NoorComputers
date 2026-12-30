@@ -151,8 +151,9 @@ export function Shop() {
   return (
     <div className="bg-[#F6F7FA]">
       <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-5 sm:px-6 lg:px-8">
-        <h1 className="text-[26px] font-extrabold leading-tight text-ink">{title}</h1>
-        <p className="mt-1 text-[14px] text-ink/60">
+        {/* Right padding leaves room for the docked WhatsApp button */}
+        <h1 className="pr-14 text-[26px] font-extrabold leading-tight text-ink md:pr-0">{title}</h1>
+        <p className="mt-1 pr-14 text-[14px] text-ink/60 md:pr-0">
           {results.length} {results.length === 1 ? "laptop" : "laptops"} found
         </p>
 

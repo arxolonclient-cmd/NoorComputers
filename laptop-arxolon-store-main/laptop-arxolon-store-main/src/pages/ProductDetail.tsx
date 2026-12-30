@@ -39,6 +39,11 @@ export function ProductDetail() {
 
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
+  // Only images that actually load are shown. The angle photos exist
+  // locally but are not on the live site yet, so probing each file
+  // keeps broken thumbnails off the page; if the angle files are
+  // uploaded later they appear automatically.
+  const [images, setImages] = useState<string[]>([]);
   const touchX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -47,6 +52,43 @@ export function ProductDetail() {
     setImgIdx(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  useEffect(() => {
+    if (!product) return;
+    const candidates = [product.image, ...(product.images ?? [])].filter(
+      (v, i, a) => Boolean(v) && a.indexOf(v) === i
+    );
+    // Show the main photo straight away, then add angle photos that load.
+    setImages(candidates.slice(0, 1));
+    let cancelled = false;
+    Promise.all(
+      candidates.map(
+        (src) =>
+          new Promise<string | null>((resolve) => {
+            const probe = new Image();
+            probe.onload = () => resolve(src);
+            probe.onerror = () => resolve(null);
+            probe.src = src;
+          })
+      )
+    ).then((loaded) => {
+      if (cancelled) return;
+      setImages(loaded.filter((src): src is string => src !== null));
+      setImgIdx(0);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const dropBrokenImage = (src: string) => {
+    setImages((current) => {
+      const next = current.filter((item) => item !== src);
+      setImgIdx((idx) => Math.min(idx, Math.max(next.length - 1, 0)));
+      return next;
+    });
+  };
 
   const similar = useMemo(() => {
     if (!product) return [];
@@ -81,9 +123,6 @@ export function ProductDetail() {
     product.showCompare === "no" &&
     typeof product.compareAtPrice === "number" &&
     product.compareAtPrice > price;
-  const images = [product.image, ...(product.images ?? [])].filter(
-    (v, i, a) => a.indexOf(v) === i
-  );
   const outOfStock = product.stock <= 0;
   const wished = wishIds.includes(product.id);
   const compared = compareIds.includes(product.id);
@@ -150,11 +189,20 @@ export function ProductDetail() {
                 touchX.current = null;
               }}
             >
-              <img
-                src={images[imgIdx]}
-                alt={product.name}
-                className="h-[300px] w-full bg-[#EEF2F7] object-contain p-4 sm:h-[380px]"
-              />
+              {images.length > 0 ? (
+                <img
+                  src={images[Math.min(imgIdx, images.length - 1)]}
+                  alt={product.name}
+                  onError={() =>
+                    dropBrokenImage(images[Math.min(imgIdx, images.length - 1)])
+                  }
+                  className="h-[300px] w-full bg-[#EEF2F7] object-contain p-4 sm:h-[380px]"
+                />
+              ) : (
+                <div className="grid h-[300px] w-full place-items-center bg-[#EEF2F7] p-4 text-[15px] font-semibold text-ink/55 sm:h-[380px]">
+                  Photo coming soon
+                </div>
+              )}
               <button
                 type="button"
                 aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
@@ -191,7 +239,12 @@ export function ProductDetail() {
                       i === imgIdx ? "border-accent" : "border-ink/10"
                     }`}
                   >
-                    <img src={src} alt="" className="h-full w-full object-contain p-1" />
+                    <img
+                      src={src}
+                      alt=""
+                      onError={() => dropBrokenImage(src)}
+                      className="h-full w-full object-contain p-1"
+                    />
                   </button>
                 ))}
               </div>
