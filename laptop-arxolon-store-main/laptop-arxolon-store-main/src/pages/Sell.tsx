@@ -12,8 +12,11 @@ import {
   Sparkles,
   Store,
   Wallet,
+  Building2,
+  Handshake,
+  Layers,
 } from "lucide-react";
-import { getSettings } from "../api/store";
+import { addEnquiry, getSettings } from "../api/store";
 
 const CONDITIONS = ["Working perfectly", "Working, some wear", "Battery / screen issue", "Not working"];
 
@@ -115,9 +118,13 @@ export function Sell() {
     phone: "",
     brand: "",
     model: "",
+    generation: "",
+    boughtPrice: "",
+    expectedPrice: "",
     condition: CONDITIONS[0],
     details: "",
   });
+  const [saved, setSaved] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const update = (key: keyof typeof form) => (value: string) => {
@@ -135,6 +142,21 @@ export function Sell() {
     setErrors(err);
     if (Object.keys(err).length) return;
 
+    // Save into the management portal first, then open WhatsApp.
+    addEnquiry({
+      kind: "sell",
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      brand: form.brand.trim(),
+      model: form.model.trim(),
+      generation: form.generation.trim() || undefined,
+      boughtPrice: form.boughtPrice.trim() || undefined,
+      expectedPrice: form.expectedPrice.trim() || undefined,
+      condition: form.condition,
+      details: form.details.trim() || undefined,
+    });
+    setSaved(true);
+
     const lines = [
       "Hello Noor Computers, I want to sell my laptop.",
       "",
@@ -142,8 +164,11 @@ export function Sell() {
       `Phone: ${form.phone.trim()}`,
       `Brand: ${form.brand.trim()}`,
       `Model: ${form.model.trim()}`,
-      `Condition: ${form.condition}`,
     ];
+    if (form.generation.trim()) lines.push(`Generation: ${form.generation.trim()}`);
+    if (form.boughtPrice.trim()) lines.push(`Bought for: ${form.boughtPrice.trim()}`);
+    if (form.expectedPrice.trim()) lines.push(`I want approx: ${form.expectedPrice.trim()}`);
+    lines.push(`Condition: ${form.condition}`);
     if (form.details.trim()) lines.push(`More details: ${form.details.trim()}`);
     lines.push("", "Please tell me your best price.");
 
@@ -158,8 +183,10 @@ export function Sell() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-ink py-14 text-white md:py-20">
-        <div className="container-x">
+      <section className="relative overflow-hidden bg-ink py-14 text-white md:py-20">
+        <img src="/images/banner-business-desk.jpg" alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink-900 via-ink/90 to-ink/50" />
+        <div className="container-x relative">
           <span className="eyebrow text-neon">Sell</span>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight md:text-5xl">
             Sell your old laptop, <span className="text-neon">easy and honest.</span>
@@ -305,6 +332,38 @@ export function Sell() {
                 />
                 {errors.model && <p className="field-error">{errors.model}</p>}
               </div>
+              <div>
+                <label className="label" htmlFor="s-generation">Generation</label>
+                <input
+                  id="s-generation"
+                  className="input"
+                  value={form.generation}
+                  onChange={(e) => update("generation")(e.target.value)}
+                  placeholder="e.g. Core i5, 11th Gen"
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="s-bought">Kitne mein khareeda tha?</label>
+                <input
+                  id="s-bought"
+                  inputMode="numeric"
+                  className="input"
+                  value={form.boughtPrice}
+                  onChange={(e) => update("boughtPrice")(e.target.value)}
+                  placeholder="e.g. ₹45,000"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="s-expected">Approx kitne mein sell karna hai?</label>
+                <input
+                  id="s-expected"
+                  inputMode="numeric"
+                  className="input"
+                  value={form.expectedPrice}
+                  onChange={(e) => update("expectedPrice")(e.target.value)}
+                  placeholder="e.g. ₹25,000 approx"
+                />
+              </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="s-condition">Condition</label>
                 <select
@@ -331,8 +390,13 @@ export function Sell() {
               </div>
               <div className="sm:col-span-2">
                 <button type="submit" className="btn-primary w-full py-3.5">
-                  <MessageCircle size={16} /> Send on WhatsApp
+                  <MessageCircle size={16} /> Submit &amp; Send on WhatsApp
                 </button>
+                {saved && (
+                  <p className="mt-3 rounded-xl bg-success/10 px-4 py-2.5 text-center text-sm font-semibold text-success">
+                    Details submit ho gayi hain. WhatsApp par bhi bhej dein, hum jald rabta karenge.
+                  </p>
+                )}
                 <p className="mt-3 text-center text-xs text-ink/45">
                   We do not promise a price here. First we check your laptop,
                   then we tell you our best price.
@@ -373,6 +437,52 @@ export function Sell() {
                 Open in Google Maps
               </a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Wholesale / bulk */}
+      <section className="container-x pb-4">
+        <div className="perspective-1000 grid items-stretch gap-5 lg:grid-cols-[1fr_1.2fr]">
+          <div className="card-3d relative min-h-56 overflow-hidden rounded-3xl">
+            <img src="/images/cat-business.jpg" alt="Bulk business laptops" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
+            <p className="absolute inset-x-0 bottom-0 p-5 font-display text-lg font-bold text-white">
+              Bulk laptops, ek hi jagah
+            </p>
+          </div>
+          <div className="rounded-3xl bg-ink p-6 text-white md:p-8">
+            <span className="eyebrow text-neon">Wholesale &amp; bulk</span>
+            <h2 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+              Ek se zyada laptops sell karne hain?
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-white/65">
+              Noor Computers wholesale mein bhi kaam karta hai. Office, school
+              ya shop ke purane laptops ek saath sell karne hon, ya bulk mein
+              laptops chahiye hon — WhatsApp par quantity aur models bata dein,
+              hum check karke saaf price aur process bata denge.
+            </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              {[
+                { icon: Layers, t: "Bulk quantity", d: "Zyada laptops ek saath" },
+                { icon: Building2, t: "Office / school", d: "Purana stock asaan sell" },
+                { icon: Handshake, t: "Saaf deal", d: "Check ke baad clear price" },
+              ].map(({ icon: Icon, t, d }) => (
+                <div key={t} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+                  <Icon size={20} className="text-neon" />
+                  <p className="mt-2 text-sm font-bold">{t}</p>
+                  <p className="mt-0.5 text-xs text-white/55">{d}</p>
+                </div>
+              ))}
+            </div>
+            <a
+              href={`https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hello Noor Computers, I want to sell laptops in bulk / wholesale. Please guide me.")}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary mt-6 px-6 py-3 text-sm"
+            >
+              <MessageCircle size={15} /> Bulk ke liye WhatsApp karein
+            </a>
           </div>
         </div>
       </section>
