@@ -34,12 +34,12 @@ export function Login() {
 
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to view your orders and speed through checkout."
+      title="Your account"
+      subtitle="Sign in to see your orders. You can also buy without signing in."
       footer={
         <>
           New to Noor Computers?{" "}
-          <Link to="/register" className="inline-flex min-h-10 items-center font-bold text-accent hover:underline">
+          <Link to="/register" className="inline-flex min-h-10 items-center font-bold text-ink underline underline-offset-2">
             Create an account
           </Link>
         </>
@@ -47,11 +47,11 @@ export function Login() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="lg-email">Email</label>
+          <label className="nc-label" htmlFor="lg-email">Email</label>
           <input
             id="lg-email"
             type="email"
-            className="input"
+            className="nc-input"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
@@ -60,12 +60,12 @@ export function Login() {
         </div>
 
         <div>
-          <label className="label" htmlFor="lg-pw">Password</label>
+          <label className="nc-label" htmlFor="lg-pw">Password</label>
           <div className="relative">
             <input
               id="lg-pw"
               type={showPw ? "text" : "password"}
-              className="input pr-12"
+              className="nc-input pr-12"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -84,32 +84,32 @@ export function Login() {
 
         <div className="flex items-center justify-between text-sm">
           <label className="flex min-h-10 cursor-pointer items-center gap-2 font-semibold text-ink/60">
-            <input type="checkbox" defaultChecked className="h-5 w-5 accent-accent" />
+            <input type="checkbox" defaultChecked className="h-5 w-5 accent-[#fda739]" />
             Keep me signed in
           </label>
-          <Link to="/forgot-password" className="inline-flex min-h-10 items-center font-bold text-accent hover:underline">
+          <Link to="/forgot-password" className="inline-flex min-h-10 items-center font-bold text-ink underline underline-offset-2">
             Forgot password?
           </Link>
         </div>
 
         {error && (
-          <p className="rounded-xl bg-deal/10 px-4 py-3 text-sm font-semibold text-deal">
+          <p className="nc-alert-error">
             {error}
           </p>
         )}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
+        <button type="submit" disabled={loading} className="nc-btn-primary w-full">
           {loading ? (
             <Loader2 size={17} className="animate-spin" />
           ) : (
             <LogIn size={17} />
           )}
-          Sign In
+          Sign in
         </button>
       </form>
 
-      <p className="mt-4 rounded-xl bg-white px-4 py-3 text-center text-xs font-semibold text-ink/50 ring-1 ring-ink/8">
-        💡 You can also shop and checkout as a guest — an account is optional.
+      <p className="mt-4 mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-center text-[13px] font-semibold text-ink/60">
+        You can also buy as a guest. An account is optional.
       </p>
     </AuthLayout>
   );

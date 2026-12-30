@@ -1,331 +1,357 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Filter, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { listProducts } from "../api/store";
+import {
+  USE_LABELS,
+  matchesUse,
+  priceOf,
+  processorGroup,
+  ramGroup,
+  screenGroup,
+  storageGroup,
+  type UseCase,
+} from "../lib/publicFilters";
 import ProductCard from "../components/ProductCard";
-import { listBrands, listCategories, listProducts } from "../api/store";
-import { cx } from "../lib/format";
 
-type SortKey = "newest" | "price-asc" | "price-desc";
+/**
+ * Simple listing: title + count, quick chips, Filter & sort sheet,
+ * 2-column product grid on mobile.
+ */
 
-const SORTS: { value: SortKey; label: string }[] = [
-  { value: "newest", label: "Newest first" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
+type SortKey = "popular" | "price-low" | "price-high" | "newest";
+
+const SORTS: Array<[SortKey, string]> = [
+  ["popular", "Most popular"],
+  ["price-low", "Price: low to high"],
+  ["price-high", "Price: high to low"],
+  ["newest", "Newest first"],
 ];
 
 export function Shop() {
   const [params, setParams] = useSearchParams();
-  const urlQuery = params.get("q") ?? "";
-  const urlCategory = params.get("category") ?? "";
+  const [filterOpen, setFilterOpen] = useState(false);
+  const products = useMemo(() => listProducts(), []);
 
-  const [search, setSearch] = useState(urlQuery);
+  const q = params.get("q") ?? "";
+  const use = params.get("use") ?? "";
+  const category = params.get("category") ?? "";
+  const sort = (params.get("sort") as SortKey) || "popular";
+  const min = Number(params.get("min") ?? 0) || 0;
+  const max = Number(params.get("max") ?? 0) || Infinity;
+  const brands = params.getAll("brand");
+  const cpus = params.getAll("cpu");
+  const rams = params.getAll("ram");
+  const storages = params.getAll("storage");
+  const screens = params.getAll("screen");
 
-  // Keep in sync when the header search navigates here with a new ?q=
-  useEffect(() => {
-    setSearch(urlQuery);
-  }, [urlQuery]);
-  const [brands, setBrands] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(100000);
-  const [sort, setSort] = useState<SortKey>("newest");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
-  const allBrands = listBrands();
-  const allCategories = listCategories();
-
-  const setUrlParam = (key: string, value: string | null) => {
+  const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
-    if (value === null || value === "") next.delete(key);
+    if (value === null) next.delete(key);
     else next.set(key, value);
     setParams(next, { replace: true });
   };
 
-  const filtered = useMemo(() => {
-    let items = listProducts();
-    const q = search.trim().toLowerCase();
-
-    if (q) {
-      items = items.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.brand.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q)
-      );
-    }
-    if (urlCategory)
-      items = items.filter((p) => p.category === urlCategory);
-    if (brands.length) items = items.filter((p) => brands.includes(p.brand));
-    items = items.filter((p) => p.price <= maxPrice);
-
-    switch (sort) {
-      case "price-asc":
-        items = [...items].sort((a, b) => a.price - b.price);
-        break;
-      case "price-desc":
-        items = [...items].sort((a, b) => b.price - a.price);
-        break;
-      default:
-        items = [...items].sort((a, b) => b.createdAt - a.createdAt);
-    }
-    return items;
-  }, [search, urlCategory, brands, maxPrice, sort]);
-
-  const clearAll = () => {
-    setSearch("");
-    setBrands([]);
-    setMaxPrice(100000);
-    setSort("newest");
-    setParams(new URLSearchParams(), { replace: true });
+  const toggleMulti = (key: string, value: string) => {
+    const next = new URLSearchParams(params);
+    const current = next.getAll(key);
+    next.delete(key);
+    const updated = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    updated.forEach((v) => next.append(key, v));
+    setParams(next, { replace: true });
   };
 
-  const toggleBrand = (brand: string) =>
-    setBrands((prev) =>
-      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
-    );
+  const clearAll = () => setParams(new URLSearchParams(), { replace: true });
 
-  const hasActiveFilters =
-    !!search || !!urlCategory || brands.length > 0 || maxPrice < 100000;
+  const results = useMemo(() => {
+    let items = [...products];
+    if (q) {
+      const needle = q.toLowerCase();
+      items = items.filter((p) =>
+        [p.name, p.brand, p.category, p.specs.cpu ?? "", p.specs.ram ?? ""]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle)
+      );
+    }
+    if (use) items = items.filter((p) => matchesUse(p, use));
+    if (category) items = items.filter((p) => p.category === category);
+    if (brands.length) items = items.filter((p) => brands.includes(p.brand));
+    if (cpus.length) items = items.filter((p) => cpus.includes(processorGroup(p)));
+    if (rams.length) items = items.filter((p) => rams.includes(ramGroup(p)));
+    if (storages.length) items = items.filter((p) => storages.includes(storageGroup(p)));
+    if (screens.length) items = items.filter((p) => screens.includes(screenGroup(p)));
+    items = items.filter((p) => priceOf(p) >= min && priceOf(p) <= max);
+    switch (sort) {
+      case "price-low":
+        items.sort((a, b) => priceOf(a) - priceOf(b));
+        break;
+      case "price-high":
+        items.sort((a, b) => priceOf(b) - priceOf(a));
+        break;
+      case "newest":
+        items.sort((a, b) => b.createdAt - a.createdAt);
+        break;
+      default:
+        items.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || priceOf(a) - priceOf(b));
+    }
+    return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, params.toString()]);
 
-  const filters = (
-    <div className="space-y-7">
-      {/* Search */}
-      <div>
-        <label className="label">Search</label>
-        <div className="relative">
-          <Search
-            size={15}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/35"
-          />
-          <input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setUrlParam("q", e.target.value);
-            }}
-            placeholder="e.g. Latitude, EliteBook…"
-            className="input pl-9"
-          />
-        </div>
-      </div>
+  const title = q
+    ? `Results for “${q}”`
+    : use && use in USE_LABELS
+      ? USE_LABELS[use as UseCase]
+      : category
+        ? `${category} laptops`
+        : "All laptops";
 
-      {/* Category */}
-      <div>
-        <label className="label">Category</label>
-        <div className="space-y-1.5">
-          <button
-            onClick={() => setUrlParam("category", null)}
-            className={cx(
-              "block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition",
-              !urlCategory ? "bg-ink text-white" : "bg-paper text-ink/70 hover:text-ink"
-            )}
-          >
-            All Laptops
-          </button>
-          {allCategories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() =>
-                setUrlParam("category", urlCategory === cat ? null : cat)
-              }
-              className={cx(
-                "block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition",
-                urlCategory === cat
-                  ? "bg-ink text-white"
-                  : "bg-paper text-ink/70 hover:text-ink"
-              )}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
+  const quickChips: Array<[string, string, boolean]> = [
+    ["All laptops", "/shop", !use && !category && !q],
+    ["Student", "/shop?use=student", use === "student"],
+    ["Office", "/shop?use=office", use === "office"],
+    ["Coding", "/shop?use=coding", use === "coding"],
+    ["Under ₹25,000", "/shop?max=25000", max === 25000],
+    ["HP", "/shop?brand=HP", brands.includes("HP")],
+    ["Dell", "/shop?brand=Dell", brands.includes("Dell")],
+    ["Lenovo", "/shop?brand=Lenovo", brands.includes("Lenovo")],
+  ];
 
-      {/* Brand */}
-      <div>
-        <label className="label">Brand</label>
-        <div className="space-y-1.5">
-          {allBrands.map((brand) => (
-            <label
-              key={brand}
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-ink/70 transition hover:bg-paper"
-            >
-              <input
-                type="checkbox"
-                checked={brands.includes(brand)}
-                onChange={() => toggleBrand(brand)}
-                className="h-4 w-4 rounded border-ink/25 accent-accent"
-              />
-              {brand}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Price */}
-      <div>
-        <label className="label">
-          Max price:{" "}
-          <span className="text-accent">
-            ₹{maxPrice.toLocaleString("en-IN")}
-          </span>
-        </label>
-        <input
-          type="range"
-          min={15000}
-          max={100000}
-          step={5000}
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(Number(e.target.value))}
-          className="w-full accent-accent"
-        />
-      </div>
-
-
-      {hasActiveFilters && (
-        <button
-          onClick={clearAll}
-          className="btn-outline w-full py-2.5 text-sm"
-        >
-          <RotateCcw size={14} /> Clear all filters
-        </button>
-      )}
-    </div>
-  );
+  const groups: Array<{
+    label: string;
+    key: string;
+    options: string[];
+    selected: string[];
+  }> = [
+    { label: "Brand", key: "brand", options: ["HP", "Dell", "Lenovo"], selected: brands },
+    {
+      label: "Processor",
+      key: "cpu",
+      options: ["Core i3", "Core i5", "Core i7", "Core i9", "Ryzen"],
+      selected: cpus,
+    },
+    { label: "RAM", key: "ram", options: ["8GB RAM", "16GB RAM", "32GB RAM"], selected: rams },
+    {
+      label: "Storage",
+      key: "storage",
+      options: ["256GB storage", "512GB storage", "1TB storage"],
+      selected: storages,
+    },
+    {
+      label: "Screen size",
+      key: "screen",
+      options: ["13 inch & below", "14 inch", "15 inch & above"],
+      selected: screens,
+    },
+  ];
 
   return (
-    <div className="container-x py-8 md:py-12">
-      {/* Breadcrumb + heading */}
-      <nav className="flex items-center gap-1.5 text-xs font-semibold text-ink/45">
-        <Link to="/" className="transition hover:text-accent">
-          Home
-        </Link>
-        <span>/</span>
-        <span className="text-ink">All Laptops</span>
-        {urlCategory && (
-          <>
-            <span>/</span>
-            <span className="text-ink">{urlCategory}</span>
-          </>
-        )}
-      </nav>
+    <div className="bg-[#F6F7FA]">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-12 pt-5 sm:px-6 lg:px-8">
+        <h1 className="text-[26px] font-extrabold leading-tight text-ink">{title}</h1>
+        <p className="mt-1 text-[14px] text-ink/60">
+          {results.length} {results.length === 1 ? "laptop" : "laptops"} found
+        </p>
 
-      <div className="mt-4 overflow-hidden rounded-3xl bg-gradient-to-r from-ink via-ink-700 to-accent px-6 py-7 text-white md:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-neon">Noor Computers · Kurla, Mumbai</p>
-            <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-              {urlCategory || "All Laptops"}
-            </h1>
-            <p className="mt-1.5 text-sm text-white/70">
-              One clear price · quality tested with warranty · happy customers across Mumbai
-              {search && <> · results for “{search}”</>}
-            </p>
-          </div>
-          <span className="badge bg-white/15 text-white">★ 4.9 on Google · 91 reviews</span>
-        </div>
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-        <p className="text-sm font-semibold text-ink/55">Use the filters, or simply call / WhatsApp us and we will help you choose.</p>
-
-        <div className="flex items-center gap-2">
+        {/* Quick chips + filter button */}
+        <div className="no-scrollbar -mx-4 mt-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <button
-            onClick={() => setFiltersOpen(true)}
-            className="btn-outline px-4 py-2.5 text-sm lg:hidden"
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-[14px] font-bold text-white"
           >
-            <Filter size={15} /> Filters
+            <SlidersHorizontal size={16} /> Filter &amp; sort
           </button>
-          <div className="relative">
-            <SlidersHorizontal
-              size={15}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/40"
-            />
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="appearance-none rounded-full border border-ink/10 bg-white py-2.5 pl-9 pr-9 text-base lg:text-sm font-semibold outline-none transition focus:border-accent"
+          {quickChips.map(([label, to, active]) => (
+            <Link
+              key={label}
+              to={to}
+              className={`flex h-11 shrink-0 items-center rounded-full border px-4 text-[14px] font-semibold ${
+                active
+                  ? "border-accent bg-accent text-white"
+                  : "border-ink/15 bg-white text-ink"
+              }`}
             >
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
+              {label}
+            </Link>
+          ))}
         </div>
-      </div>
 
-      <div className="mt-7 grid gap-8 lg:grid-cols-[260px_1fr]">
-        {/* Desktop sidebar */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-36 rounded-2xl border border-ink/8 bg-white p-5">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-display text-base font-bold">Filters</h2>
-              {hasActiveFilters && (
-                <button
-                  onClick={clearAll}
-                  className="text-xs font-bold text-accent hover:underline"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
-            {filters}
-          </div>
-        </aside>
-
-        {/* Grid */}
-        <div>
-          {filtered.length === 0 ? (
-            <div className="card grid place-items-center px-6 py-20 text-center">
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-paper">
-                <Search size={26} className="text-ink/30" />
-              </div>
-              <h3 className="mt-4 font-display text-lg font-bold">
-                No laptops match those filters
-              </h3>
-              <p className="mt-1 max-w-sm text-sm text-ink/50">
-                Try widening your price range or clearing a filter or two.
-              </p>
-              <button onClick={clearAll} className="btn-primary mt-5 px-6 py-2.5 text-sm">
-                Clear filters
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-3">
-              {filtered.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile filter drawer */}
-      {filtersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
-            onClick={() => setFiltersOpen(false)}
-          />
-          <div className="absolute inset-y-0 left-0 w-[85%] max-w-sm overflow-y-auto bg-white p-5 shadow-2xl">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold">Filters</h2>
-              <button
-                onClick={() => setFiltersOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-full bg-paper"
-                aria-label="Close filters"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            {filters}
+        {results.length === 0 ? (
+          <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-8 text-center">
+            <p className="text-[18px] font-bold text-ink">No laptop found</p>
+            <p className="mt-1 text-[14px] text-ink/60">
+              Try removing some filters, or call us on +91 84548 04048.
+            </p>
             <button
-              onClick={() => setFiltersOpen(false)}
-              className="btn-primary mt-6 w-full py-3"
+              type="button"
+              onClick={clearAll}
+              className="mt-4 h-12 rounded-xl bg-accent px-6 text-[15px] font-bold text-white hover:bg-accent-dark"
             >
-              Show {filtered.length} results
+              See all laptops
             </button>
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {results.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Filter & sort bottom sheet */}
+      {filterOpen && (
+        <div className="fixed inset-0 z-[95]" role="dialog" aria-modal="true" aria-label="Filter and sort">
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setFilterOpen(false)}
+            className="absolute inset-0 bg-ink/50"
+          />
+          <div className="nc-sheet absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-3xl bg-white shadow-2xl">
+            <div className="px-4 pt-2">
+              <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-ink/15" />
+              <div className="flex items-center justify-between py-1">
+                <p className="text-[18px] font-bold text-ink">Filter &amp; sort</p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="text-[14px] font-bold text-accent-dark underline"
+                  >
+                    Clear all
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Close filters"
+                    onClick={() => setFilterOpen(false)}
+                    className="grid h-10 w-10 place-items-center rounded-full bg-[#EEF2F7] text-ink"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-4 pb-4">
+              <p className="mt-2 text-[13px] font-bold uppercase tracking-wide text-ink/50">Sort by</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {SORTS.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={sort === key}
+                    onClick={() => setParam("sort", key === "popular" ? null : key)}
+                    className={`h-11 rounded-full border px-4 text-[14px] font-semibold ${
+                      sort === key
+                        ? "border-accent bg-accent text-white"
+                        : "border-ink/15 bg-white text-ink"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <p className="mt-5 text-[13px] font-bold uppercase tracking-wide text-ink/50">Price</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(
+                  [
+                    ["Under ₹25,000", null, "25000"],
+                    ["₹25,000 – ₹35,000", "25000", "35000"],
+                    ["Above ₹35,000", "35000", null],
+                    ["Any price", null, null],
+                  ] as Array<[string, string | null, string | null]>
+                ).map(([label, lo, hi]) => {
+                  const active =
+                    (lo === null ? min === 0 : min === Number(lo)) &&
+                    (hi === null ? max === Infinity : max === Number(hi));
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        const next = new URLSearchParams(params);
+                        if (lo) next.set("min", lo);
+                        else next.delete("min");
+                        if (hi) next.set("max", hi);
+                        else next.delete("max");
+                        setParams(next, { replace: true });
+                      }}
+                      className={`h-11 rounded-full border px-4 text-[14px] font-semibold ${
+                        active
+                          ? "border-accent bg-accent text-white"
+                          : "border-ink/15 bg-white text-ink"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="mt-5 text-[13px] font-bold uppercase tracking-wide text-ink/50">Usage</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(Object.keys(USE_LABELS) as UseCase[]).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={use === key}
+                    onClick={() => setParam("use", use === key ? null : key)}
+                    className={`h-11 rounded-full border px-4 text-[14px] font-semibold ${
+                      use === key
+                        ? "border-accent bg-accent text-white"
+                        : "border-ink/15 bg-white text-ink"
+                    }`}
+                  >
+                    {USE_LABELS[key]}
+                  </button>
+                ))}
+              </div>
+
+              {groups.map(({ label, key, options, selected }) => (
+                <div key={key}>
+                  <p className="mt-5 text-[13px] font-bold uppercase tracking-wide text-ink/50">
+                    {label}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {options.map((option) => {
+                      const active = selected.includes(option);
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleMulti(key, option)}
+                          className={`h-11 rounded-full border px-4 text-[14px] font-semibold ${
+                            active
+                              ? "border-accent bg-accent text-white"
+                              : "border-ink/15 bg-white text-ink"
+                          }`}
+                        >
+                          {option}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-ink/10 px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={() => setFilterOpen(false)}
+                className="h-[52px] w-full rounded-xl bg-accent text-[16px] font-bold text-white hover:bg-accent-dark"
+              >
+                Show {results.length} laptops
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,22 +1,28 @@
 import { Link } from "react-router-dom";
-import { Home, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 
 export function NotFound() {
   return (
-    <div className="container-x grid min-h-[60vh] place-items-center py-20 text-center">
-      <div>
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-paper">
-          <SearchX size={34} className="text-ink/30" />
+    <div className="nc-page">
+      <div className="nc-wrap nc-wrap-narrow">
+        <div className="nc-card nc-empty">
+          <span className="nc-empty-icon">
+            <SearchX size={30} />
+          </span>
+          <p className="mt-4 text-[15px] font-extrabold text-[#b95e00]">404</p>
+          <h1 className="mt-1 text-[22px] font-extrabold text-ink">Page not found</h1>
+          <p className="mt-2 max-w-sm text-[14.5px] leading-relaxed text-ink/55">
+            This page is not here. See our laptops or go back home.
+          </p>
+          <div className="mt-5 grid w-full max-w-[420px] gap-3 sm:grid-cols-2">
+            <Link to="/shop" className="nc-btn-primary w-full">
+              See laptops
+            </Link>
+            <Link to="/" className="nc-btn-outline w-full">
+              Home
+            </Link>
+          </div>
         </div>
-        <p className="mt-6 font-display text-7xl font-bold tracking-tight text-accent">404</p>
-        <h1 className="mt-2 font-display text-2xl font-bold">Page not found</h1>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-ink/55">
-          The page you're looking for doesn't exist — maybe it was removed, or
-          the link is broken.
-        </p>
-        <Link to="/" className="btn-primary mt-7 px-7 py-3.5">
-          <Home size={16} /> Back to Home
-        </Link>
       </div>
     </div>
   );

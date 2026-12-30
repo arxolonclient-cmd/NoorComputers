@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
-import { CheckCircle2, Package, Truck, MapPin, Phone, Mail } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Mail, MapPin, Package, Phone } from "lucide-react";
 import { getOrder, getSettings } from "../api/store";
-import { formatPrice, formatDateTime } from "../lib/format";
+import { formatDateTime, formatPrice } from "../lib/format";
 import type { PaymentMethod } from "../types";
 
 const PAYMENT_LABEL: Record<PaymentMethod, string> = {
@@ -15,116 +15,117 @@ export function OrderSuccess() {
 
   if (!order) {
     return (
-      <div className="container-x grid place-items-center py-24 text-center">
-        <h1 className="font-display text-3xl font-bold">Order not found</h1>
-        <p className="mt-2 text-ink/55">We couldn't find this order on this device.</p>
-        <Link to="/orders" className="btn-primary mt-6 px-7 py-3">
-          Find my orders
-        </Link>
+      <div className="nc-page">
+        <div className="nc-wrap nc-wrap-narrow">
+          <div className="nc-card nc-empty">
+            <span className="nc-empty-icon">
+              <Package size={30} />
+            </span>
+            <h1 className="mt-4 text-[20px] font-extrabold text-ink">Order not found</h1>
+            <p className="mt-1 text-[14.5px] text-ink/55">
+              We could not find this order on this phone or computer.
+            </p>
+            <Link to="/orders" className="nc-btn-primary mt-5 w-full max-w-[320px]">
+              See your orders
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container-x max-w-3xl py-12">
-      <div className="overflow-hidden rounded-3xl border border-ink/8 bg-white shadow-xl">
-        {/* Header */}
-        <div className="bg-gradient-to-br from-ink to-ink-700 px-7 py-10 text-center text-white">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success shadow-lg shadow-success/40">
-            <CheckCircle2 size={32} />
-          </div>
-          <h1 className="mt-4 font-display text-2xl font-bold md:text-3xl">
-            Enquiry sent!
-          </h1>
-          <p className="mt-2 text-sm text-white/60">
-            Thank you, {order.customer.name.split(" ")[0]} — our team will call
-            you shortly to confirm stock, delivery and payment.
-          </p>
-          <span className="mt-4 inline-block rounded-full border border-white/20 bg-white/10 px-5 py-2 font-display text-lg font-bold tracking-wide">
-            {order.id}
-          </span>
-          <p className="mt-2 text-xs text-white/45">
-            Placed on {formatDateTime(order.createdAt)}
-          </p>
-        </div>
+    <div className="nc-page">
+      <div className="nc-wrap nc-wrap-narrow">
+        <Link to="/" className="nc-breadcrumb">
+          <ChevronLeft size={16} /> Home
+        </Link>
 
-        {/* Details */}
-        <div className="grid gap-6 p-7 sm:grid-cols-2">
-          <div>
-            <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-ink/50">
-              <Package size={15} className="text-accent" /> Items
+        <section className="nc-card mt-4 p-6 text-center">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#EEF2F7] text-ink">
+            <CheckCircle2 size={34} />
+          </span>
+          <h1 className="nc-title mt-4">Order sent</h1>
+          <p className="nc-sub mx-auto max-w-md">
+            Thank you, {order.customer.name.split(" ")[0]}. The shop will confirm
+            stock, delivery and payment on WhatsApp.
+          </p>
+          <p className="mx-auto mt-4 w-fit rounded-full bg-[#EEF2F7] px-5 py-2 text-[16px] font-extrabold text-ink">
+            {order.id}
+          </p>
+          <p className="mt-2 text-[13px] text-ink/50">Placed on {formatDateTime(order.createdAt)}</p>
+          <p className="mx-auto mt-4 w-fit rounded-full bg-[#fff4e0] px-4 py-2 text-[13.5px] font-extrabold text-[#8a4b00]">
+            Status: {order.status}
+          </p>
+        </section>
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <section className="nc-card nc-card-pad">
+            <h2 className="flex items-center gap-2 text-[17px] font-extrabold text-ink">
+              <Package size={18} /> Your laptops
             </h2>
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-4 grid gap-3">
               {order.items.map((i) => (
-                <li key={i.productId} className="flex gap-3">
+                <li key={i.productId} className="flex items-center gap-3">
                   <img
                     src={i.image}
                     alt={i.name}
-                    className="h-12 w-12 rounded-lg border border-ink/8 object-cover"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-ink/8 bg-[#EEF2F7] object-contain p-1"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-clamp-2 text-xs font-bold leading-snug">{i.name}</p>
-                    <p className="text-xs text-ink/50">
+                    <p className="line-clamp-2 text-[14px] font-bold leading-snug text-ink">{i.name}</p>
+                    <p className="mt-0.5 text-[13px] text-ink/55">
                       {i.qty} × {formatPrice(i.salePrice)}
                     </p>
                   </div>
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-ink/50">
-                <MapPin size={15} className="text-accent" /> Your details
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed">
-                {order.customer.name}
-                <br />
-                {order.customer.address}, {order.customer.city}
-              </p>
-              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink/60">
-                <Phone size={13} /> {order.customer.phone}
-              </p>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/60">
-                <Mail size={13} /> {order.customer.email}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-paper p-4 text-sm">
-              <div className="flex justify-between">
-                <span className="text-ink/55">Payment</span>
-                <span className="font-bold">{PAYMENT_LABEL[order.paymentMethod]}</span>
+            <dl className="mt-5 grid gap-2 border-t border-ink/8 pt-4 text-[14.5px]">
+              <div className="flex justify-between gap-3">
+                <dt className="text-ink/55">Payment</dt>
+                <dd className="text-right font-bold text-ink">{PAYMENT_LABEL[order.paymentMethod]}</dd>
               </div>
-              <div className="mt-2 flex justify-between border-t border-ink/10 pt-2">
-                <span className="font-bold">Total</span>
-                <span className="font-display text-lg font-bold text-accent">
-                  {formatPrice(order.total)}
-                </span>
+              <div className="flex justify-between gap-3">
+                <dt className="font-extrabold text-ink">Total</dt>
+                <dd className="text-[19px] font-extrabold text-ink">{formatPrice(order.total)}</dd>
               </div>
-            </div>
+            </dl>
+          </section>
 
-            <div className="flex items-center gap-2 rounded-xl bg-success/8 px-4 py-3 text-xs font-bold text-success">
-              <Truck size={15} /> Status: {order.status} — track it in My Orders
+          <section className="nc-card nc-card-pad">
+            <h2 className="flex items-center gap-2 text-[17px] font-extrabold text-ink">
+              <MapPin size={18} /> Your details
+            </h2>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-ink">
+              {order.customer.name}
+              <br />
+              {order.customer.address}, {order.customer.city}
+            </p>
+            <p className="mt-3 flex items-center gap-2 text-[14.5px] text-ink/65">
+              <Phone size={15} /> {order.customer.phone}
+            </p>
+            <p className="mt-2 flex items-center gap-2 break-all text-[14.5px] text-ink/65">
+              <Mail size={15} className="shrink-0" /> {order.customer.email}
+            </p>
+            <div className="mt-5 rounded-xl bg-[#EEF2F7] p-4 text-[14px] leading-relaxed text-ink/70">
+              Keep your order number safe. You can track this order from Your orders.
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-wrap gap-3 border-t border-ink/8 bg-paper px-7 py-5">
-          <Link to="/orders" className="btn-dark flex-1 px-6 py-3 text-sm">
-            Track This Order
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <Link to="/orders" className="nc-btn-primary w-full">
+            Track this order
           </Link>
-          <Link to="/shop" className="btn-outline flex-1 px-6 py-3 text-sm">
-            Continue Shopping
+          <Link to="/shop" className="nc-btn-outline w-full">
+            See laptops
           </Link>
         </div>
+        <p className="mt-5 text-center text-[13.5px] text-ink/55">
+          Need help? Call {settings.phone} or message us on WhatsApp.
+        </p>
       </div>
-
-      <p className="mt-5 text-center text-xs text-ink/50">
-        Need help? Call {settings.phone} or message us on WhatsApp — keep your
-        order ID handy.
-      </p>
     </div>
   );
 }

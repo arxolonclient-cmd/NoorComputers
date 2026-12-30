@@ -56,11 +56,11 @@ export function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Save your details and track your enquiries easily."
+      subtitle="Make an account to see your orders easily."
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-accent hover:underline">
+          <Link to="/login" className="font-bold text-ink underline underline-offset-2">
             Sign in
           </Link>
         </>
@@ -68,10 +68,10 @@ export function Register() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="label" htmlFor="rg-name">Full Name</label>
+          <label className="nc-label" htmlFor="rg-name">Full Name</label>
           <input
             id="rg-name"
-            className="input"
+            className="nc-input"
             value={form.name}
             onChange={(e) => update("name")(e.target.value)}
             placeholder="Ali Khan"
@@ -81,11 +81,11 @@ export function Register() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="rg-email">Email</label>
+            <label className="nc-label" htmlFor="rg-email">Email</label>
             <input
               id="rg-email"
               type="email"
-              className="input"
+              className="nc-input"
               value={form.email}
               onChange={(e) => update("email")(e.target.value)}
               placeholder="you@example.com"
@@ -93,10 +93,10 @@ export function Register() {
             />
           </div>
           <div>
-            <label className="label" htmlFor="rg-phone">Phone</label>
+            <label className="nc-label" htmlFor="rg-phone">Phone</label>
             <input
               id="rg-phone"
-              className="input"
+              className="nc-input"
               value={form.phone}
               onChange={(e) => update("phone")(e.target.value)}
               placeholder="+91 98765 43210"
@@ -106,12 +106,12 @@ export function Register() {
         </div>
 
         <div>
-          <label className="label" htmlFor="rg-pw">Password</label>
+          <label className="nc-label" htmlFor="rg-pw">Password</label>
           <div className="relative">
             <input
               id="rg-pw"
               type={showPw ? "text" : "password"}
-              className="input pr-12"
+              className="nc-input pr-12"
               value={form.password}
               onChange={(e) => update("password")(e.target.value)}
               placeholder="Min. 6 characters"
@@ -129,11 +129,11 @@ export function Register() {
         </div>
 
         <div>
-          <label className="label" htmlFor="rg-confirm">Confirm Password</label>
+          <label className="nc-label" htmlFor="rg-confirm">Confirm Password</label>
           <input
             id="rg-confirm"
             type={showPw ? "text" : "password"}
-            className="input"
+            className="nc-input"
             value={form.confirm}
             onChange={(e) => update("confirm")(e.target.value)}
             placeholder="Repeat your password"
@@ -142,22 +142,22 @@ export function Register() {
         </div>
 
         {error && (
-          <p className="rounded-xl bg-deal/10 px-4 py-3 text-sm font-semibold text-deal">
+          <p className="nc-alert-error">
             {error}
           </p>
         )}
 
-        <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
+        <button type="submit" disabled={loading} className="nc-btn-primary w-full">
           {loading ? (
             <Loader2 size={17} className="animate-spin" />
           ) : (
             <UserPlus size={17} />
           )}
-          Create Account
+          Create account
         </button>
 
         <p className="text-center text-xs leading-relaxed text-ink/45">
-          By creating an account you agree to our terms & privacy policy.
+          We use your details only for your orders.
         </p>
       </form>
     </AuthLayout>

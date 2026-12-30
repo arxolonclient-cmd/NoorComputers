@@ -61,8 +61,8 @@ export function ForgotPassword() {
       title={step === 1 ? "Reset your password" : "Enter reset code"}
       subtitle={
         step === 1
-          ? "We'll generate a one-time code to confirm it's really you."
-          : "Use the code below to set a new password."
+          ? "Type your email. We will make a one-time code for you."
+          : "Type the code and choose a new password."
       }
       footer={
         step === 2 ? (
@@ -73,14 +73,14 @@ export function ForgotPassword() {
               setCode("");
               setError("");
             }}
-            className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+            className="inline-flex items-center gap-1 font-bold text-ink underline underline-offset-2"
           >
             <ArrowLeft size={14} /> Use a different email
           </button>
         ) : (
           <>
             Remembered it?{" "}
-            <Link to="/login" className="font-bold text-accent hover:underline">
+            <Link to="/login" className="font-bold text-ink underline underline-offset-2">
               Back to sign in
             </Link>
           </>
@@ -90,11 +90,11 @@ export function ForgotPassword() {
       {step === 1 ? (
         <form onSubmit={requestCode} className="space-y-4">
           <div>
-            <label className="label" htmlFor="fp-email">Account Email</label>
+            <label className="nc-label" htmlFor="fp-email">Account Email</label>
             <input
               id="fp-email"
               type="email"
-              className="input"
+              className="nc-input"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -106,40 +106,40 @@ export function ForgotPassword() {
           </div>
 
           {error && (
-            <p className="rounded-xl bg-deal/10 px-4 py-3 text-sm font-semibold text-deal">
+            <p className="nc-alert-error">
               {error}
             </p>
           )}
 
-          <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
+          <button type="submit" disabled={loading} className="nc-btn-primary w-full">
             {loading ? (
               <Loader2 size={17} className="animate-spin" />
             ) : (
               <MailCheck size={17} />
             )}
-            Send Reset Code
+            Make reset code
           </button>
         </form>
       ) : (
         <form onSubmit={doReset} className="space-y-4">
           {/* Demo notice */}
-          <div className="rounded-xl border border-gold/40 bg-gold/10 p-4">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold">
-              <RefreshCw size={13} /> Demo mode — no email service connected
+          <div className="rounded-xl border border-[#fda739]/50 bg-[#fff4e0] p-4">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#b95e00]">
+              <RefreshCw size={13} /> Your reset code
             </p>
             <p className="mt-2 text-sm text-ink/70">
               Your one-time reset code is:{" "}
-              <span className="font-display text-lg font-bold tracking-widest text-ink">
+              <span className="text-lg font-extrabold tracking-widest text-ink">
                 {demoCode}
               </span>
             </p>
           </div>
 
           <div>
-            <label className="label" htmlFor="fp-code">Reset Code</label>
+            <label className="nc-label" htmlFor="fp-code">Reset Code</label>
             <input
               id="fp-code"
-              className="input text-center font-display text-lg tracking-[0.4em]"
+              className="nc-input text-center text-lg font-bold tracking-[0.4em]"
               value={code}
               onChange={(e) => {
                 setCode(e.target.value);
@@ -153,11 +153,11 @@ export function ForgotPassword() {
           </div>
 
           <div>
-            <label className="label" htmlFor="fp-new">New Password</label>
+            <label className="nc-label" htmlFor="fp-new">New Password</label>
             <input
               id="fp-new"
               type="password"
-              className="input"
+              className="nc-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 6 characters"
@@ -166,11 +166,11 @@ export function ForgotPassword() {
           </div>
 
           <div>
-            <label className="label" htmlFor="fp-confirm">Confirm New Password</label>
+            <label className="nc-label" htmlFor="fp-confirm">Confirm New Password</label>
             <input
               id="fp-confirm"
               type="password"
-              className="input"
+              className="nc-input"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="Repeat new password"
@@ -179,18 +179,18 @@ export function ForgotPassword() {
           </div>
 
           {error && (
-            <p className="rounded-xl bg-deal/10 px-4 py-3 text-sm font-semibold text-deal">
+            <p className="nc-alert-error">
               {error}
             </p>
           )}
 
-          <button type="submit" disabled={loading} className="btn-primary w-full py-3.5">
+          <button type="submit" disabled={loading} className="nc-btn-primary w-full">
             {loading ? (
               <Loader2 size={17} className="animate-spin" />
             ) : (
               <KeyRound size={17} />
             )}
-            Set New Password
+            Set new password
           </button>
         </form>
       )}

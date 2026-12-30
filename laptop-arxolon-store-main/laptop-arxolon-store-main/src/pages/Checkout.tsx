@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, MessageCircle, ShieldCheck } from "lucide-react";
+import { ChevronLeft, MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
 import { placeOrder } from "../api/store";
 import { useAuth } from "../store/auth";
@@ -15,6 +15,7 @@ interface Errors {
 export function Checkout() {
   const items = useCart((s) => s.items);
   const clearCart = useCart((s) => s.clear);
+  const setQty = useCart((s) => s.setQty);
   const user = useAuth((s) => s.user);
   const pushToast = useToast((s) => s.push);
   const navigate = useNavigate();
@@ -97,80 +98,77 @@ export function Checkout() {
 
   if (!items.length) {
     return (
-      <div className="container-x grid place-items-center py-24 text-center">
-        <h1 className="font-display text-3xl font-bold">Nothing to check out</h1>
-        <p className="mt-2 text-ink/55">Add some laptops to your cart first.</p>
-        <Link to="/shop" className="btn-primary mt-6 px-7 py-3">
-          Browse Laptops
-        </Link>
+      <div className="nc-page">
+        <div className="nc-wrap nc-wrap-narrow">
+          <div className="nc-card nc-empty">
+            <span className="nc-empty-icon"><ShoppingBag size={30} /></span>
+            <h1 className="mt-4 text-[20px] font-extrabold text-ink">Your cart is empty</h1>
+            <p className="mt-1 text-[14.5px] text-ink/55">Add a laptop first, then come back here.</p>
+            <Link to="/shop" className="nc-btn-primary mt-5 w-full max-w-[320px]">Browse laptops</Link>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container-x py-8 md:py-12">
-      <nav className="flex items-center gap-1.5 text-xs font-semibold text-ink/45">
-        <Link to="/" className="transition hover:text-accent">Home</Link>
+    <div className="nc-page"><div className="nc-wrap">
+      <nav className="nc-breadcrumb" aria-label="Breadcrumb">
+        <Link to="/" className="flex items-center gap-1"><ChevronLeft size={16} /> Home</Link>
         <span>/</span>
-        <Link to="/cart" className="transition hover:text-accent">Cart</Link>
+        <Link to="/cart">Cart</Link>
         <span>/</span>
         <span className="text-ink">Checkout</span>
       </nav>
+      <h1 className="nc-title mt-3">Checkout</h1>
+      <p className="nc-sub">Fill your name and phone number. The shop will confirm stock, delivery and payment on WhatsApp.</p>
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold md:text-4xl">Order Enquiry</h1>
-        <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
-          <ShieldCheck size={15} /> Guest checkout — your details are only used
-          for this order
-        </p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="mt-7 grid gap-8 lg:grid-cols-[1fr_380px]">
+      <form id="checkout-form" onSubmit={handleSubmit} className="mt-6 grid items-start gap-5 pb-24 lg:grid-cols-[1fr_380px] lg:pb-0">
         {/* Form */}
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-ink/8 bg-white p-6">
-            <h2 className="font-display text-lg font-bold">1. Contact & Delivery</h2>
+        <div className="grid gap-5">
+          <section className="nc-card nc-card-pad">
+            <h2 className="text-[18px] font-extrabold text-ink">Your details</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="label" htmlFor="co-name">Full Name *</label>
+                <label className="nc-label" htmlFor="co-name">Full name *</label>
                 <input
                   id="co-name"
-                  className="input"
+                  className="nc-input"
                   value={form.name}
                   onChange={(e) => set("name")(e.target.value)}
                   placeholder="Your full name"
                 />
-                {errors.name && <p className="field-error">{errors.name}</p>}
+                {errors.name && <p className="nc-error">{errors.name}</p>}
               </div>
               <div>
-                <label className="label" htmlFor="co-email">Email *</label>
+                <label className="nc-label" htmlFor="co-email">Email *</label>
                 <input
                   id="co-email"
                   type="email"
-                  className="input"
+                  className="nc-input"
                   value={form.email}
                   onChange={(e) => set("email")(e.target.value)}
                   placeholder="you@example.com"
                 />
-                {errors.email && <p className="field-error">{errors.email}</p>}
+                {errors.email && <p className="nc-error">{errors.email}</p>}
               </div>
               <div>
-                <label className="label" htmlFor="co-phone">Phone / WhatsApp *</label>
+                <label className="nc-label" htmlFor="co-phone">Phone / WhatsApp number *</label>
                 <input
                   id="co-phone"
-                  className="input"
+                  className="nc-input"
                   value={form.phone}
                   onChange={(e) => set("phone")(e.target.value)}
                   placeholder="+91 98765 43210"
                 />
-                {errors.phone && <p className="field-error">{errors.phone}</p>}
+                {errors.phone && <p className="nc-error">{errors.phone}</p>}
               </div>
               <div>
-                <label className="label" htmlFor="co-city">City *</label>
+                <label className="nc-label" htmlFor="co-city">City *</label>
                 <input
                   id="co-city"
                   list="city-list"
-                  className="input"
+                  className="nc-input"
                   value={form.city}
                   onChange={(e) => set("city")(e.target.value)}
                   placeholder="Mumbai"
@@ -180,25 +178,25 @@ export function Checkout() {
                     <option key={c} value={c} />
                   ))}
                 </datalist>
-                {errors.city && <p className="field-error">{errors.city}</p>}
+                {errors.city && <p className="nc-error">{errors.city}</p>}
               </div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="co-address">Your Address *</label>
+                <label className="nc-label" htmlFor="co-address">Your address *</label>
                 <input
                   id="co-address"
-                  className="input"
+                  className="nc-input"
                   value={form.address}
                   onChange={(e) => set("address")(e.target.value)}
                   placeholder="House / Street / Area, landmark"
                 />
-                {errors.address && <p className="field-error">{errors.address}</p>}
+                {errors.address && <p className="nc-error">{errors.address}</p>}
               </div>
               <div className="sm:col-span-2">
-                <label className="label" htmlFor="co-notes">Order Notes (optional)</label>
+                <label className="nc-label" htmlFor="co-notes">Any note for the shop? (optional)</label>
                 <textarea
                   id="co-notes"
                   rows={3}
-                  className="input resize-none"
+                  className="nc-input"
                   value={form.notes}
                   onChange={(e) => set("notes")(e.target.value)}
                   placeholder="Any questions about this laptop? Preferred time to call…"
@@ -207,38 +205,43 @@ export function Checkout() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-ink/8 bg-white p-6">
-            <h2 className="font-display text-lg font-bold">2. Confirm on WhatsApp</h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink/60">
+          <section className="nc-card nc-card-pad">
+            <h2 className="text-[18px] font-extrabold text-ink">Confirm on WhatsApp</h2>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-ink/60">
               No online payment needed here. Send this enquiry and the shop will
               confirm stock, delivery and payment with you on WhatsApp
               (+91 84548 04048), or visit us in Kurla, Mumbai.
             </p>
-            <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-outline mt-4 px-5 py-2.5 text-sm">
+            <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="nc-btn-outline mt-4 w-full sm:w-auto">
               <MessageCircle size={15} /> Chat on WhatsApp
             </a>
           </section>
         </div>
 
         {/* Summary */}
-        <aside className="lg:sticky lg:top-36 lg:self-start">
-          <div className="rounded-2xl border border-ink/8 bg-white p-6">
-            <h2 className="font-display text-lg font-bold">Your Order</h2>
+        <aside className="lg:sticky lg:top-5">
+          <div className="nc-card nc-card-pad">
+            <h2 className="text-[18px] font-extrabold text-ink">Order summary</h2>
 
             <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
               {items.map((i) => (
                 <li key={i.productId} className="flex gap-3">
-                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-ink/8 bg-paper">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-ink/8 bg-[#EEF2F7]">
                     <img src={i.image} alt={i.name} className="h-full w-full object-cover" />
                     <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center bg-ink px-1 text-[10px] font-bold text-white">
                       {i.qty}
                     </span>
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-clamp-2 text-xs font-bold leading-snug">{i.name}</p>
-                    <p className="mt-0.5 text-xs text-ink/50">
+                    <p className="line-clamp-2 text-[13.5px] font-bold leading-snug text-ink">{i.name}</p>
+                    <p className="mt-0.5 text-[13px] font-semibold text-ink/55">
                       {formatPrice(i.salePrice * i.qty)}
                     </p>
+                    <div className="nc-qty mt-2" aria-label={`Quantity for ${i.name}`}>
+                      <button type="button" onClick={() => setQty(i.productId, i.qty - 1)} aria-label="Decrease quantity"><Minus size={15} /></button>
+                      <span className="w-8 text-center text-[14px] font-extrabold">{i.qty}</span>
+                      <button type="button" onClick={() => setQty(i.productId, i.qty + 1)} aria-label="Increase quantity"><Plus size={15} /></button>
+                    </div>
                   </div>
                 </li>
               ))}
@@ -250,20 +253,31 @@ export function Checkout() {
                 <dd className="font-bold">{formatPrice(subtotal)}</dd>
               </div>
               <div className="flex justify-between border-t border-ink/8 pt-3">
-                <dt className="font-display text-base font-bold">Total</dt>
-                <dd className="font-display text-xl font-bold text-accent">{formatPrice(total)}</dd>
+                <dt className="font-extrabold text-ink">Total</dt>
+                <dd className="text-[20px] font-extrabold text-ink">{formatPrice(total)}</dd>
               </div>
             </dl>
 
-            <button type="submit" disabled={submitting} className="btn-primary mt-5 w-full py-3.5">
-              {submitting ? "Sending enquiry…" : `Send Enquiry · ${formatPrice(total)}`}
-              <ArrowRight size={16} />
+            <button type="submit" disabled={submitting} className="nc-btn-primary mt-5 hidden w-full lg:inline-flex">
+              {submitting ? "Sending…" : `Send order · ${formatPrice(total)}`}
             </button>
 
-            <p className="mt-3 text-center text-[11px] leading-relaxed text-ink/45">The shop will confirm stock, delivery and payment on WhatsApp.</p>
+            <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">The shop will confirm stock, delivery and payment on WhatsApp.</p>
           </div>
         </aside>
       </form>
+      </div>
+      <div className="fixed inset-x-0 bottom-16 z-[70] border-t border-ink/10 bg-white px-4 py-2.5 lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="shrink-0">
+            <p className="text-[12px] font-semibold text-ink/50">Total</p>
+            <p className="text-[18px] font-extrabold leading-none text-ink">{formatPrice(total)}</p>
+          </div>
+          <button type="submit" form="checkout-form" disabled={submitting} className="nc-btn-primary flex-1">
+            {submitting ? "Sending…" : "Send order"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

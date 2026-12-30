@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardList, Loader2, Mail, Search } from "lucide-react";
+import { ChevronLeft, ClipboardList, Loader2, Mail, Search } from "lucide-react";
 import { listOrdersByEmail } from "../api/store";
 import { useAuth } from "../store/auth";
 import { formatPrice, formatDate, cx } from "../lib/format";
 import type { Order, OrderStatus } from "../types";
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
-  Pending: "bg-gold/15 text-gold",
-  Confirmed: "bg-accent/12 text-accent",
-  Packed: "bg-accent/10 text-accent-dark",
-  Shipped: "bg-neon/15 text-teal-600",
-  Delivered: "bg-success/12 text-success",
-  Cancelled: "bg-deal/12 text-deal",
+  Pending: "bg-[#fff4e0] text-[#8a4b00]",
+  Confirmed: "bg-[#EEF2F7] text-ink",
+  Packed: "bg-[#EEF2F7] text-ink",
+  Shipped: "bg-[#EEF2F7] text-ink",
+  Delivered: "bg-ink text-white",
+  Cancelled: "bg-[#fff1f0] text-[#b42318]",
 };
 
 const STEPS: OrderStatus[] = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered"];
@@ -20,7 +20,7 @@ const STEPS: OrderStatus[] = ["Pending", "Confirmed", "Packed", "Shipped", "Deli
 function StatusTimeline({ status }: { status: OrderStatus }) {
   if (status === "Cancelled") {
     return (
-      <p className="rounded-xl bg-deal/8 px-4 py-2.5 text-sm font-bold text-deal">
+      <p className="rounded-xl bg-[#fff1f0] px-4 py-3 text-[14px] font-bold text-[#b42318]">
         This order was cancelled.
       </p>
     );
@@ -33,7 +33,7 @@ function StatusTimeline({ status }: { status: OrderStatus }) {
           <span
             className={cx(
               "grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-bold",
-              i <= currentIdx ? "bg-accent text-white" : "bg-paper text-ink/40"
+              i <= currentIdx ? "bg-accent text-ink" : "bg-[#EEF2F7] text-ink/40"
             )}
           >
             {i < currentIdx ? "✓" : i + 1}
@@ -42,7 +42,7 @@ function StatusTimeline({ status }: { status: OrderStatus }) {
             <span
               className={cx(
                 "h-0.5 flex-1 rounded",
-                i < currentIdx ? "bg-accent" : "bg-paper"
+                i < currentIdx ? "bg-accent" : "bg-[#EEF2F7]"
               )}
             />
           )}
@@ -54,18 +54,18 @@ function StatusTimeline({ status }: { status: OrderStatus }) {
 
 function OrderCard({ order }: { order: Order }) {
   return (
-    <div className="card p-5">
+    <article className="nc-card nc-card-pad">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-display text-base font-bold">{order.id}</p>
-          <p className="text-xs text-ink/50">Placed {formatDate(order.createdAt)}</p>
+          <p className="text-[16px] font-extrabold text-ink">{order.id}</p>
+          <p className="mt-0.5 text-[13px] text-ink/50">Placed {formatDate(order.createdAt)}</p>
         </div>
-        <span className={cx("badge", STATUS_STYLES[order.status])}>
+        <span className={cx("rounded-full px-3 py-1.5 text-[12.5px] font-extrabold", STATUS_STYLES[order.status])}>
           {order.status}
         </span>
       </div>
 
-      <div className="mt-4 rounded-xl bg-paper p-4">
+      <div className="mt-4 rounded-xl bg-[#EEF2F7] p-4">
         <StatusTimeline status={order.status} />
         <div className="mt-3 flex justify-between text-[11px] font-semibold text-ink/45">
           <span>Ordered</span>
@@ -82,9 +82,9 @@ function OrderCard({ order }: { order: Order }) {
             <img
               src={i.image}
               alt={i.name}
-              className="h-11 w-11 rounded-lg border border-ink/8 object-cover"
+              className="h-12 w-12 rounded-xl border border-ink/8 bg-[#EEF2F7] object-contain p-1"
             />
-            <p className="min-w-0 flex-1 text-clamp-2 text-sm font-semibold">
+            <p className="min-w-0 flex-1 line-clamp-2 text-[14px] font-bold text-ink">
               {i.name}
             </p>
             <span className="text-sm text-ink/50">×{i.qty}</span>
@@ -103,11 +103,9 @@ function OrderCard({ order }: { order: Order }) {
           </p>
           <p>Payment: <strong className="uppercase">{order.paymentMethod}</strong></p>
         </div>
-        <p className="font-display text-lg font-bold">
-          Total: <span className="text-accent">{formatPrice(order.total)}</span>
-        </p>
+        <p className="text-[17px] font-extrabold text-ink">Total: {formatPrice(order.total)}</p>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -130,72 +128,78 @@ export function MyOrders() {
   };
 
   return (
-    <div className="container-x max-w-4xl py-10 md:py-14">
-      <div className="text-center">
-        <span className="eyebrow">Order tracking</span>
-        <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-          My Orders
-        </h1>
-        <p className="mx-auto mt-3 max-w-md text-sm text-ink/55">
-          Enter the email you used at checkout to see every order and its live
-          status. No account required.
-        </p>
-      </div>
+    <div className="nc-page">
+      <div className="nc-wrap nc-wrap-mid">
+      <Link to="/" className="nc-breadcrumb"><ChevronLeft size={16} /> Home</Link>
+      <h1 className="nc-title mt-3">Your orders</h1>
+      <p className="nc-sub">Type the email you used at checkout. You can see your orders without an account.</p>
 
-      <div className="mx-auto mt-7 flex max-w-xl gap-2">
+      <div className="nc-card nc-card-pad mt-5">
+      <label className="nc-label" htmlFor="orders-email">Your email</label>
+      <div className="flex flex-col gap-2.5 sm:flex-row">
         <div className="relative flex-1">
           <Mail
             size={16}
             className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
           />
           <input
+            id="orders-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && searchOrders()}
             placeholder="your@email.com"
-            className="input pl-11"
+            className="nc-input pl-11"
           />
         </div>
         <button
           onClick={() => searchOrders()}
           disabled={loading}
-          className="btn-primary px-6 py-3"
+          className="nc-btn-primary shrink-0"
         >
           {loading ? (
             <Loader2 size={16} className="animate-spin" />
           ) : (
             <Search size={16} />
           )}
-          Find Orders
+          Find orders
         </button>
       </div>
+      </div>
 
+      {orders === null && (
+        <div className="nc-card nc-empty mt-6">
+          <span className="nc-empty-icon"><ClipboardList size={30} /></span>
+          <h2 className="mt-4 text-[18px] font-extrabold text-ink">No orders to show yet</h2>
+          <p className="mt-1 max-w-sm text-[14.5px] text-ink/55">Type your email above, or see our laptops.</p>
+          <Link to="/shop" className="nc-btn-primary mt-5 w-full max-w-[320px]">Browse laptops</Link>
+        </div>
+      )}
       {orders && (
-        <div className="mt-9">
+        <div className="mt-6">
           {orders.length === 0 ? (
-            <div className="card grid place-items-center px-6 py-16 text-center">
-              <div className="grid h-16 w-16 place-items-center rounded-full bg-paper">
-                <ClipboardList size={26} className="text-ink/30" />
-              </div>
-              <h2 className="mt-4 font-display text-lg font-bold">
+            <div className="nc-card nc-empty">
+              <span className="nc-empty-icon">
+                <ClipboardList size={30} />
+              </span>
+              <h2 className="mt-4 text-[18px] font-extrabold text-ink">
                 No orders found
               </h2>
-              <p className="mt-1 max-w-sm text-sm text-ink/50">
+              <p className="mt-1 max-w-sm text-[14.5px] text-ink/55">
                 We couldn't find any orders for that email. Try another email or
                 start shopping.
               </p>
-              <Link to="/shop" className="btn-primary mt-5 px-6 py-2.5 text-sm">
-                Shop Laptops
+              <Link to="/shop" className="nc-btn-primary mt-5 w-full max-w-[320px]">
+                Browse laptops
               </Link>
             </div>
           ) : (
             <>
-              <p className="mb-4 text-center text-sm font-semibold text-ink/55">
+              <p className="mb-4 text-[14px] font-semibold text-ink/55">
                 {orders.length} order{orders.length > 1 ? "s" : ""} found for{" "}
                 <strong className="text-ink">{orders[0].customer.email}</strong>
               </p>
-              <div className="space-y-5">
+              <div className="grid gap-4">
                 {orders.map((o) => (
                   <OrderCard key={o.id} order={o} />
                 ))}
@@ -204,6 +208,7 @@ export function MyOrders() {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

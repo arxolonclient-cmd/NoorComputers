@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Minus, Plus, ShoppingBag, Trash2, ArrowRight, ShieldCheck } from "lucide-react";
+import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { formatPrice } from "../lib/format";
@@ -10,150 +10,124 @@ export function Cart() {
   const remove = useCart((s) => s.remove);
   const pushToast = useToast((s) => s.push);
   const navigate = useNavigate();
-
   const subtotal = cartSubtotal(items);
-  const total = subtotal;
 
   return (
-    <div className="container-x py-8 md:py-12">
-      <nav className="flex items-center gap-1.5 text-xs font-semibold text-ink/45">
-        <Link to="/" className="transition hover:text-accent">Home</Link>
-        <span>/</span>
-        <span className="text-ink">Cart</span>
-      </nav>
-
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-3xl font-bold md:text-4xl">Your Cart</h1>
-        <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
-          <ShieldCheck size={15} /> Checkout as guest — no account needed
+    <div className="nc-page">
+      <div className="nc-wrap">
+        <Link to="/" className="nc-breadcrumb">
+          <ChevronLeft size={16} /> Home
+        </Link>
+        <h1 className="nc-title mt-3">Your cart</h1>
+        <p className="nc-sub">
+          {items.length === 0
+            ? "Your cart is empty."
+            : "Check your laptops, then tap Buy now. No account is needed."}
         </p>
-      </div>
 
-      {items.length === 0 ? (
-        <div className="card mt-8 grid place-items-center px-6 py-20 text-center">
-          <div className="grid h-20 w-20 place-items-center rounded-full bg-paper">
-            <ShoppingBag size={32} className="text-ink/30" />
-          </div>
-          <h2 className="mt-4 font-display text-xl font-bold">Your cart is empty</h2>
-          <p className="mt-1 max-w-sm text-sm text-ink/50">
-            Browse our catalog and add your favourite laptops — you can check out
-            as a guest anytime.
-          </p>
-          <Link to="/shop" className="btn-primary mt-6 px-7 py-3">
-            Shop Laptops <ArrowRight size={16} />
-          </Link>
-        </div>
-      ) : (
-        <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_360px]">
-          {/* Items */}
-          <div className="space-y-4">
-            {items.map((item) => (
-              <div key={item.productId} className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-                <Link
-                  to={`/product/${item.productId}`}
-                  className="h-24 w-full shrink-0 overflow-hidden rounded-xl border border-ink/8 bg-paper sm:h-24 sm:w-24"
-                >
-                  <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
-                </Link>
-
-                <div className="min-w-0 flex-1">
-                  <Link
-                    to={`/product/${item.productId}`}
-                    className="font-bold leading-snug transition hover:text-accent"
-                  >
-                    {item.name}
-                  </Link>
-                  <p className="mt-1 text-xs text-ink/50">Delivery &amp; payment will be confirmed by the shop on WhatsApp.</p>
-                  <p className="mt-1 text-xs font-semibold text-success">
-                    "Available — confirm on WhatsApp"
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 sm:justify-end">
-                  <div className="flex items-center gap-1 rounded-full border border-ink/10">
-                    <button
-                      onClick={() => setQty(item.productId, item.qty - 1)}
-                      className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
-                      aria-label="Decrease"
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <span className="w-7 text-center text-sm font-bold">{item.qty}</span>
-                    <button
-                      onClick={() => {
-                        if (item.qty >= item.stock) {
-                          pushToast(`Only ${item.stock} unit(s) in stock.`, "error");
-                          return;
-                        }
-                        setQty(item.productId, item.qty + 1);
-                      }}
-                      className="grid h-10 w-10 place-items-center rounded-full text-ink/60 transition hover:bg-paper"
-                      aria-label="Increase"
-                    >
-                      <Plus size={14} />
-                    </button>
-                  </div>
-
-                  <span className="w-28 text-right font-display text-lg font-bold">
-                    {formatPrice(item.salePrice * item.qty)}
-                  </span>
-
-                  <button
-                    onClick={() => {
-                      remove(item.productId);
-                      pushToast(`Removed "${item.name}".`, "info");
-                    }}
-                    className="grid h-10 w-10 place-items-center rounded-full text-ink/40 transition hover:bg-deal/10 hover:text-deal"
-                    aria-label="Remove"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </div>
-            ))}
-
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-accent hover:underline"
-            >
-              ← Continue shopping
+        {items.length === 0 ? (
+          <div className="nc-card nc-empty mt-6">
+            <span className="nc-empty-icon">
+              <ShoppingBag size={30} />
+            </span>
+            <h2 className="mt-4 text-[19px] font-extrabold text-ink">Your cart is empty</h2>
+            <p className="mt-1 max-w-sm text-[14.5px] text-ink/55">
+              See our laptops and tap Buy now on the one you like.
+            </p>
+            <Link to="/shop" className="nc-btn-primary mt-5 w-full max-w-[320px]">
+              Browse laptops
             </Link>
           </div>
+        ) : (
+          <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1fr_360px]">
+            <div className="grid gap-3">
+              {items.map((item) => (
+                <article key={item.productId} className="nc-card flex gap-4 p-4">
+                  <Link
+                    to={`/product/${item.productId}`}
+                    className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-ink/8 bg-[#EEF2F7] sm:h-28 sm:w-28"
+                  >
+                    <img src={item.image} alt={item.name} className="h-full w-full object-contain p-1" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/product/${item.productId}`}
+                      className="line-clamp-2 text-[15.5px] font-bold leading-snug text-ink"
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="mt-1 text-[13px] leading-relaxed text-ink/55">
+                      The shop will confirm stock, delivery and payment on WhatsApp.
+                    </p>
+                    <p className="mt-2 text-[18px] font-extrabold text-ink">
+                      {formatPrice(item.salePrice * item.qty)}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-3">
+                      <div className="nc-qty" aria-label={`Quantity for ${item.name}`}>
+                        <button
+                          type="button"
+                          onClick={() => setQty(item.productId, item.qty - 1)}
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus size={16} />
+                        </button>
+                        <span className="w-8 text-center text-[15px] font-extrabold">{item.qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (item.qty >= item.stock) {
+                              pushToast(`Only ${item.stock} unit(s) in stock.`, "error");
+                              return;
+                            }
+                            setQty(item.productId, item.qty + 1);
+                          }}
+                          aria-label="Increase quantity"
+                        >
+                          <Plus size={16} />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          remove(item.productId);
+                          pushToast(`Removed "${item.name}".`, "info");
+                        }}
+                        className="grid h-11 w-11 place-items-center rounded-xl text-ink/45 hover:bg-[#EEF2F7] hover:text-ink"
+                        aria-label={`Remove ${item.name}`}
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+              <Link to="/shop" className="mt-1 text-[14.5px] font-bold text-ink underline underline-offset-2">
+                See more laptops
+              </Link>
+            </div>
 
-          {/* Summary */}
-          <aside className="lg:sticky lg:top-36 lg:self-start">
-            <div className="rounded-2xl border border-ink/8 bg-white p-6">
-              <h2 className="font-display text-lg font-bold">Order Summary</h2>
-
-              <dl className="mt-4 space-y-3 text-sm">
+            <aside className="nc-card nc-card-pad lg:sticky lg:top-5">
+              <h2 className="text-[18px] font-extrabold text-ink">Order summary</h2>
+              <dl className="mt-4 grid gap-3 text-[15px]">
                 <div className="flex justify-between">
                   <dt className="text-ink/55">Subtotal</dt>
-                  <dd className="font-bold">{formatPrice(subtotal)}</dd>
+                  <dd className="font-bold text-ink">{formatPrice(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-ink/8 pt-3">
-                  <dt className="font-display text-base font-bold">Total</dt>
-                  <dd className="font-display text-xl font-bold text-accent">
-                    {formatPrice(total)}
-                  </dd>
+                  <dt className="font-extrabold text-ink">Total</dt>
+                  <dd className="text-[20px] font-extrabold text-ink">{formatPrice(subtotal)}</dd>
                 </div>
               </dl>
-
-              <button
-                onClick={() => navigate("/checkout")}
-                className="btn-primary mt-5 w-full py-3.5"
-              >
-                Proceed to Checkout <ArrowRight size={16} />
+              <button type="button" onClick={() => navigate("/checkout")} className="nc-btn-primary mt-5 w-full">
+                Buy now
               </button>
-
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {["WhatsApp enquiry", "Visit Kurla store"].map((m) => (
-                  <span key={m} className="badge bg-paper text-ink/55">{m}</span>
-                ))}
-              </div>
-            </div>
-          </aside>
-        </div>
-      )}
+              <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">
+                No online payment here. The shop will confirm everything on WhatsApp.
+              </p>
+            </aside>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,555 +1,469 @@
-import { useRef } from "react";
-import { Link } from "react-router-dom";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowRight,
   BadgeCheck,
   ChevronRight,
-  Headphones,
-  Quote,
-  RotateCcw,
+  MapPin,
+  MessageCircle,
   ShieldCheck,
   Star,
-  Wallet,
 } from "lucide-react";
-import ProductCard from "../components/ProductCard";
 import { listProducts } from "../api/store";
-import { CATEGORIES, TESTIMONIALS } from "../data/seed";
 import { formatPrice } from "../lib/format";
+import { matchesUse, priceOf } from "../lib/publicFilters";
+import { useRecent } from "../store/wishlist";
+import { useUI } from "../store/ui";
+import ProductCard from "../components/ProductCard";
 
-const CATEGORY_IMAGES: Record<string, string> = {
-  Business: "/images/cat-business.jpg",
-  Premium: "/images/cat-premium.jpg",
-  Workstation: "/images/cat-workstation.jpg",
-};
+/**
+ * Shopping-first home (sample structure, Noor data, simple words):
+ * budget finder → hero → quiz → trust → product rail → find your laptop
+ * → popular grid → warranty → why buy → browse links.
+ */
 
-const WHY_US = [
-  {
-    icon: BadgeCheck,
-    title: "Quality-Tested Laptops",
-    text: "Premium refurbished and imported laptops, checked before they reach you.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Warranty Available",
-    text: "Laptops come with warranty support — ask the shop for the exact duration for your model.",
-  },
-  {
-    icon: Star,
-    title: "4.9★ on Google",
-    text: "Rated 4.9 stars from 91 Google reviews by customers in Mumbai.",
-  },
-  {
-    icon: Wallet,
-    title: "Honest Prices",
-    text: "One clear price on every laptop. No confusing discount games.",
-  },
-  {
-    icon: Headphones,
-    title: "Simple, Honest Advice",
-    text: "Not technical? No problem. Tell us your budget and we will suggest the right laptop in simple words.",
-  },
-  {
-    icon: RotateCcw,
-    title: "Genuine Accessories",
-    text: "Genuine accessories and reliable customer support with every purchase.",
-  },
-];
+const BUDGET_MIN = 15000;
+const BUDGET_MAX = 90000;
 
-const TICKER_ITEMS = [
-  "Premium Refurbished Laptops",
-  "Quality Tested",
-  "Warranty Available",
-  "4.9★ on Google",
-  "Kurla, Mumbai",
-  "Call / WhatsApp: +91 84548 04048",
-];
+function SectionHead({
+  title,
+  sub,
+  viewAllTo,
+}: {
+  title: string;
+  sub?: string;
+  viewAllTo?: string;
+}) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3">
+      <div>
+        <h2 className="text-[24px] font-extrabold leading-tight text-ink">{title}</h2>
+        {sub && <p className="mt-0.5 text-[14px] text-ink/60">{sub}</p>}
+      </div>
+      {viewAllTo && (
+        <Link
+          to={viewAllTo}
+          className="flex shrink-0 items-center gap-0.5 text-[14px] font-bold text-accent-dark"
+        >
+          View all <ChevronRight size={16} />
+        </Link>
+      )}
+    </div>
+  );
+}
 
 export function Home() {
-  const products = listProducts();
-  const deals = [...products].sort((a, b) => a.price - b.price).slice(0, 8);
-  const featured = products.filter((p) => p.featured).slice(0, 4);
-  const heroDeal = deals[0] ?? products[0];
+  const navigate = useNavigate();
+  const setQuizOpen = useUI((s) => s.setQuizOpen);
+  const recentIds = useRecent((s) => s.ids);
+  const products = useMemo(() => listProducts(), []);
 
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.14]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  /* Budget finder */
+  const [budget, setBudget] = useState(35000);
+  const inBudget = useMemo(
+    () => products.filter((p) => priceOf(p) <= budget).sort((a, b) => priceOf(b) - priceOf(a)),
+    [products, budget]
+  );
 
-  const categoryCount = (cat: string) =>
-    products.filter((p) => p.category === cat).length;
+  /* Recently viewed */
+  const recent = useMemo(
+    () =>
+      recentIds
+        .map((id) => products.find((p) => p.id === id))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p)),
+    [products, recentIds]
+  );
+
+  /* Hero carousel — Noor laptops only */
+  const slides = useMemo(() => {
+    const byPrice = [...products].sort((a, b) => priceOf(a) - priceOf(b));
+    const pick = (list: typeof products) => list[0];
+    const defs = [
+      { eyebrow: "Noor Computers · Kurla, Mumbai", head: "Good laptops.\nHonest prices.", btn: "Shop now", to: "/shop", p: pick([...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))) },
+      { eyebrow: "For students", head: "Study laptops\nfrom " + formatPrice(priceOf(byPrice[0])), btn: "Student laptops", to: "/shop?use=student", p: pick(products.filter((x) => matchesUse(x, "student"))) },
+      { eyebrow: "For office work", head: "Fast office\nlaptops", btn: "Office laptops", to: "/shop?use=office", p: pick(products.filter((x) => matchesUse(x, "office"))) },
+      { eyebrow: "For coding", head: "Strong laptops\nfor coding", btn: "See laptops", to: "/shop?use=coding", p: pick(products.filter((x) => matchesUse(x, "coding"))) },
+      { eyebrow: "Not sure?", head: "We will help\nyou choose", btn: "Choose a laptop", to: "/shop", p: byPrice[byPrice.length - 1] },
+    ];
+    return defs.filter((d) => d.p);
+  }, [products]);
+  const [slide, setSlide] = useState(0);
+  const touchX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || slides.length < 2) return;
+    const t = window.setInterval(() => setSlide((v) => (v + 1) % slides.length), 4500);
+    return () => window.clearInterval(t);
+  }, [slides.length]);
+
+  const rail = useMemo(
+    () => [...products].sort((a, b) => priceOf(a) - priceOf(b)).slice(0, 10),
+    [products]
+  );
+  const popular = useMemo(
+    () =>
+      [...products]
+        .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || priceOf(a) - priceOf(b))
+        .slice(0, 8),
+    [products]
+  );
+
+  const chips: Array<{ group: string; items: Array<[string, string]> }> = [
+    {
+      group: "Processor",
+      items: ["Core i3", "Core i5", "Core i7", "Core i9", "Ryzen"].map((c) => [
+        c,
+        `/shop?cpu=${encodeURIComponent(c)}`,
+      ]),
+    },
+    {
+      group: "Usage",
+      items: [
+        ["Student", "/shop?use=student"],
+        ["Office", "/shop?use=office"],
+        ["Coding", "/shop?use=coding"],
+      ],
+    },
+    {
+      group: "Brand",
+      items: ["HP", "Dell", "Lenovo"].map((b) => [b, `/shop?brand=${b}`]),
+    },
+  ];
 
   return (
-    <>
-      {/* ================= HERO ================= */}
-      <section ref={heroRef} className="relative overflow-hidden bg-ink text-white">
-        <motion.img
-          src="/images/hero-desk.jpg"
-          alt=""
-          aria-hidden
-          style={{ y: bgY, scale: bgScale }}
-          className="absolute inset-0 h-full w-full object-cover object-[68%_center] opacity-100 will-change-transform lg:object-[72%_center]"
-        />
-        {/* Mobile: top-to-bottom shade keeps text readable while the laptop
-            stays visible lower down. Desktop: left-to-right as before. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/45 to-ink/80 lg:bg-gradient-to-r lg:from-ink/90 lg:via-ink/55 lg:to-ink/10" />
-        {/* Orange / white background lights (softer on mobile) */}
-        <div aria-hidden className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/20 blur-3xl lg:bg-accent/35" />
-        <div aria-hidden className="pointer-events-none absolute right-1/3 top-0 hidden h-40 w-40 rounded-full bg-white/25 blur-3xl sm:block" />
-        <div aria-hidden className="pointer-events-none absolute -left-16 bottom-10 h-56 w-56 rounded-full bg-accent/15 blur-3xl lg:bg-accent/25" />
-        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-accent via-white to-accent lg:h-2" />
-        <div className="grain absolute inset-0 hidden opacity-[0.05] sm:block" />
-
-        <div className="container-x relative grid grid-cols-[minmax(0,1fr)] gap-7 py-10 sm:py-16 md:gap-10 md:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
-          <div className="order-1 min-w-0 lg:order-none">
-            <span className="eyebrow inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-accent/50 bg-ink/50 px-3 py-1.5 text-[9px] tracking-[0.16em] text-neon backdrop-blur sm:px-3.5 sm:text-[11px] sm:tracking-[0.18em]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
-              Noor Computers · Kurla, Mumbai
-            </span>
-
-            <h1 className="mt-4 font-display text-[2.4rem] font-bold leading-[1.05] tracking-tight [text-shadow:0_2px_16px_rgba(3,24,53,0.65)] sm:mt-6 sm:text-5xl lg:text-6xl xl:text-[68px]">
-              Find the laptop
-              <br />
-              that fits{" "}
-              <span className="text-neon drop-shadow-[0_2px_12px_rgba(252,145,7,0.45)]">
-                your life.
-              </span>
-            </h1>
-
-            <p className="mt-3.5 max-w-xl text-[15px] font-medium leading-relaxed text-white/95 [text-shadow:0_1px_10px_rgba(3,24,53,0.85)] sm:mt-5 sm:text-base md:text-lg">
-              Premium refurbished &amp; imported laptops from HP, Dell and
-              Lenovo — quality-tested, with warranty and one clear price.
-              Simple to browse, even if you are not technical.
-            </p>
-
-            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
-              <Link to="/shop" className="btn-primary min-w-0 whitespace-nowrap px-2 py-3.5 text-[13px] min-[400px]:text-sm sm:px-7 sm:text-base">
-                Shop All Laptops <ArrowRight size={15} className="shrink-0" />
-              </Link>
-              <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-outline-light min-w-0 whitespace-nowrap bg-ink/35 px-2 py-3.5 text-[13px] backdrop-blur min-[400px]:text-sm sm:px-7 sm:text-base">
-                Chat on WhatsApp
-              </a>
-            </div>
-
-            {/* Trust chips: desktop/tablet only — on mobile they made the hero messy */}
-            <div className="mt-6 hidden flex-wrap gap-2 text-xs font-bold sm:flex">
-              {["Quality tested", "Warranty available", "Genuine accessories", "Easy WhatsApp enquiry"].map((t) => (
-                <span key={t} className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white/85 backdrop-blur">{t}</span>
-              ))}
-            </div>
-
+    <div className="bg-[#F6F7FA]">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* 1. Budget finder */}
+        <section className="mt-4 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Budget finder">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="text-[22px] font-extrabold text-ink">What is your budget?</h1>
+            <p className="text-[20px] font-extrabold text-accent-dark">{formatPrice(budget)}</p>
+          </div>
+          <input
+            type="range"
+            min={BUDGET_MIN}
+            max={BUDGET_MAX}
+            step={1000}
+            value={budget}
+            onChange={(e) => setBudget(Number(e.target.value))}
+            aria-label="Your budget"
+            className="nc-range mt-4"
+          />
+          <div className="mt-1.5 flex justify-between text-[12px] font-semibold text-ink/50">
+            <span>{formatPrice(BUDGET_MIN)}</span>
+            <span>{formatPrice(BUDGET_MAX)}</span>
           </div>
 
-          {/* Floating deal card — on mobile it comes right after the text so
-              the laptop photo is big and visible without much scrolling.
-              White card so it pops cleanly on the navy hero. */}
-          {heroDeal && (
-            <motion.div
-              style={{ y: cardY }}
-              className="perspective-1000 relative order-2 mx-auto w-full max-w-md will-change-transform lg:order-none lg:col-start-2 lg:row-span-2 lg:ml-auto lg:w-[380px] lg:self-center"
-            >
-              <div className="animate-floaty tilt-card preserve-3d relative z-10 overflow-hidden rounded-3xl border border-white/60 bg-white p-3.5 text-ink shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)] sm:p-4">
-                <div className="relative -mx-3.5 -mt-3.5 sm:-mx-4 sm:-mt-4">
-                  <img
-                    src={heroDeal.image}
-                    alt={heroDeal.name}
-                    className="h-56 w-full object-cover min-[400px]:h-60 sm:h-52"
-                  />
-                  <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
-                    Good value pick
+          {inBudget.length > 0 ? (
+            <div className="no-scrollbar -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
+              {inBudget.slice(0, 8).map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/product/${p.id}`}
+                  className="w-[132px] shrink-0 rounded-2xl border border-ink/10 bg-white p-2.5"
+                >
+                  <img src={p.image} alt="" loading="lazy" className="h-[76px] w-full rounded-xl bg-[#EEF2F7] object-contain p-1" />
+                  <span className="mt-2 line-clamp-2 min-h-[34px] text-[12.5px] font-bold leading-snug text-ink">
+                    {p.name}
                   </span>
-                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/25 to-transparent" />
-                </div>
-                <p className="text-clamp-2 mt-3.5 text-base font-bold leading-snug text-ink">
-                  {heroDeal.name}
-                </p>
-                {[heroDeal.specs.cpu, heroDeal.specs.ram, heroDeal.specs.storage]
-                  .filter(Boolean).length > 0 && (
-                  <p className="mt-1 truncate text-xs font-semibold text-ink/55">
-                    {[heroDeal.specs.cpu, heroDeal.specs.ram, heroDeal.specs.storage]
-                      .filter(Boolean)
-                      .join("  ·  ")}
-                  </p>
-                )}
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <span className="font-display text-[1.65rem] font-black leading-none tabular-nums text-ink">
-                    {formatPrice(heroDeal.price)}
+                  <span className="mt-1 block text-[15px] font-extrabold text-ink">
+                    {formatPrice(priceOf(p))}
                   </span>
-                  <Link
-                    to={`/product/${heroDeal.id}`}
-                    className="shine shrink-0 rounded-full bg-accent px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-accent/30 transition hover:bg-accent-dark"
-                  >
-                    View laptop →
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-4 text-[14px] text-ink/60">
+              No laptop in this budget. Move the slider a little more.
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={() => navigate(`/shop?max=${budget}`)}
+            className="mt-4 h-[52px] w-full rounded-xl bg-ink text-[16px] font-bold text-white hover:bg-ink-700"
+          >
+            See {inBudget.length} laptops
+          </button>
+        </section>
+
+        {/* 2. Continue looking */}
+        {recent.length > 0 && (
+          <section className="mt-6" aria-label="Continue looking">
+            <SectionHead title="Continue looking" />
+            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+              {recent.map((p) => (
+                <Link
+                  key={p.id}
+                  to={`/product/${p.id}`}
+                  className="w-[150px] shrink-0 rounded-2xl border border-ink/10 bg-white p-2.5"
+                >
+                  <img src={p.image} alt="" loading="lazy" className="h-[84px] w-full rounded-xl bg-[#EEF2F7] object-contain p-1" />
+                  <span className="mt-2 line-clamp-2 min-h-[34px] text-[12.5px] font-bold leading-snug text-ink">
+                    {p.name}
+                  </span>
+                  <span className="mt-1 block text-[15px] font-extrabold text-ink">
+                    {formatPrice(priceOf(p))}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 3. Hero carousel */}
+        <section
+          className="relative mt-6 overflow-hidden rounded-2xl bg-ink text-white"
+          aria-label="Featured laptops"
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            if (Math.abs(dx) > 40) {
+              setSlide((v) =>
+                dx < 0 ? (v + 1) % slides.length : (v - 1 + slides.length) % slides.length
+              );
+            }
+            touchX.current = null;
+          }}
+        >
+          <div
+            className="flex transition-transform duration-500"
+            style={{ transform: `translateX(-${slide * 100}%)` }}
+          >
+            {slides.map((s, i) => (
+              <div key={i} className="w-full shrink-0 px-5 pb-12 pt-6 sm:px-8 sm:py-10">
+                <div className="grid items-center gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
+                      {s.eyebrow}
+                    </p>
+                    <p className="mt-2 whitespace-pre-line text-[32px] font-extrabold leading-[1.1] sm:text-[42px]">
+                      {s.head}
+                    </p>
+                    <p className="mt-3 line-clamp-1 text-[14px] text-white/75">{s.p.name}</p>
+                    <p className="text-[20px] font-extrabold">{formatPrice(priceOf(s.p))}</p>
+                    <Link
+                      to={s.to}
+                      className="mt-4 inline-flex h-[52px] min-w-[170px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-bold text-white hover:bg-accent-dark"
+                    >
+                      {s.btn}
+                    </Link>
+                  </div>
+                  <Link to={`/product/${s.p.id}`} aria-label={`See ${s.p.name}`} className="order-first sm:order-none">
+                    <img
+                      src={s.p.image}
+                      alt={s.p.name}
+                      className="mx-auto h-[190px] w-full max-w-[420px] rounded-2xl bg-white object-contain p-3 sm:h-[260px]"
+                    />
                   </Link>
                 </div>
               </div>
-              <div className="pointer-events-none absolute -bottom-6 left-6 h-40 w-40 rounded-full bg-accent/40 blur-3xl" />
-            </motion.div>
-          )}
+            ))}
+          </div>
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Slide ${i + 1}`}
+                aria-current={i === slide}
+                onClick={() => setSlide(i)}
+                className={`h-2 rounded-full transition-all ${i === slide ? "w-6 bg-accent" : "w-2 bg-white/40"}`}
+              />
+            ))}
+          </div>
+        </section>
 
-          {/* Stats — compact single row on mobile, below the laptop card */}
-          <dl className="order-3 grid grid-cols-4 gap-2 lg:order-none lg:col-start-1 lg:max-w-lg lg:gap-6">
-            {[
-              ["4.9★", "Customer Rating"],
-              ["5,000+", "Happy Customers"],
-              ["100%", "Genuine Stock"],
-              ["91", "Google Reviews"],
-            ].map(([value, label]) => (
-              <div key={label} className="min-w-0 border-l-[3px] border-accent pl-2 sm:pl-3">
-                <dt className="font-display text-[15px] font-bold tabular-nums min-[400px]:text-base sm:text-xl md:text-2xl">
-                  {value}
-                </dt>
-                <dd className="mt-0.5 text-[8.5px] font-bold uppercase leading-tight tracking-wide text-white/65 sm:text-[11px] sm:tracking-wider">
-                  {label}
-                </dd>
+        {/* 4. Quiz */}
+        <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Help me choose">
+          <h2 className="text-[22px] font-extrabold text-ink">Not sure which laptop?</h2>
+          <p className="mt-1 text-[14px] text-ink/60">
+            Answer 3 easy questions. We will show good laptops for you.
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuizOpen(true)}
+            className="mt-4 h-[52px] w-full rounded-xl bg-accent text-[16px] font-bold text-white hover:bg-accent-dark"
+          >
+            Help me choose
+          </button>
+        </section>
+
+        {/* 5. Trust strip */}
+        <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Why trust us">
+          {[
+            { Icon: BadgeCheck, t: "Quality checked", s: "Every laptop is checked before sale" },
+            { Icon: ShieldCheck, t: "Testing guarantee", s: "30-day testing guarantee on laptops" },
+            { Icon: MapPin, t: "Shop in Kurla", s: "Phoenix Paragon Plaza, Mumbai" },
+            { Icon: MessageCircle, t: "Order on WhatsApp", s: "+91 84548 04048" },
+          ].map(({ Icon, t, s }) => (
+            <div key={t} className="rounded-2xl border border-ink/10 bg-white p-4">
+              <Icon size={24} className="text-accent-dark" />
+              <p className="mt-2 text-[15px] font-bold text-ink">{t}</p>
+              <p className="mt-0.5 text-[13px] leading-snug text-ink/60">{s}</p>
+            </div>
+          ))}
+        </section>
+
+        {/* 6. Product rail (no fake sale/countdown) */}
+        <section className="mt-8" aria-label="Good laptops, good prices">
+          <SectionHead title="Good laptops, good prices" sub="Swipe to see more laptops" viewAllTo="/shop" />
+          <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            {rail.map((p) => (
+              <div key={p.id} className="w-[196px] shrink-0">
+                <ProductCard product={p} />
               </div>
             ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* ================= TICKER ================= */}
-      <div className="overflow-hidden border-y border-ink/8 bg-white py-3.5">
-        <div className="flex w-max animate-marquee items-center gap-10">
-          {[...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS, ...TICKER_ITEMS].map(
-            (item, i) => (
-              <span
-                key={i}
-                className="flex items-center gap-10 whitespace-nowrap text-xs font-bold uppercase tracking-[0.2em] text-ink/70"
-              >
-                {item}
-                <span className="text-accent">✦</span>
-              </span>
-            )
-          )}
-        </div>
-      </div>
-
-      {/* ================= CATEGORIES (compact) ================= */}
-      <section className="container-x py-10 md:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <span className="eyebrow">Shop by category</span>
-            <h2 className="mt-1.5 font-display text-2xl font-bold md:text-3xl">
-              Simple choices, clear prices
-            </h2>
+            <Link
+              to="/shop"
+              className="flex w-[150px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-ink/10 bg-white text-[15px] font-bold text-ink"
+            >
+              More laptops <ChevronRight size={22} className="text-accent-dark" />
+            </Link>
           </div>
+        </section>
+
+        {/* 7. Find your laptop */}
+        <section className="mt-8 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Find your laptop">
+          <h2 className="text-[24px] font-extrabold text-ink">Find your laptop</h2>
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+            {[
+              ["Under ₹25,000", "/shop?max=25000"],
+              ["₹25,000 – ₹35,000", "/shop?min=25000&max=35000"],
+              ["Above ₹35,000", "/shop?min=35000"],
+            ].map(([label, to]) => (
+              <Link
+                key={label}
+                to={to}
+                className="flex h-[68px] items-center justify-between rounded-2xl bg-[#EEF2F7] px-4 text-[16px] font-bold text-ink hover:bg-[#E2EAF4]"
+              >
+                {label} <ChevronRight size={20} className="text-accent-dark" />
+              </Link>
+            ))}
+          </div>
+          {chips.map(({ group, items }) => (
+            <div key={group} className="mt-4">
+              <p className="text-[13px] font-bold uppercase tracking-wide text-ink/50">{group}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {items.map(([label, to]) => (
+                  <Link
+                    key={label}
+                    to={to}
+                    className="flex h-11 items-center rounded-full border border-ink/15 bg-white px-4 text-[14px] font-semibold text-ink hover:border-accent"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
           <Link
             to="/shop"
-            className="group flex items-center gap-1.5 text-sm font-bold text-accent"
+            className="mt-5 flex h-[52px] items-center justify-center rounded-xl border-2 border-ink text-[15px] font-bold text-ink hover:bg-ink hover:text-white"
           >
-            View all laptops
-            <ArrowRight size={15} className="transition group-hover:translate-x-1" />
+            Show all {products.length} models
           </Link>
-        </div>
+        </section>
 
-        <div className="perspective-1000 mt-6 grid grid-cols-3 gap-3 sm:gap-5">
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat}
-              to={`/shop?category=${encodeURIComponent(cat)}`}
-              className="card-3d group overflow-hidden rounded-2xl border border-ink/8 bg-white shadow-sm"
-              aria-label={`${cat} laptops`}
-            >
-              <span className="relative block overflow-hidden">
-                <img
-                  src={CATEGORY_IMAGES[cat]}
-                  alt={`${cat} laptops`}
-                  loading="lazy"
-                  className="h-24 w-full object-cover transition duration-700 group-hover:scale-110 sm:h-36 lg:h-44"
-                />
-                <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-accent to-neon" />
-              </span>
-              <span className="block px-2.5 py-2.5 sm:px-4 sm:py-3">
-                <span className="block truncate font-display text-[13px] font-bold text-ink min-[400px]:text-sm sm:text-lg">
-                  {cat}
-                </span>
-                <span className="mt-1 flex items-center justify-between gap-1">
-                  <span className="whitespace-nowrap text-[10px] font-semibold text-ink/50 sm:text-xs">
-                    {categoryCount(cat)} models
-                  </span>
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-white transition group-hover:bg-accent sm:h-8 sm:w-8">
-                    <ChevronRight size={13} />
-                  </span>
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ================= HOT DEALS ================= */}
-      <section className="bg-white py-14 md:py-20">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="eyebrow">Best value</span>
-              <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-                Laptops Under ₹30,000
-              </h2>
-            </div>
-            <Link
-              to="/shop"
-              className="group flex items-center gap-1.5 text-sm font-bold text-accent"
-            >
-              All laptops
-              <ArrowRight size={15} className="transition group-hover:translate-x-1" />
-            </Link>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">
-            {deals.slice(0, 4).map((p) => (
+        {/* 8. Popular right now */}
+        <section className="mt-8" aria-label="Popular right now">
+          <SectionHead title="Popular right now" viewAllTo="/shop" />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {popular.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ================= WHY US ================= */}
-      <section className="relative overflow-hidden bg-ink py-16 text-white md:py-24">
-        <div className="grain absolute inset-0 opacity-[0.06]" />
-        <div className="absolute -left-32 top-1/4 h-72 w-72 rounded-full bg-accent/25 blur-3xl" />
-        <div className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-neon/20 blur-3xl" />
-
-        <div className="container-x relative">
-          <div className="mx-auto max-w-2xl text-center">
-            <span className="eyebrow text-neon">Why trust Noor Computers</span>
-            <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-              What we give you — every single order
-            </h2>
-            <p className="mt-4 text-white/60">
-              Mumbai&apos;s trusted destination for premium refurbished &amp;
-              imported laptops, right here in Kurla.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY_US.map(({ icon: Icon, title, text }) => (
-              <div
-                key={title}
-                className="card-3d group rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-neon/40 hover:bg-white/[0.07]"
-              >
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-accent to-neon shadow-lg shadow-accent/30">
-                  <Icon size={22} className="text-white" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/55">{text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= SPLIT BANNERS ================= */}
-      <section className="container-x py-10 md:py-14">
-        <div className="perspective-1000 grid gap-5 lg:grid-cols-2">
-          <Link
-            to="/shop?category=Premium"
-            className="card-3d group relative h-52 overflow-hidden rounded-3xl bg-ink sm:h-60 lg:h-64"
-          >
-            <img
-              src="/images/banner-premium-lifestyle.jpg"
-              alt="Premium laptops"
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/10" />
-            <div className="absolute inset-x-0 bottom-0 p-7">
-              <span className="badge bg-neon text-ink">Premium Collection</span>
-              <h3 className="mt-3 font-display text-2xl font-bold text-white md:text-3xl">
-                Slim, premium, like-new feel.
-              </h3>
-              <p className="mt-1.5 max-w-md text-sm text-white/75">
-                HP Spectre, Dell XPS and more premium laptops at honest
-                refurbished prices.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-neon">
-                Explore premium laptops
-                <ArrowRight size={15} className="transition group-hover:translate-x-1" />
-              </span>
-            </div>
-          </Link>
-
-          <Link
-            to="/shop?category=Business"
-            className="card-3d group relative h-52 overflow-hidden rounded-3xl bg-ink sm:h-60 lg:h-64"
-          >
-            <img
-              src="/images/banner-business-desk.jpg"
-              alt="Business laptops"
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/10" />
-            <div className="absolute inset-x-0 bottom-0 p-7">
-              <span className="badge bg-accent text-white">Business Ready</span>
-              <h3 className="mt-3 font-display text-2xl font-bold text-white md:text-3xl">
-                Work anywhere. Depend on it.
-              </h3>
-              <p className="mt-1.5 max-w-md text-sm text-white/75">
-                Dell Latitude, HP EliteBook and ThinkPad business laptops,
-                quality-tested with warranty.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-white">
-                Explore business laptops
-                <ArrowRight size={15} className="transition group-hover:translate-x-1" />
-              </span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* ================= FEATURED ================= */}
-      <section className="bg-white py-14 md:py-20">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="eyebrow">Hand-picked</span>
-              <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-                Featured Picks
-              </h2>
-            </div>
-            <Link
-              to="/shop"
-              className="group flex items-center gap-1.5 text-sm font-bold text-accent"
-            >
-              Browse everything
-              <ArrowRight size={15} className="transition group-hover:translate-x-1" />
-            </Link>
-          </div>
-
-          <div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">
-            {featured.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= TESTIMONIALS ================= */}
-      <section className="section container-x">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow">Google reviews · 4.9★ (91 reviews)</span>
-          <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">
-            What our customers say
+        {/* 9. Warranty explainer */}
+        <section className="mt-8 rounded-2xl bg-ink p-5 text-white sm:p-7" aria-label="Warranty and support">
+          <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
+            Warranty &amp; support
+          </p>
+          <h2 className="mt-2 text-[26px] font-extrabold leading-tight">
+            30-day testing guarantee
           </h2>
-        </div>
-
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <figure
-              key={t.name}
-              className="card flex flex-col p-6 transition hover:-translate-y-1 hover:shadow-xl"
-            >
-              <Quote size={26} className="text-accent/25" />
-              <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-ink/70">
-                “{t.text}”
-              </blockquote>
-              <figcaption className="mt-5 flex items-center gap-3 border-t border-ink/8 pt-4">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-accent to-neon font-display text-sm font-bold text-white">
-                  {t.name.charAt(0)}
-                </span>
-                <div>
-                  <p className="text-sm font-bold">{t.name}</p>
-                  <p className="text-xs text-ink/50">{t.role}</p>
-                </div>
-                <span className="ml-auto flex gap-0.5">
-                  {Array.from({ length: t.stars }).map((_, i) => (
-                    <Star key={i} size={13} className="fill-gold text-gold" />
-                  ))}
-                </span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* ================= BRANDS ================= */}
-      <section className="border-y border-ink/8 bg-white py-10">
-        <div className="container-x flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-          <span className="text-xs font-bold uppercase tracking-widest text-ink/40">
-            Brands we stock
-          </span>
-          {["HP", "DELL", "LENOVO"].map((b) => (
-            <span
-              key={b}
-              className="font-display text-xl font-bold tracking-tight text-ink/35 transition hover:text-ink md:text-2xl"
-            >
-              {b}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* ================= HOW BUYING WORKS ================= */}
-      <section className="bg-ink py-14 text-white md:py-20">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="eyebrow text-neon">Easy for everyone</span>
-              <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">Buying a laptop is simple here</h2>
-            </div>
-            <span className="badge bg-white/10 text-white">★ 4.9 on Google · 91 reviews</span>
-          </div>
-          <div className="mt-9 grid gap-5 md:grid-cols-3">
+          <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-white/75">
+            Laptops come with warranty support. Confirm the exact duration for
+            your model with the shop — we explain everything in simple words.
+          </p>
+          <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {[
-              ["1", "Choose your laptop", "Browse clear prices and simple details. Not sure? Tell us your budget — we will suggest the right one."],
-              ["2", "Confirm on WhatsApp", "Message us on +91 84548 04048 to confirm stock, warranty and the final price. No confusion."],
-              ["3", "Visit or arrange delivery", "Come to our Kurla store to see your laptop, or arrange delivery and payment with the shop."],
-            ].map(([n, title, text]) => (
-              <div key={n} className="rounded-3xl border border-white/10 bg-white/[0.05] p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-accent to-neon font-display text-lg font-bold text-white">{n}</span>
-                <h3 className="mt-4 font-display text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
+              "Choose your laptop",
+              "Confirm on WhatsApp",
+              "Test the laptop at home",
+              "Any problem? Call us",
+              "We help you at the shop",
+            ].map((step, i) => (
+              <li key={step} className="rounded-2xl bg-white/8 p-4">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-[15px] font-extrabold text-white">
+                  {i + 1}
+                </span>
+                <p className="mt-2.5 text-[14px] font-semibold leading-snug">{step}</p>
+              </li>
+            ))}
+          </ol>
+          <Link
+            to="/warranty"
+            className="mt-5 inline-flex h-12 items-center rounded-xl bg-white px-5 text-[15px] font-bold text-ink"
+          >
+            Read warranty &amp; support
+          </Link>
+        </section>
+
+        {/* 10. Why buy from Noor */}
+        <section className="mt-8" aria-label="Why buy from Noor Computers">
+          <SectionHead title="Why buy from Noor Computers?" />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ["Quality checked", "Every laptop is quality-tested before it is sold."],
+              ["Honest prices", "One clear price on every laptop. No confusion."],
+              ["Real shop in Mumbai", "Visit us in Kurla, or order on WhatsApp."],
+              ["Easy to buy", "Tap Buy now. We confirm everything on WhatsApp."],
+              ["Warranty support", "30-day testing guarantee, explained in simple words."],
+              ["Customers trust us", "Rated 4.9★ on Google from 91 reviews."],
+            ].map(([t, s]) => (
+              <div key={t} className="rounded-2xl border border-ink/10 bg-white p-4">
+                <p className="flex items-center gap-2 text-[16px] font-bold text-ink">
+                  <Star size={16} className="fill-amber-400 text-amber-400" /> {t}
+                </p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-ink/65">{s}</p>
               </div>
             ))}
           </div>
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-6 text-ink md:p-7">
-            <div>
-              <p className="font-display text-lg font-bold">Visit Noor Computers, Kurla</p>
-              <p className="mt-1 text-sm text-ink/60">UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai · Opens 11 AM</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <a href="https://maps.app.goo.gl/3jyobBpFSAafdRf39?g_st=awb" target="_blank" rel="noreferrer" className="btn-dark px-6 py-3 text-sm">Open in Google Maps</a>
-              <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-primary px-6 py-3 text-sm">WhatsApp the Shop</a>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ================= CTA ================= */}
-      <section className="section container-x">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink via-ink-700 to-accent px-7 py-12 text-center text-white md:px-16 md:py-16">
-          <div className="grain absolute inset-0 opacity-10" />
-          <div className="relative">
-            <h2 className="font-display text-3xl font-bold md:text-4xl">
-              Not sure which laptop you need?
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/80">
-              Tell us your budget and usage — our team will recommend the right
-              machine within minutes. Free, honest advice.
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link to="/contact" className="btn-light px-7 py-3.5">
-                Get Free Advice
-              </Link>
-              <a
-                href="https://wa.me/918454804048"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-outline-light px-7 py-3.5"
+        {/* 11. Browse more */}
+        <section className="mb-10 mt-8" aria-label="Browse more laptops">
+          <SectionHead title="Browse more laptops" />
+          <div className="flex flex-wrap gap-2">
+            {[
+              ["HP laptops", "/shop?brand=HP"],
+              ["Dell laptops", "/shop?brand=Dell"],
+              ["Lenovo laptops", "/shop?brand=Lenovo"],
+              ["Under ₹25,000", "/shop?max=25000"],
+              ["Under ₹35,000", "/shop?max=35000"],
+              ["Core i5 laptops", "/shop?cpu=Core%20i5"],
+              ["Core i7 laptops", "/shop?cpu=Core%20i7"],
+              ["16GB RAM laptops", "/shop?ram=16GB%20RAM"],
+              ["Student laptops", "/shop?use=student"],
+              ["Office laptops", "/shop?use=office"],
+              ["Coding laptops", "/shop?use=coding"],
+              ["All laptops", "/shop"],
+            ].map(([label, to]) => (
+              <Link
+                key={label}
+                to={to}
+                className="flex h-11 items-center rounded-full border border-ink/15 bg-white px-4 text-[14px] font-semibold text-ink hover:border-accent"
               >
-                Chat on WhatsApp
-              </a>
-            </div>
+                {label}
+              </Link>
+            ))}
           </div>
-        </div>
-      </section>
-    </>
+        </section>
+      </div>
+    </div>
   );
 }
 

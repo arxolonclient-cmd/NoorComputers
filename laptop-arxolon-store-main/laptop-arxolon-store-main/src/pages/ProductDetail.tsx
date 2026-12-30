@@ -1,38 +1,29 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ChevronRight,
+  Heart,
+  MessageCircle,
   Minus,
   Plus,
+  Scale,
   ShieldCheck,
   ShoppingCart,
   Star,
-  Truck,
-  Wallet,
-  Zap,
 } from "lucide-react";
 import { getProduct, listProducts } from "../api/store";
+import { formatPrice, salePriceOf } from "../lib/format";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
-import { cx, formatPrice } from "../lib/format";
+import { useCompare, useRecent, useWishlist } from "../store/wishlist";
 import ProductCard from "../components/ProductCard";
 
-const SPEC_LABELS: Record<string, string> = {
-  cpu: "Processor",
-  ram: "RAM",
-  storage: "Storage",
-  display: "Display",
-  gpu: "Graphics",
-  os: "Operating System",
-  battery: "Battery Life",
-  weight: "Weight",
-  keyboard: "Keyboard",
-  ports: "Ports",
-  warranty: "Warranty",
-};
-
+/**
+ * Simple product page: big photo, name, price, big Buy now,
+ * details in easy words, similar laptops, sticky buy bar on mobile.
+ */
 export function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -40,283 +31,378 @@ export function ProductDetail() {
   const add = useCart((s) => s.add);
   const pushToast = useToast((s) => s.push);
   const setCartOpen = useUI((s) => s.setCartOpen);
+  const wishIds = useWishlist((s) => s.ids);
+  const toggleWish = useWishlist((s) => s.toggle);
+  const compareIds = useCompare((s) => s.ids);
+  const toggleCompare = useCompare((s) => s.toggle);
+  const pushRecent = useRecent((s) => s.push);
+
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
-  const gallery = product ? [product.image, ...(product.images ?? [])].filter((v, i, a) => a.indexOf(v) === i) : [];
-  const showCrossed = !!product && product.showCompare === "no" && (product.compareAtPrice ?? 0) > product.price;
+  const touchX = useRef<number | null>(null);
 
-  const related = useMemo(
-    () =>
-      product
-        ? listProducts()
-            .filter((p) => p.category === product.category && p.id !== product.id)
-            .slice(0, 4)
-        : [],
-    [product]
-  );
+  useEffect(() => {
+    if (product) pushRecent(product.id);
+    setQty(1);
+    setImgIdx(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const similar = useMemo(() => {
+    if (!product) return [];
+    return listProducts()
+      .filter((p) => p.id !== product.id)
+      .sort((a, b) => {
+        const score = (p: typeof a) =>
+          (p.brand === product.brand ? 2 : 0) + (p.category === product.category ? 1 : 0);
+        return score(b) - score(a);
+      })
+      .slice(0, 4);
+  }, [product]);
 
   if (!product) {
     return (
-      <div className="container-x grid place-items-center py-28 text-center">
-        <h1 className="font-display text-3xl font-bold">Product not found</h1>
-        <p className="mt-2 text-ink/55">
-          This laptop may have been removed by management.
-        </p>
-        <Link to="/shop" className="btn-primary mt-6 px-7 py-3">
-          Browse all laptops
-        </Link>
+      <div className="bg-[#F6F7FA]">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
+          <p className="text-[20px] font-bold text-ink">This laptop was not found.</p>
+          <Link
+            to="/shop"
+            className="mt-4 inline-flex h-12 items-center rounded-xl bg-accent px-6 text-[15px] font-bold text-white"
+          >
+            See all laptops
+          </Link>
+        </div>
       </div>
     );
   }
 
+  const price = salePriceOf(product.price, product.discount);
+  const showOld =
+    product.showCompare === "no" &&
+    typeof product.compareAtPrice === "number" &&
+    product.compareAtPrice > price;
+  const images = [product.image, ...(product.images ?? [])].filter(
+    (v, i, a) => a.indexOf(v) === i
+  );
   const outOfStock = product.stock <= 0;
-  const specEntries = Object.entries(product.specs).filter(([, v]) => !!v);
+  const wished = wishIds.includes(product.id);
+  const compared = compareIds.includes(product.id);
 
-  const handleAdd = (goCheckout = false) => {
+  const buyNow = () => {
     const result = add(product, qty);
-    pushToast(result.message, result.ok ? "success" : "error");
-    if (result.ok) {
-      if (goCheckout) navigate("/checkout");
-      else setCartOpen(true);
+    if (!result.ok) {
+      pushToast(result.message, "error");
+      return;
     }
+    navigate("/checkout");
   };
 
+  const addToCart = () => {
+    const result = add(product, qty);
+    pushToast(result.message, result.ok ? "success" : "error");
+    if (result.ok) setCartOpen(true);
+  };
+
+  const specRows: Array<[string, string | undefined]> = [
+    ["Processor", product.specs.cpu],
+    ["RAM", product.specs.ram],
+    ["Storage", product.specs.storage],
+    ["Screen", product.specs.display],
+    ["Graphics", product.specs.gpu],
+    ["Windows / OS", product.specs.os],
+    ["Battery", product.specs.battery],
+    ["Weight", product.specs.weight],
+    ["Keyboard", product.specs.keyboard],
+    ["Ports", product.specs.ports],
+    ["Warranty", product.specs.warranty],
+  ];
+
   return (
-    <div className="container-x py-8 md:py-12">
-      {/* Breadcrumb */}
-      <nav className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink/45">
-        <Link to="/" className="transition hover:text-accent">
-          Home
-        </Link>
-        <ChevronRight size={12} />
-        <Link to="/shop" className="transition hover:text-accent">
-          Laptops
-        </Link>
-        <ChevronRight size={12} />
-        <Link
-          to={`/shop?category=${encodeURIComponent(product.category)}`}
-          className="transition hover:text-accent"
-        >
-          {product.category}
-        </Link>
-        <ChevronRight size={12} />
-        <span className="text-ink">{product.name}</span>
-      </nav>
+    <div className="bg-[#F6F7FA]">
+      <div className="mx-auto w-full max-w-7xl px-4 pb-36 pt-4 sm:px-6 md:pb-14 lg:px-8">
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] font-semibold text-ink/55">
+          <Link to="/" className="flex items-center gap-1 hover:text-ink">
+            <ArrowLeft size={15} /> Home
+          </Link>
+          <ChevronRight size={14} />
+          <Link to="/shop" className="hover:text-ink">Laptops</Link>
+          <ChevronRight size={14} />
+          <span className="line-clamp-1 text-ink">{product.brand}</span>
+        </nav>
 
-      <Link
-        to="/shop"
-        className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-ink/55 transition hover:text-accent"
-      >
-        <ArrowLeft size={15} /> Back to all laptops
-      </Link>
-
-      {/* Main */}
-      <div className="mt-5 grid gap-8 lg:grid-cols-2 lg:gap-12">
-        {/* Image */}
-        <div className="relative">
-          <div className="flex gap-3">
-            <div className="group relative aspect-square flex-1 overflow-hidden rounded-3xl border border-ink/8 bg-gradient-to-b from-white to-paper">
+        <div className="mt-4 grid gap-5 lg:grid-cols-2">
+          {/* Gallery */}
+          <div>
+            <div
+              className="relative overflow-hidden rounded-2xl border border-ink/10 bg-white"
+              onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+              onTouchEnd={(e) => {
+                if (touchX.current === null) return;
+                const dx = e.changedTouches[0].clientX - touchX.current;
+                if (Math.abs(dx) > 40) {
+                  setImgIdx((v) =>
+                    dx < 0
+                      ? Math.min(v + 1, images.length - 1)
+                      : Math.max(v - 1, 0)
+                  );
+                }
+                touchX.current = null;
+              }}
+            >
               <img
-                src={gallery[imgIdx] ?? product.image}
+                src={images[imgIdx]}
                 alt={product.name}
-                onMouseEnter={() => gallery.length > 1 && setImgIdx((i) => (i + 1) % gallery.length)}
-                onClick={() => gallery.length > 1 && setImgIdx((i) => (i + 1) % gallery.length)}
-                className="h-full w-full cursor-pointer object-cover transition-transform duration-500 group-hover:scale-105"
+                className="h-[300px] w-full bg-[#EEF2F7] object-contain p-4 sm:h-[380px]"
               />
-            </div>
-          </div>
-          {gallery.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
-              {gallery.map((src, i) => (
-                <button key={src + i} onClick={() => setImgIdx(i)} onMouseEnter={() => setImgIdx(i)}
-                  className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${i === imgIdx ? "border-accent" : "border-ink/10"}`}>
-                  <img src={src} alt={`${product.name} angle ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {[
-              ["Zap", "Quality Tested"],
-              ["ShieldCheck", "Warranty Available"],
-              ["Truck", "Kurla, Mumbai Store"],
-            ].map(([Icon, label]) => {
-              const I = Icon === "Zap" ? Zap : Icon === "ShieldCheck" ? ShieldCheck : Truck;
-              return (
-                <div
-                  key={label}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-ink/8 bg-white px-3 py-3 text-center text-xs font-bold text-ink/65"
-                >
-                  <I size={15} className="shrink-0 text-accent" />
-                  {label}
+              <button
+                type="button"
+                aria-label={wished ? "Remove from wishlist" : "Save to wishlist"}
+                aria-pressed={wished}
+                onClick={() => {
+                  const now = toggleWish(product.id);
+                  pushToast(now ? "Saved to wishlist." : "Removed from wishlist.", "info");
+                }}
+                className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full border border-ink/10 bg-white text-ink shadow-sm"
+              >
+                <Heart size={20} className={wished ? "fill-accent text-accent" : ""} />
+              </button>
+              {images.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+                  {images.map((_, i) => (
+                    <span
+                      key={i}
+                      className={`h-2 rounded-full ${i === imgIdx ? "w-6 bg-accent" : "w-2 bg-ink/25"}`}
+                    />
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Info */}
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="badge bg-accent/10 text-accent">{product.brand}</span>
-            <span className="badge bg-paper text-ink/60">{product.category}</span>
-          </div>
-
-          <h1 className="mt-3 font-display text-3xl font-bold leading-tight md:text-4xl">
-            {product.name}
-          </h1>
-
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="flex items-center gap-1 text-sm font-bold">
-              <Star size={15} className="fill-gold text-gold" />
-              4.9
-            </span>
-            <span className="text-sm text-ink/45">91 Google reviews for Noor Computers</span>
-            <span className={cx("flex items-center gap-1.5 text-sm font-bold", outOfStock ? "text-deal" : "text-success")}>
-              <span className={cx("h-2 w-2 rounded-full", outOfStock ? "bg-deal" : "bg-success")} />
-              {outOfStock ? "Out of stock" : "Available — confirm on WhatsApp"}
-            </span>
-          </div>
-
-          {/* Price */}
-          <div className="mt-5 rounded-2xl border border-ink/8 bg-white p-5">
-            <div className="flex flex-wrap items-end gap-3">
-              {showCrossed && (
-                <span className="pb-1 text-xl font-semibold text-ink/40 line-through">{formatPrice(product.compareAtPrice ?? 0)}</span>
-              )}
-              <span className="font-display text-4xl font-bold">{formatPrice(product.price)}</span>
-              {showCrossed && (
-                <span className="badge mb-1.5 bg-accent text-white">Save {formatPrice((product.compareAtPrice ?? 0) - product.price)}</span>
               )}
             </div>
-            <p className="mt-1 text-xs font-semibold text-ink/45">
-              One clear price. Please confirm current stock on WhatsApp before ordering.
-            </p>
+            {images.length > 1 && (
+              <div className="mt-3 flex gap-2">
+                {images.map((src, i) => (
+                  <button
+                    key={src + i}
+                    type="button"
+                    aria-label={`Photo ${i + 1}`}
+                    aria-pressed={i === imgIdx}
+                    onClick={() => setImgIdx(i)}
+                    className={`h-16 w-20 overflow-hidden rounded-xl border-2 bg-white ${
+                      i === imgIdx ? "border-accent" : "border-ink/10"
+                    }`}
+                  >
+                    <img src={src} alt="" className="h-full w-full object-contain p-1" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
-            {/* Qty + actions */}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1 rounded-full border border-ink/10 bg-paper">
+          {/* Info */}
+          <div className="rounded-2xl border border-ink/10 bg-white p-5">
+            <h1 className="text-[24px] font-extrabold leading-tight text-ink">{product.name}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {typeof product.rating === "number" && (
+                <span className="inline-flex items-center gap-1 text-[14px] font-semibold text-ink/70">
+                  <Star size={15} className="fill-amber-400 text-amber-400" />
+                  {product.rating.toFixed(1)}
+                  {typeof product.reviews === "number" && (
+                    <span className="font-normal text-ink/50">({product.reviews} reviews)</span>
+                  )}
+                </span>
+              )}
+              <span className="rounded bg-[#EEF2F7] px-2 py-0.5 text-[11px] font-bold tracking-wide text-ink/70">
+                PREOWNED
+              </span>
+              <span className="text-[13px] font-semibold text-ink/55">{product.category}</span>
+            </div>
+            {product.specs.warranty && (
+              <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-ink/70">
+                <ShieldCheck size={16} className="text-accent-dark" />
+                {product.specs.warranty}
+              </p>
+            )}
+
+            <div className="mt-4 border-t border-ink/8 pt-4">
+              {showOld && (
+                <p className="text-[15px] text-ink/45 line-through">
+                  {formatPrice(product.compareAtPrice as number)}
+                </p>
+              )}
+              <p className="text-[32px] font-extrabold leading-tight text-ink">
+                {formatPrice(price)}
+              </p>
+              <p className="mt-1 text-[13.5px] text-ink/60">
+                {outOfStock
+                  ? "Out of stock right now. Call us to ask about this laptop."
+                  : "In stock at our Kurla shop."}{" "}
+                The shop will confirm stock, delivery and payment on WhatsApp.
+              </p>
+            </div>
+
+            {/* Quantity + actions */}
+            <div className="mt-5 flex items-center gap-3">
+              <span className="text-[14px] font-bold text-ink">Quantity</span>
+              <div className="flex items-center rounded-xl border border-ink/15">
                 <button
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  disabled={outOfStock}
-                  className="grid h-11 w-11 place-items-center rounded-full text-ink/60 transition hover:bg-white disabled:opacity-40"
-                  aria-label="Decrease quantity"
+                  type="button"
+                  aria-label="Less quantity"
+                  onClick={() => setQty((v) => Math.max(1, v - 1))}
+                  className="grid h-12 w-12 place-items-center text-ink"
                 >
-                  <Minus size={15} />
+                  <Minus size={18} />
                 </button>
-                <span className="w-8 text-center font-display font-bold">{qty}</span>
+                <span className="w-8 text-center text-[16px] font-bold text-ink">{qty}</span>
                 <button
-                  onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
-                  disabled={outOfStock}
-                  className="grid h-11 w-11 place-items-center rounded-full text-ink/60 transition hover:bg-white disabled:opacity-40"
-                  aria-label="Increase quantity"
+                  type="button"
+                  aria-label="More quantity"
+                  onClick={() => setQty((v) => Math.min(product.stock || 1, v + 1))}
+                  className="grid h-12 w-12 place-items-center text-ink"
                 >
-                  <Plus size={15} />
+                  <Plus size={18} />
                 </button>
               </div>
+            </div>
 
+            <div className="mt-4 flex gap-2.5">
               <button
-                onClick={() => handleAdd(false)}
+                type="button"
+                onClick={buyNow}
                 disabled={outOfStock}
-                className="btn-dark flex-1 px-6 py-3.5"
+                className="h-[54px] flex-1 rounded-xl bg-accent text-[17px] font-bold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <ShoppingCart size={17} />
-                {outOfStock ? "Out of Stock" : "Add to Cart"}
+                {outOfStock ? "Out of stock" : "Buy now"}
               </button>
               <button
-                onClick={() => handleAdd(true)}
+                type="button"
+                onClick={addToCart}
                 disabled={outOfStock}
-                className="btn-primary flex-1 px-6 py-3.5"
+                aria-label="Add to cart"
+                className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-white text-ink hover:border-ink/50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Zap size={17} /> Buy Now
+                <ShoppingCart size={22} />
               </button>
             </div>
-          </div>
 
-          {/* Perks */}
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {[
-              [Truck, "Visit us in Kurla, Mumbai"],
-              [Wallet, "Payment confirmed with shop"],
-              [ShieldCheck, "Warranty available"],
-            ].map(([Icon, label], i) => {
-              const I = Icon as typeof Truck;
-              return (
-                <div
-                  key={i}
-                  className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-3 text-xs font-semibold text-ink/65 ring-1 ring-ink/8"
-                >
-                  <I size={16} className="shrink-0 text-accent" />
-                  {label as string}
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+              <a
+                href={`https://wa.me/918454804048?text=${encodeURIComponent(
+                  `Hello Noor Computers, I want to ask about ${product.name} (${formatPrice(price)}).`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#EEF2F7] text-[14.5px] font-bold text-ink"
+              >
+                <MessageCircle size={18} className="text-[#1eb85a]" /> Ask on WhatsApp
+              </a>
+              <button
+                type="button"
+                aria-pressed={compared}
+                onClick={() => {
+                  const now = toggleCompare(product.id);
+                  pushToast(now ? "Added to compare." : "Removed from compare.", "info");
+                }}
+                className={`flex h-12 items-center justify-center gap-2 rounded-xl text-[14.5px] font-bold ${
+                  compared ? "bg-ink text-white" : "bg-[#EEF2F7] text-ink"
+                }`}
+              >
+                <Scale size={18} /> {compared ? "In compare" : "Compare"}
+              </button>
+            </div>
+
+            {product.description && (
+              <p className="mt-5 text-[14.5px] leading-relaxed text-ink/70">
+                {product.description}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Spec table */}
+        <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5" aria-label="Laptop details">
+          <h2 className="text-[20px] font-extrabold text-ink">Laptop details</h2>
+          <dl className="mt-3 divide-y divide-ink/6">
+            {specRows
+              .filter(([, v]) => v)
+              .map(([label, value]) => (
+                <div key={label} className="grid grid-cols-[130px_1fr] gap-3 py-2.5 text-[14.5px]">
+                  <dt className="font-bold text-ink/55">{label}</dt>
+                  <dd className="font-semibold text-ink">{value}</dd>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Description */}
-          <div className="mt-6">
-            <h2 className="font-display text-lg font-bold">Description</h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink/65">
-              {product.description}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Specs */}
-      <section className="mt-14">
-        <h2 className="font-display text-2xl font-bold">Technical Specifications</h2>
-        <div className="mt-5 overflow-hidden rounded-2xl border border-ink/8 bg-white">
-          <table className="w-full text-sm">
-            <tbody>
-              {specEntries.map(([key, value], i) => (
-                <tr
-                  key={key}
-                  className={cx(
-                    "border-b border-ink/6 last:border-0",
-                    i % 2 === 1 && "bg-paper/60"
-                  )}
-                >
-                  <th className="w-44 px-5 py-3.5 text-left font-bold text-ink/55 sm:w-56">
-                    {SPEC_LABELS[key] ?? key}
-                  </th>
-                  <td className="px-5 py-3.5 font-semibold">{value}</td>
-                </tr>
               ))}
-              <tr className="bg-paper/60">
-                <th className="px-5 py-3.5 text-left font-bold text-ink/55">
-                  In the box
-                </th>
-                <td className="px-5 py-3.5 font-semibold">
-                  Please confirm with the shop on WhatsApp
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+          </dl>
+          <p className="mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13.5px] leading-relaxed text-ink/70">
+            Every laptop is quality-checked before sale and comes with warranty
+            support. Confirm the exact warranty duration for this model with
+            the shop on WhatsApp: +91 84548 04048.
+          </p>
+        </section>
 
-      {/* Related */}
-      {related.length > 0 && (
-        <section className="mt-14">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="font-display text-2xl font-bold">
-              Similar {product.category} laptops
-            </h2>
-            <Link
-              to={`/shop?category=${encodeURIComponent(product.category)}`}
-              className="text-sm font-bold text-accent hover:underline"
-            >
-              View all →
+        {/* Simple questions */}
+        <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5" aria-label="Questions">
+          <h2 className="text-[20px] font-extrabold text-ink">Questions people ask</h2>
+          <div className="mt-3 divide-y divide-ink/6">
+            {[
+              [
+                "How do I buy this laptop?",
+                "Tap Buy now, fill your name and phone number, and send. We will confirm stock, delivery and payment with you on WhatsApp.",
+              ],
+              [
+                "Is this laptop checked?",
+                "Yes. Every laptop is quality-checked before it is sold, and it comes with a 30-day testing guarantee.",
+              ],
+              [
+                "Can I see the laptop first?",
+                "Yes. Visit our shop at Phoenix Paragon Plaza, Kurla West, Mumbai, or ask us on WhatsApp.",
+              ],
+            ].map(([q, a]) => (
+              <details key={q} className="py-3">
+                <summary className="cursor-pointer text-[15px] font-bold text-ink">{q}</summary>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-ink/65">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Similar */}
+        <section className="mt-8" aria-label="Similar laptops">
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="text-[24px] font-extrabold text-ink">Similar laptops</h2>
+            <Link to="/shop" className="flex items-center gap-0.5 text-[14px] font-bold text-accent-dark">
+              View all <ChevronRight size={16} />
             </Link>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {related.map((p) => (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+            {similar.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </section>
-      )}
+      </div>
+
+      {/* Sticky buy bar (mobile, above bottom nav) */}
+      <div className="fixed inset-x-0 bottom-16 z-[70] border-t border-ink/10 bg-white px-4 py-2.5 md:hidden">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0">
+            {showOld && (
+              <p className="text-[12px] leading-none text-ink/45 line-through">
+                {formatPrice(product.compareAtPrice as number)}
+              </p>
+            )}
+            <p className="text-[20px] font-extrabold leading-tight text-ink">
+              {formatPrice(price)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={buyNow}
+            disabled={outOfStock}
+            className="h-[52px] flex-1 rounded-xl bg-accent text-[17px] font-bold text-white hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {outOfStock ? "Out of stock" : "Buy now"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
