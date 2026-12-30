@@ -77,11 +77,14 @@
   animation: nc-ticker 4s ease-in-out both;
 }
 
-/* Opening splash — exact Noor logo, layered reveal then split open.
-   Layers are clipped copies of the one logo image:
-   middle NCSS first, then NOOR COMPUTER, then SALES & SERVICE,
-   then the logo halves split to the sides over the home screen. */
-.nc-splash { transition: background-color 0.65s ease-in; }
+/* Opening splash — exact Noor logo, layered reveal, whole-logo
+   hold, then a crystal/mirror glass shatter exit. Layers and
+   shards are clipped copies of the one logo image: middle NCSS
+   first, then NOOR COMPUTER, then SALES & SERVICE, the complete
+   logo holds, cracks flash across it, and it breaks into small
+   glass shards over the home screen. No half split, letters
+   never separate. */
+.nc-splash { transition: background-color 0.7s ease-in; }
 .nc-splash-stage {
   position: relative;
   width: min(88vw, 560px);
@@ -108,6 +111,10 @@
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes nc-splash-full-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .nc-splash-middle {
   clip-path: inset(16% 0 23% 0);
   animation: nc-splash-middle-in 0.55s ease-out 0.1s both;
@@ -120,26 +127,62 @@
   clip-path: inset(70% 0 0 0);
   animation: nc-splash-bottom-in 0.5s ease-out 1.28s both;
 }
-.nc-splash-half-left { clip-path: inset(0 50% 0 0); }
-.nc-splash-half-right { clip-path: inset(0 0 0 50%); }
+/* One unclipped copy fades in over the layers so the assembled
+   logo is perfectly whole before it shatters. */
+.nc-splash-full {
+  animation: nc-splash-full-in 0.25s ease-out 1.72s both;
+}
+/* Glass shards: invisible while assembled, they take over at the
+   exact moment the whole logo disappears. */
+.nc-splash-shard { opacity: 0; }
+.nc-splash-cracks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.nc-splash-cracks path {
+  stroke: rgba(8, 33, 74, 0.55);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9));
+}
+@keyframes nc-splash-crack-flash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  55% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes nc-splash-shard-fly {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: brightness(1.15);
+  }
+  55% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--nc-tx, 0vw), var(--nc-ty, 20vh), 0)
+      rotate(var(--nc-rot, 0deg)) scale(0.82);
+    filter: brightness(1.35);
+  }
+}
 .nc-splash-leaving { background-color: transparent; }
 .nc-splash-leaving .nc-splash-middle,
 .nc-splash-leaving .nc-splash-top,
-.nc-splash-leaving .nc-splash-bottom {
+.nc-splash-leaving .nc-splash-bottom,
+.nc-splash-leaving .nc-splash-full {
   animation: none;
   opacity: 0;
-  transition: opacity 0.16s ease-in;
+  transition: opacity 0.1s linear;
 }
-.nc-splash-leaving .nc-splash-half-left,
-.nc-splash-leaving .nc-splash-half-right {
-  opacity: 1;
-  transition: transform 0.65s cubic-bezier(0.55, 0, 0.85, 0.36), opacity 0.65s ease-in;
+.nc-splash-leaving .nc-splash-cracks {
+  animation: nc-splash-crack-flash 0.42s ease-out both;
 }
-.nc-splash-leaving .nc-splash-half-left {
-  transform: translateX(-58vw) rotate(-2deg);
-}
-.nc-splash-leaving .nc-splash-half-right {
-  transform: translateX(58vw) rotate(2deg);
+.nc-splash-leaving .nc-splash-shard {
+  animation: nc-splash-shard-fly 0.72s cubic-bezier(0.3, 0.6, 0.6, 1) both;
+  animation-delay: var(--nc-delay, 0.1s);
 }
 
 /* Snow only inside the navy ticker strip (clipped by the strip). */
@@ -244,16 +287,18 @@ input.nc-range::-moz-range-thumb {
   .nc-splash { transition: opacity 0.3s ease-in; }
   .nc-splash-middle,
   .nc-splash-top,
-  .nc-splash-bottom {
+  .nc-splash-bottom,
+  .nc-splash-full {
     animation: none;
     opacity: 1;
   }
-  .nc-splash-half-left,
-  .nc-splash-half-right { display: none; }
+  .nc-splash-shard,
+  .nc-splash-cracks { display: none; }
   .nc-splash-leaving { opacity: 0; }
   .nc-splash-leaving .nc-splash-middle,
   .nc-splash-leaving .nc-splash-top,
-  .nc-splash-leaving .nc-splash-bottom { opacity: 1; }
+  .nc-splash-leaving .nc-splash-bottom,
+  .nc-splash-leaving .nc-splash-full { opacity: 1; }
 }
 
 /* Shared sample-style public page system (Admin unaffected). */
