@@ -187,6 +187,10 @@ export const DEFAULT_SETTINGS: Settings = {
   bankTitle: "",
   bankAccount: "",
   jazzcashNumber: "",
+  tickerText:
+    "Quality-checked laptops in Kurla, Mumbai | Call or WhatsApp: +91 84548 04048 | Rated 4.9★ by customers on Google",
+  budgetMax: 90000,
+  lowStockThreshold: 4,
 };
 
 export const SEED_MESSAGES: Message[] = [];
