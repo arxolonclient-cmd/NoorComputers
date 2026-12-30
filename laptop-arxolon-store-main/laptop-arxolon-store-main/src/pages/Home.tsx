@@ -92,24 +92,26 @@ export function Home() {
           alt=""
           aria-hidden
           style={{ y: bgY, scale: bgScale }}
-          className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-100 will-change-transform"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_center] opacity-100 will-change-transform lg:object-[72%_center]"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/55 to-ink/10" />
-        {/* Orange / white background lights */}
-        <div aria-hidden className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/35 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute right-1/3 top-0 h-40 w-40 rounded-full bg-white/25 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -left-16 bottom-10 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
-        <div className="absolute inset-x-0 bottom-0 h-2 bg-gradient-to-r from-accent via-white to-accent" />
-                <div className="grain absolute inset-0 opacity-[0.05]" />
+        {/* Mobile: top-to-bottom shade keeps text readable while the laptop
+            stays visible lower down. Desktop: left-to-right as before. */}
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/45 to-ink/80 lg:bg-gradient-to-r lg:from-ink/90 lg:via-ink/55 lg:to-ink/10" />
+        {/* Orange / white background lights (softer on mobile) */}
+        <div aria-hidden className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/20 blur-3xl lg:bg-accent/35" />
+        <div aria-hidden className="pointer-events-none absolute right-1/3 top-0 hidden h-40 w-40 rounded-full bg-white/25 blur-3xl sm:block" />
+        <div aria-hidden className="pointer-events-none absolute -left-16 bottom-10 h-56 w-56 rounded-full bg-accent/15 blur-3xl lg:bg-accent/25" />
+        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-accent via-white to-accent lg:h-2" />
+        <div className="grain absolute inset-0 hidden opacity-[0.05] sm:block" />
 
-        <div className="container-x relative grid items-center gap-8 py-14 sm:py-20 md:gap-10 md:py-28 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="min-w-0">
-            <span className="eyebrow inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-accent/50 bg-ink/40 px-3.5 py-1.5 text-[10px] tracking-[0.18em] text-neon backdrop-blur sm:text-[11px]">
+        <div className="container-x relative grid grid-cols-[minmax(0,1fr)] gap-7 py-10 sm:py-16 md:gap-10 md:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
+          <div className="order-1 min-w-0 lg:order-none">
+            <span className="eyebrow inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-accent/50 bg-ink/50 px-3 py-1.5 text-[9px] tracking-[0.16em] text-neon backdrop-blur sm:px-3.5 sm:text-[11px] sm:tracking-[0.18em]">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-neon" />
               Noor Computers · Kurla, Mumbai
             </span>
 
-            <h1 className="mt-6 font-display text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl xl:text-[68px]">
+            <h1 className="mt-4 font-display text-[2.4rem] font-bold leading-[1.05] tracking-tight [text-shadow:0_2px_16px_rgba(3,24,53,0.65)] sm:mt-6 sm:text-5xl lg:text-6xl xl:text-[68px]">
               Find the laptop
               <br />
               that fits{" "}
@@ -118,82 +120,95 @@ export function Home() {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base font-medium leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(3,24,53,0.8)] md:text-lg">
+            <p className="mt-3.5 max-w-xl text-[15px] font-medium leading-relaxed text-white/95 [text-shadow:0_1px_10px_rgba(3,24,53,0.85)] sm:mt-5 sm:text-base md:text-lg">
               Premium refurbished &amp; imported laptops from HP, Dell and
               Lenovo — quality-tested, with warranty and one clear price.
               Simple to browse, even if you are not technical.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/shop" className="btn-primary px-7 py-3.5">
-                Shop All Laptops <ArrowRight size={17} />
+            <div className="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+              <Link to="/shop" className="btn-primary min-w-0 whitespace-nowrap px-2 py-3.5 text-[13px] min-[400px]:text-sm sm:px-7 sm:text-base">
+                Shop All Laptops <ArrowRight size={15} className="shrink-0" />
               </Link>
-              <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-outline-light px-7 py-3.5">
+              <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="btn-outline-light min-w-0 whitespace-nowrap bg-ink/35 px-2 py-3.5 text-[13px] backdrop-blur min-[400px]:text-sm sm:px-7 sm:text-base">
                 Chat on WhatsApp
               </a>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold">
+            {/* Trust chips: desktop/tablet only — on mobile they made the hero messy */}
+            <div className="mt-6 hidden flex-wrap gap-2 text-xs font-bold sm:flex">
               {["Quality tested", "Warranty available", "Genuine accessories", "Easy WhatsApp enquiry"].map((t) => (
                 <span key={t} className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white/85 backdrop-blur">{t}</span>
               ))}
             </div>
 
-            <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4 sm:mt-12 sm:grid-cols-4 sm:gap-6">
-              {[
-                ["4.9★", "Customer Rating"],
-                ["5,000+", "Happy Customers"],
-                ["100%", "Genuine Stock"],
-                ["91", "Google Reviews"],
-              ].map(([value, label]) => (
-                <div key={label} className="min-w-0 border-l-[3px] border-accent pl-3">
-                  <dt className="font-display text-lg font-bold tabular-nums sm:text-xl md:text-2xl">
-                    {value}
-                  </dt>
-                  <dd className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-white/55 sm:text-[11px]">
-                    {label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
           </div>
 
-          {/* Floating deal card (mobile + desktop 3D/touch parallax) */}
+          {/* Floating deal card — on mobile it comes right after the text so
+              the laptop photo is big and visible without much scrolling.
+              White card so it pops cleanly on the navy hero. */}
           {heroDeal && (
             <motion.div
               style={{ y: cardY }}
-              className="perspective-1000 relative w-full max-w-md lg:ml-auto lg:w-[380px] will-change-transform"
+              className="perspective-1000 relative order-2 mx-auto w-full max-w-md will-change-transform lg:order-none lg:col-start-2 lg:row-span-2 lg:ml-auto lg:w-[380px] lg:self-center"
             >
-              <div className="animate-floaty tilt-card preserve-3d relative z-10 overflow-hidden rounded-3xl border border-white/20 bg-ink/45 p-4 text-white shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-                <div className="relative -mx-4 -mt-4">
+              <div className="animate-floaty tilt-card preserve-3d relative z-10 overflow-hidden rounded-3xl border border-white/60 bg-white p-3.5 text-ink shadow-[0_30px_70px_-20px_rgba(0,0,0,0.65)] sm:p-4">
+                <div className="relative -mx-3.5 -mt-3.5 sm:-mx-4 sm:-mt-4">
                   <img
                     src={heroDeal.image}
                     alt={heroDeal.name}
-                    className="h-44 w-full object-cover sm:h-52"
+                    className="h-56 w-full object-cover min-[400px]:h-60 sm:h-52"
                   />
                   <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-[10px] font-black uppercase tracking-widest text-white shadow-lg">
                     Good value pick
                   </span>
-                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/35 to-transparent" />
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/25 to-transparent" />
                 </div>
-                <p className="text-clamp-2 mt-3 text-base font-bold leading-tight text-white">
+                <p className="text-clamp-2 mt-3.5 text-base font-bold leading-snug text-ink">
                   {heroDeal.name}
                 </p>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="font-display text-2xl font-black tabular-nums text-white">
+                {[heroDeal.specs.cpu, heroDeal.specs.ram, heroDeal.specs.storage]
+                  .filter(Boolean).length > 0 && (
+                  <p className="mt-1 truncate text-xs font-semibold text-ink/55">
+                    {[heroDeal.specs.cpu, heroDeal.specs.ram, heroDeal.specs.storage]
+                      .filter(Boolean)
+                      .join("  ·  ")}
+                  </p>
+                )}
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="font-display text-[1.65rem] font-black leading-none tabular-nums text-ink">
                     {formatPrice(heroDeal.price)}
                   </span>
+                  <Link
+                    to={`/product/${heroDeal.id}`}
+                    className="shine shrink-0 rounded-full bg-accent px-5 py-2.5 text-sm font-black text-white shadow-lg shadow-accent/30 transition hover:bg-accent-dark"
+                  >
+                    View laptop →
+                  </Link>
                 </div>
-                <Link
-                  to={`/product/${heroDeal.id}`}
-                  className="shine mt-3 block rounded-xl bg-white py-3 text-center text-sm font-black text-ink shadow-lg transition hover:bg-orange-50"
-                >
-                  View this laptop →
-                </Link>
               </div>
               <div className="pointer-events-none absolute -bottom-6 left-6 h-40 w-40 rounded-full bg-accent/40 blur-3xl" />
             </motion.div>
           )}
+
+          {/* Stats — compact single row on mobile, below the laptop card */}
+          <dl className="order-3 grid grid-cols-4 gap-2 lg:order-none lg:col-start-1 lg:max-w-lg lg:gap-6">
+            {[
+              ["4.9★", "Customer Rating"],
+              ["5,000+", "Happy Customers"],
+              ["100%", "Genuine Stock"],
+              ["91", "Google Reviews"],
+            ].map(([value, label]) => (
+              <div key={label} className="min-w-0 border-l-[3px] border-accent pl-2 sm:pl-3">
+                <dt className="font-display text-[15px] font-bold tabular-nums min-[400px]:text-base sm:text-xl md:text-2xl">
+                  {value}
+                </dt>
+                <dd className="mt-0.5 text-[8.5px] font-bold uppercase leading-tight tracking-wide text-white/65 sm:text-[11px] sm:tracking-wider">
+                  {label}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
