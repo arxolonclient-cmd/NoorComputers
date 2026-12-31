@@ -159,7 +159,7 @@ export function Checkout() {
         {/* Form */}
         <div className="grid gap-5">
           <section className="nc-card nc-card-pad">
-            <h2 className="text-[18px] font-extrabold text-ink">Your details</h2>
+            <h2 className="text-[18px] font-extrabold text-ink">Delivery address</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="nc-label" htmlFor="co-name">Full name *</label>
@@ -240,17 +240,21 @@ export function Checkout() {
           </section>
 
           <section className="nc-card nc-card-pad">
-            <h2 className="text-[18px] font-extrabold text-ink">Choose how to pay</h2>
+            <h2 className="text-[18px] font-extrabold text-ink">Select payment</h2>
             <div className="mt-3 grid gap-2.5" role="radiogroup" aria-label="Choose how to pay">
               <button type="button" role="radio" aria-checked={payChoice === "cod"}
                 onClick={() => setPayChoice("cod")}
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left ${payChoice === "cod" ? "border-accent bg-[#FFF6E8]" : "border-ink/12 bg-white"}`}>
                 <Truck size={24} className="shrink-0 text-accent-dark" />
                 <span>
-                  <span className="block text-[16px] font-extrabold text-ink">Cash on delivery — Book for {formatPrice(codFee)}</span>
+                  <span className="block text-[16px] font-extrabold text-ink">Cash on delivery <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase text-ink">Small advance</span></span>
                   <span className="block text-[13.5px] leading-relaxed text-ink/60">
-                    COD par sirf {formatPrice(codFee)} delivery charge pehle advance
-                    dena hoga. Laptop ki price {formatPrice(subtotal)} ghar par dein.
+                    Pay a small advance now, the rest to the courier on delivery.
+                    Advance now: {formatPrice(codFee)} · To courier on delivery: {formatPrice(subtotal)}
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-relaxed text-ink/55">
+                    The {formatPrice(codFee)} advance is the delivery charge — nothing more.
+                    Pay it by UPI to confirm and reserve your laptop; we dispatch it, and you pay the full laptop price to the courier at your door.
                   </span>
                 </span>
               </button>
@@ -259,10 +263,10 @@ export function Checkout() {
                 className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left ${payChoice === "full" ? "border-accent bg-[#FFF6E8]" : "border-ink/12 bg-white"}`}>
                 <Banknote size={24} className="shrink-0 text-accent-dark" />
                 <span>
-                  <span className="block text-[16px] font-extrabold text-ink">Full payment</span>
+                  <span className="block text-[16px] font-extrabold text-ink">Pay full online <span className="ml-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-extrabold uppercase text-accent-light">Fastest</span></span>
                   <span className="block text-[13.5px] leading-relaxed text-ink/60">
-                    Pay {formatPrice(subtotal)} in full. The shop confirms payment
-                    details with you on WhatsApp — no payment details are taken here.
+                    UPI, card or netbanking — and you save the {formatPrice(codFee)} delivery charge.
+                    Pay {formatPrice(subtotal)} in full.
                   </span>
                 </span>
               </button>
@@ -314,9 +318,9 @@ export function Checkout() {
               <label className="text-[13px] font-extrabold text-ink" htmlFor="co-coupon">Coupon code</label>
               <div className="mt-2 flex gap-2">
                 <input id="co-coupon" value={coupon} onChange={(e)=>setCoupon(e.target.value.toUpperCase())} placeholder="NOOR1000" className="nc-input flex-1 uppercase" />
-                <button type="button" className="h-12 shrink-0 rounded-xl bg-ink px-4 text-[14px] font-bold text-white" onClick={()=>{ if(coupon.trim()==="NOOR1000" && offer.enabled){setCouponApplied(true);pushToast("NOOR1000 applied — ₹1,000 off.","success");} else {setCouponApplied(false);pushToast("This coupon is not valid right now.","error");} }}>Apply</button>
+                <button type="button" className="h-12 shrink-0 rounded-xl bg-ink px-4 text-[14px] font-bold text-white" onClick={()=>{ if(coupon.trim()==="NOOR1000" && offer.enabled){setCouponApplied(true);pushToast("Coupon applied — you saved ₹1,000 🎉","success");} else {setCouponApplied(false);pushToast("This coupon is not valid right now.","error");} }}>Apply</button>
               </div>
-              {couponApplied && <p className="mt-2 text-[13px] font-bold text-accent-dark">NOOR1000 applied · −{formatPrice(couponDiscount)}</p>}
+              {couponApplied && <p className="mt-2 rounded-xl bg-[#E7F6EC] px-3 py-2 text-[13.5px] font-extrabold text-[#177245]">Coupon applied — you saved {formatPrice(couponDiscount)} 🎉</p>}
             </div>
             <dl className="mt-4 space-y-2.5 border-t border-ink/8 pt-4 text-sm">
               <div className="flex justify-between">
@@ -326,11 +330,11 @@ export function Checkout() {
               {payChoice === "cod" && (
                 <>
                   <div className="flex justify-between">
-                    <dt className="text-ink/55">Book now (advance)</dt>
+                    <dt className="text-ink/55">Advance now (delivery charge)</dt>
                     <dd className="font-bold">{formatPrice(codFee)}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-ink/55">Pay at home</dt>
+                    <dt className="text-ink/55">To courier on delivery</dt>
                     <dd className="font-bold">{formatPrice(subtotal)}</dd>
                   </div>
                 </>
@@ -345,7 +349,7 @@ export function Checkout() {
               {submitting ? "Sending…" : `Send order · ${formatPrice(total)}`}
             </button>
 
-            <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">The shop will confirm stock, delivery and payment on WhatsApp.</p>
+            <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">Payment details are shown on the next screen after you place the order. The shop will also confirm stock and delivery on WhatsApp.</p>
           </div>
         </aside>
       </form>

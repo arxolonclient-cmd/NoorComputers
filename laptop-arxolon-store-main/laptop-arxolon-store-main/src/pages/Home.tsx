@@ -179,7 +179,7 @@ export function Home() {
     },
     {
       group: "Brand",
-      items: ["HP", "Dell", "Lenovo"].map((b) => [b, `/shop?brand=${b}`]),
+      items: ["HP", "Dell", "Lenovo", "Apple MacBook"].map((b) => [b, `/shop?brand=${b === "Apple MacBook" ? "Apple" : b}`]),
     },
   ];
 
@@ -390,7 +390,7 @@ export function Home() {
         {/* 5. Trust strip */}
         <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Why trust us">
           {[
-            { Icon: BadgeCheck, t: "25-point check", s: "25 checks on every laptop before sale" },
+            { Icon: BadgeCheck, t: "100% tested & certified", s: "Like-new laptops, 25-point checked · starting ₹12,500" },
             { Icon: ShieldCheck, t: "1-year warranty", s: "1-year warranty on all hardware parts" },
             { Icon: MapPin, t: "Free pick and drop", s: "Free pick and drop if it needs repair" },
             { Icon: MessageCircle, t: "Cash on delivery", s: "Cash on delivery across India" },
@@ -535,7 +535,7 @@ export function Home() {
               ["See it on video call", "Ask on WhatsApp and we show you the exact laptop live before you buy."],
               ["Book for ₹890", "Cash on delivery: only ₹890 delivery charge in advance, laptop price at home. Or pay in full."],
               ["Warranty support", "30-day testing guarantee, explained in simple words."],
-              ["Customers trust us", "Rated 4.9★ on Google from 91 reviews."],
+              ["Trusted by 10,000+ in Mumbai", "Sales · AMC · Rentals · Services — Dell, HP, Lenovo & Apple MacBook, with free accessories & gifts. Rated 4.9★ on Google."],
             ].map(([t, s]) => (
               <div key={t} className="rounded-2xl border border-ink/10 bg-white p-4">
                 <p className="flex items-center gap-2 text-[16px] font-bold text-ink">
@@ -592,6 +592,7 @@ export function Home() {
             {[
               ["HP laptops", "/shop?brand=HP"],
               ["Dell laptops", "/shop?brand=Dell"],
+              ["Apple MacBook", "/shop?brand=Apple"],
               ["Lenovo laptops", "/shop?brand=Lenovo"],
               ["Under ₹25,000", "/shop?max=25000"],
               ["Under ₹35,000", "/shop?max=35000"],

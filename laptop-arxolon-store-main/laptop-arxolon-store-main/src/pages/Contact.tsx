@@ -124,7 +124,9 @@ export function Contact() {
   const infoCards = [
     { icon: Phone, label: "Call us", value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, "")}` },
     { icon: MessageCircle, label: "WhatsApp", value: settings.whatsapp, href: `https://wa.me/${settings.whatsapp.replace(/[^\d]/g, "")}` },
-    { icon: MapPin, label: "Visit us", value: "Phoenix Paragon Plaza, Kurla West", href: "https://maps.app.goo.gl/3jyobBpFSAafdRf39?g_st=awb" },
+    { icon: MapPin, label: "Kurla store", value: "Phoenix Paragon Plaza, Gate No. 2, LBS Road, Kurla West", href: "https://maps.app.goo.gl/3jyobBpFSAafdRf39?g_st=awb" },
+    { icon: MapPin, label: "Mulund store", value: "Sant Jalaram Bappa Market, Mulund West" },
+    { icon: Phone, label: "Inquiry", value: "+91 93245 59118", href: "tel:+919324559118" },
     { icon: Clock, label: "Opening hours", value: settings.hours },
   ];
 
@@ -135,11 +137,10 @@ export function Contact() {
         <div className="container-x">
           <span className="eyebrow text-neon">Store</span>
           <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-tight md:text-5xl">
-            Visit our store in <span className="text-neon">Kurla, Mumbai.</span>
+            Visit our stores in <span className="text-neon">Kurla &amp; Mulund, Mumbai.</span>
           </h1>
           <p className="mt-4 max-w-xl text-white/60">
-            See the laptops yourself, ask about stock, pricing and warranty,
-            or get a free laptop recommendation on call or WhatsApp.
+            Sales · AMC · Rentals · Services — Dell, HP, Lenovo &amp; Apple MacBook, 100% tested &amp; certified like-new laptops starting ₹12,500 with free accessories &amp; gifts. Trusted by 10,000+ customers in Mumbai. Inquiry: +91 93245 59118 · WhatsApp: +91 84548 04048.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <span className="badge bg-white/10 text-white">★ 4.9 on Google · 91 reviews</span>
