@@ -15,6 +15,7 @@ import { useRecent } from "../store/wishlist";
 import { useUI } from "../store/ui";
 import ProductCard from "../components/ProductCard";
 import AccessoriesBand from "../components/AccessoriesBand";
+import RentalSection from "../components/RentalSection";
 import { getOfferInfo } from "../lib/offers";
 import { HeroArt, type HeroArtKind } from "../components/HeroArt";
 import { configPrices } from "../lib/config";
@@ -437,6 +438,8 @@ export function Home() {
         <div className="mt-8">
           <AccessoriesBand />
         </div>
+
+        <RentalSection />
 
         {/* 8. Popular right now */}
         <section className="mt-8" aria-label="Popular right now">
