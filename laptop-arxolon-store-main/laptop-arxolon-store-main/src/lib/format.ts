@@ -24,6 +24,14 @@ export function formatDateTime(ts: number): string {
   });
 }
 
+export const GST_RATE = 0.18;
+export function gstAmountOf(value: number): number {
+  return Math.round(Math.max(0, value) * GST_RATE);
+}
+export function priceWithGst(value: number): number {
+  return Math.round(value) + gstAmountOf(value);
+}
+
 export function salePriceOf(price: number, discount: number): number {
   return Math.round(price * (1 - discount / 100));
 }
