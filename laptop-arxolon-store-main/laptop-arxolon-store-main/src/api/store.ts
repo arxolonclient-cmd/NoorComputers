@@ -27,7 +27,7 @@ import type {
   Settings,
   User,
 } from "../types";
-import { makeId } from "../lib/format";
+import { gstAmountOf, makeId } from "../lib/format";
 
 const K = {
   seed: "noorcomputers:seeded:v4",
@@ -166,6 +166,8 @@ export interface PlaceOrderInput {
   customer: CustomerInfo;
   paymentMethod: PaymentMethod;
   notes?: string;
+  /** Coupon discount (₹) deducted before GST */
+  discount?: number;
 }
 
 export type PlaceOrderResult =
@@ -191,7 +193,11 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   }
 
   const subtotal = input.items.reduce((sum, i) => sum + i.salePrice * i.qty, 0);
-  // COD: ₹890 booking/delivery charge is paid in advance, laptop price at home.
+  // Prices are before GST: coupon first, then 18% GST extra on the balance.
+  const discount = Math.min(subtotal, Math.max(0, Math.round(input.discount ?? 0)));
+  const gstAmount = gstAmountOf(subtotal - discount);
+  const payable = subtotal - discount + gstAmount;
+  // COD: ₹890 booking/delivery charge is paid in advance, laptop + GST at home.
   const codFee = Math.max(0, Math.round(Number(getSettings().codBookingFee) || 890));
   const deliveryFee = input.paymentMethod === "cod" ? codFee : 0;
 
@@ -200,12 +206,14 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
     id: `NC-${now.toString(36).toUpperCase()}`,
     items: input.items,
     subtotal,
+    discount,
+    gstAmount,
     deliveryFee,
-    total: subtotal + deliveryFee,
+    total: payable + deliveryFee,
     customer: input.customer,
     paymentMethod: input.paymentMethod,
     advanceDue: input.paymentMethod === "cod" ? deliveryFee : undefined,
-    balanceDue: input.paymentMethod === "cod" ? subtotal : undefined,
+    balanceDue: input.paymentMethod === "cod" ? payable : undefined,
     status: "Pending",
     notes: input.notes,
     createdAt: now,
