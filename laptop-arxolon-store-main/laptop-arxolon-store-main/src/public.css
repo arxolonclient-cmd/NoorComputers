@@ -578,3 +578,11 @@ input.nc-range { transition: none; }
   .nc-hero-slide-art svg { display:block; width:100%; height:auto; max-height:340px; }
   .nc-hero-fade { height:36px; }
 }
+
+/* Premium popups: compact, gradient head, soft price cards */
+.nc-pop-card{scrollbar-width:none}.nc-pop-card::-webkit-scrollbar{display:none}
+.nc-pop-head{background:radial-gradient(120% 130% at 50% -10%,#2b7cab 0%,#14507f 42%,#08214a 100%)}
+.nc-pop-head::after{content:"";position:absolute;inset:auto -20% -46px -20%;height:72px;background:radial-gradient(50% 100% at 50% 0%,rgba(253,167,57,.38),transparent 70%);pointer-events:none}
+.nc-pop-cta{background:linear-gradient(135deg,#ffc978,#fda739 55%,#fb9d22);box-shadow:0 10px 24px rgba(251,157,34,.38)}
+.nc-pop-price{background:linear-gradient(160deg,#fff8ee,#eef2f7);border:1.5px solid #f3ddba;box-shadow:inset 0 1px 0 #fff}
+@media (max-height:640px){.nc-pop-head{padding-top:14px}.nc-pop-card{max-height:94dvh}}
