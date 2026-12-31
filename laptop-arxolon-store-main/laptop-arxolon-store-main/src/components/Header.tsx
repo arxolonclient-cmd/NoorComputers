@@ -54,6 +54,7 @@ const MENU = [
   { label: "Your orders", to: "/orders", Icon: PackageSearch },
   { label: "About Noor Computers", to: "/about", Icon: Info },
   { label: "Questions people ask", to: "/faq", Icon: HelpCircle },
+  { label: "Laptop & PC rental", to: "/rental", Icon: Laptop },
   { label: "Warranty & support", to: "/warranty", Icon: ShieldCheck },
   { label: "Contact us", to: "/contact", Icon: Phone },
 ];
@@ -201,6 +202,7 @@ export function Header() {
               ["Student laptops", "/shop?use=student"],
               ["Office laptops", "/shop?use=office"],
               ["Coding & programming", "/shop?use=coding"],
+              ["Rental", "/rental"],
               ["Contact us", "/contact"],
             ].map(([label, to]) => (
               <Link

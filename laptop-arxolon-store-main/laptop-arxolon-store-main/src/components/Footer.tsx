@@ -15,6 +15,7 @@ const SHOP_LINKS: Array<[string, string]> = [
   ["Office laptops", "/shop?use=office"],
   ["Coding & programming", "/shop?use=coding"],
   ["Wishlist", "/wishlist"],
+  ["Laptop & PC rental", "/rental"],
 ];
 
 const HELP_LINKS: Array<[string, string]> = [
