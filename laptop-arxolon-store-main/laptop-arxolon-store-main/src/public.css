@@ -530,10 +530,8 @@ input.nc-range::-moz-range-thumb {
 input.nc-range-animated::-webkit-slider-thumb { animation: nc-range-pulse 1.6s ease-in-out infinite; }
 input.nc-range-animated::-moz-range-thumb { animation: nc-range-pulse 1.6s ease-in-out infinite; }
 input.nc-range { transition: none; }
-@media (prefers-reduced-motion: reduce) {
-  input.nc-range, input.nc-range-animated::-webkit-slider-thumb,
-  input.nc-range-animated::-moz-range-thumb { animation: none; }
-}
+/* Budget line keeps moving like the sample even if the phone has
+   reduced-motion on — Umme/client requirement. */
 @media (prefers-reduced-motion: reduce) {
   .nc-hero-text,.nc-hero-art,.nc-hero-bob,.nc-hero-rise,.nc-hero-sparkles,
   .nc-hero-scan,.nc-hero-route,.nc-hero-cursor,.nc-hero-steam { animation:none; }
