@@ -28,9 +28,12 @@ import { formatPrice, salePriceOf } from "../lib/format";
 import { getOfferInfo, offerShortLine } from "../lib/offers";
 
 const DEFAULT_TICKER = [
-  "Quality-checked laptops in Kurla, Mumbai",
-  "Call or WhatsApp: +91 84548 04048",
+  "1-year warranty on all hardware parts",
+  "25-point check on every laptop",
+  "Cash on delivery across India",
+  "Free pick and drop if it needs repair",
   "Rated 4.9★ by customers on Google",
+  "Call or WhatsApp: +91 84548 04048",
 ];
 
 /* Snowflakes that fall only inside the navy ticker strip.
@@ -137,9 +140,9 @@ export function Header() {
 
   return (
     <>
-      <header className="relative z-40 bg-white shadow-[0_1px_0_rgba(8,33,74,0.08)]">
+      <header className="nc-header-blue relative z-40 text-white">
         {/* Navy announcement ticker — snow falls only inside this strip */}
-        <div className="nc-ticker-strip relative flex h-9 items-center overflow-hidden bg-ink">
+        <div className="nc-ticker-strip relative flex h-9 items-center overflow-hidden">
           <span className="nc-ticker-snow" aria-hidden="true">
             {TICKER_SNOW.map((flake, i) => (
               <span
@@ -183,7 +186,7 @@ export function Header() {
             type="button"
             aria-label="Open menu"
             onClick={() => setMenuOpen(true)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white hover:bg-white/15"
           >
             <Menu size={24} />
           </button>
@@ -191,43 +194,35 @@ export function Header() {
             <img
               src="/images/noor-logo.png"
               alt="Noor Computers"
-              className="h-10 w-auto max-w-[128px] object-contain sm:h-11 sm:max-w-[150px]"
+              className="h-10 w-auto max-w-[128px] rounded-lg bg-white object-contain px-1.5 py-1 sm:h-11 sm:max-w-[150px]"
             />
           </Link>
 
           <nav className="mx-4 hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Main">
-            {[
-              ["Home", "/"],
-              ["All laptops", "/shop"],
-              ["Student laptops", "/shop?use=student"],
-              ["Office laptops", "/shop?use=office"],
-              ["Coding & programming", "/shop?use=coding"],
-              ["Rental", "/rental"],
-              ["Contact us", "/contact"],
-            ].map(([label, to]) => (
+            {[["All laptops","/shop"],["Dell","/shop?brand=Dell"],["HP","/shop?brand=HP"],["Under ₹25,000","/shop?max=25000"],["Under ₹30,000","/shop?max=30000"],["Core i7","/shop?cpu=Core%20i7"],["12th Gen","/shop?q=12th"],["Touchscreen","/shop?q=touch"],["Students","/shop?use=student"],["Rental","/rental"],["Warranty","/warranty"],["Contact","/contact"]].map(([label, to]) => (
               <Link
                 key={label}
                 to={to}
-                className="whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-semibold text-ink/75 hover:bg-[#EEF2F7] hover:text-ink"
+                className="whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-semibold text-white/90 hover:bg-white/15 hover:text-white"
               >
                 {label}
               </Link>
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1"><Link to="/orders" className="hidden px-2 text-[13px] font-semibold text-white/90 lg:block">Your orders</Link><Link to="/profile" className="hidden px-2 text-[13px] font-semibold text-white/90 lg:block">Profile</Link>
             <button
               type="button"
               aria-label="Track your order"
               onClick={() => setTrackOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+              className="grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"
             >
               <PackageSearch size={22} />
             </button>
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="relative grid h-11 w-11 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+              className="relative grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"
             >
               <Heart size={22} />
               {wishCount > 0 && (
@@ -240,7 +235,7 @@ export function Header() {
               type="button"
               aria-label="Open cart"
               onClick={() => setCartOpen(true)}
-              className="relative grid h-11 w-11 place-items-center rounded-xl text-ink hover:bg-[#EEF2F7]"
+              className="relative grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"
             >
               <ShoppingCart size={22} />
               {count > 0 && (
@@ -266,7 +261,7 @@ export function Header() {
               onBlur={() => window.setTimeout(() => setSearchFocus(false), 150)}
               placeholder="Search laptops"
               aria-label="Search laptops"
-              className="h-12 w-full rounded-xl border border-ink/10 bg-[#EEF2F7] pl-11 pr-4 text-[15px] text-ink outline-none placeholder:text-ink/45 focus:border-accent focus:bg-white"
+              className="h-12 w-full rounded-xl border border-white/30 bg-white pl-11 pr-4 text-[15px] text-ink outline-none placeholder:text-ink/45 focus:border-accent"
             />
             {searchFocus && suggestions.length > 0 && (
               <div className="absolute inset-x-0 top-[52px] z-50 overflow-hidden rounded-xl border border-ink/10 bg-white shadow-xl">
@@ -288,6 +283,7 @@ export function Header() {
               </div>
             )}
           </form>
+          <div className="hidden items-center justify-between border-t border-white/15 pt-2 text-[12.5px] font-semibold text-white/85 lg:flex"><span>25-point checked · 1-year warranty · Cash on delivery</span><button type="button" onClick={() => setTrackOpen(true)} className="font-bold text-accent-light">Track your parcel</button></div>
         </div>
       </header>
 

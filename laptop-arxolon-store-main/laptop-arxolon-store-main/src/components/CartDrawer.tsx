@@ -36,7 +36,7 @@ export function CartDrawer() {
               <h3 className="flex items-center gap-2 text-[18px] font-extrabold text-ink">
                 <ShoppingBag size={19} /> Your cart
                 <span className="text-sm font-semibold text-ink/40">
-                  ({items.length})
+                  ({items.reduce((a,i)=>a+i.qty,0)})
                 </span>
               </h3>
               <button
@@ -93,7 +93,7 @@ export function CartDrawer() {
                         <p className="mt-0.5 text-[12px] font-bold text-ink/55">{item.configLabel}</p>
                       )}
                       <p className="mt-1 text-[15px] font-extrabold text-ink">
-                            {formatPrice(item.salePrice)}
+                            {formatPrice(item.salePrice * item.qty)}
                           </p>
                           <div className="mt-2 flex items-center justify-between">
                             <div className="nc-qty">
@@ -136,7 +136,7 @@ export function CartDrawer() {
                       {formatPrice(subtotal)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-ink/50">25-point checked · Book for ₹890 on COD, or pay in full.</p>
+                  <p className="mt-1 text-xs text-ink/50">25-point checked · COD booking ₹890 extra as delivery charge, or pay in full with free delivery. 7 free accessories included.</p>
                   <button
                     onClick={() => {
                       setOpen(false);

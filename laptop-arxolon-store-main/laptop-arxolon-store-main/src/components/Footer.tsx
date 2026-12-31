@@ -84,8 +84,7 @@ export function Footer() {
               <img src="/images/noor-logo.png" alt="Noor Computers" className="h-10 w-auto max-w-[150px] object-contain" />
             </span>
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed">
-              Noor Computers sells quality-checked preowned laptops in Kurla,
-              Mumbai, at honest prices.
+              Noor Computers, Kurla, Mumbai — 25-point checked laptops, 1-year warranty, cash on delivery across India.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               {SOCIAL_LINKS.map(({ Logo, label, href, short }) => (
@@ -153,6 +152,7 @@ export function Footer() {
                   WhatsApp us
                 </a>
               </li>
+              <li className="font-semibold text-white/85">Open 11:00 am – 9:00 pm · All days</li>
             </ul>
           </div>
         </div>
