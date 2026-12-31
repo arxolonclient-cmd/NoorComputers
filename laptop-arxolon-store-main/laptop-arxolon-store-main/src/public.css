@@ -528,3 +528,22 @@ input.nc-range { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .nc-rental-bob, .nc-rental-min { animation: none; }
 }
+
+/* Sample-layout hero: full-bleed blue, eyebrow plain text, centred
+   illustration fully visible, button + From price below it, dots,
+   fade into the white page. Desktop: text/actions left, art right. */
+.nc-hero-slide { display:flex; flex-direction:column; }
+.nc-hero-slide-art { margin-top:6px; }
+.nc-hero-slide-actions { margin-top:10px; }
+@media (min-width:640px) {
+  .nc-hero-slide {
+    display:grid; grid-template-columns:1fr 1fr;
+    grid-template-areas:"text art" "actions art";
+    align-content:center; column-gap:24px;
+  }
+  .nc-hero-slide-text { grid-area:text; align-self:end; }
+  .nc-hero-slide-art { grid-area:art; align-self:center; margin-top:0; }
+  .nc-hero-slide-actions { grid-area:actions; align-self:start; margin-top:18px; }
+}
+.nc-hero-fade { height:64px; background:linear-gradient(180deg, transparent 0%, rgba(246,247,250,.55) 62%, #f6f7fa 100%); }
+.nc-header-blue { background:linear-gradient(180deg,#062a52 0%,#0a3a6b 45%,#14507f 100%); }
