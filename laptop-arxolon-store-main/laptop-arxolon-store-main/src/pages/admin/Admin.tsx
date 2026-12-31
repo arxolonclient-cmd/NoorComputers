@@ -21,6 +21,8 @@ import {
   X,
 } from "lucide-react";
 import Logo from "../../components/Logo";
+import { OfferPopupCard } from "../../components/OfferPopup";
+import { getOfferInfoFromSettings } from "../../lib/offers";
 import {
   changeAdminPassword,
   deleteOrder,
@@ -1763,17 +1765,11 @@ function OffersTab({ bump }: { bump: () => void }) {
               />
             </div>
           </div>
-          <div className="mt-4 rounded-2xl bg-ink px-5 py-4 text-center text-white">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FFC978]">
-              {(form.offerTitle ?? "").trim() || "Special offer"}
+          <div className="mt-4">
+            <p className="mb-2 text-center text-[11px] font-extrabold uppercase tracking-widest text-ink/40">
+              Style 1 popup preview — website par bilkul yehi dikhega ({ style1On ? "Yes, ye chalega" : "No, band hai" })
             </p>
-            <p className="mt-1 text-xl font-extrabold">
-              {formatPrice(Math.max(0, Math.round(Number(form.offerDiscount) || 0)))} off
-              <span className="block text-sm font-bold text-white/80">on every laptop you choose</span>
-            </p>
-            <p className="mt-1.5 text-[11px] uppercase tracking-widest text-white/40">
-              Style 1 preview — {style1On ? "Yes, ye chalega" : "No, band hai"}
-            </p>
+            <OfferPopupCard offer={getOfferInfoFromSettings(form, 1)} />
           </div>
         </section>
 
@@ -1834,23 +1830,11 @@ function OffersTab({ bump }: { bump: () => void }) {
               />
             </div>
           </div>
-          <div className="mt-4 overflow-hidden rounded-2xl text-center text-white" style={{ background: "linear-gradient(135deg,#fb9d22,#fda739 60%,#ffc978 130%)" }}>
-            <div className="px-5 py-4">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/85">
-                {(form.offerStyle2Title ?? "").trim() || "Special laptop offer"}
-              </p>
-              <p className="mt-1 text-xl font-extrabold">
-                {(form.offerStyle2Headline ?? "").trim() || "Good laptops, special price"}
-              </p>
-              {Number(form.offerStyle2Discount) > 0 && (
-                <p className="mt-2 inline-block rounded-full bg-ink px-4 py-1 text-sm font-extrabold text-[#FFC978]">
-                  {formatPrice(Math.round(Number(form.offerStyle2Discount)))} off on laptops
-                </p>
-              )}
-              <p className="mt-1.5 text-[11px] uppercase tracking-widest text-white/70">
-                Style 2 preview — {style2On ? "Yes, ye chalega" : "No, band hai"}
-              </p>
-            </div>
+          <div className="mt-4">
+            <p className="mb-2 text-center text-[11px] font-extrabold uppercase tracking-widest text-ink/40">
+              Style 2 popup preview — website par bilkul yehi dikhega ({ style2On ? "Yes, ye chalega" : "No, band hai" })
+            </p>
+            <OfferPopupCard offer={getOfferInfoFromSettings(form, 2)} />
           </div>
         </section>
 
@@ -1911,22 +1895,11 @@ function OffersTab({ bump }: { bump: () => void }) {
               />
             </div>
           </div>
-          <div className="mt-4 rounded-2xl border-[2.5px] border-dashed border-[#FB9D22] bg-[#FFF8EE] px-5 py-4 text-center">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#B95E00]">
-              {(form.offerStyle3Title ?? "").trim() || "Big discount"}
+          <div className="mt-4">
+            <p className="mb-2 text-center text-[11px] font-extrabold uppercase tracking-widest text-ink/40">
+              Style 3 popup preview — website par bilkul yehi dikhega ({ style3On ? "Yes, ye chalega" : "No, band hai" })
             </p>
-            <p className="mt-1 text-4xl font-extrabold text-ink">
-              {style3Percent}% <span className="text-[#B95E00]">OFF</span>
-            </p>
-            {style3Original > 0 && (
-              <p className="mt-1 text-base font-extrabold text-ink">
-                <span className="mr-2 font-bold text-ink/40 line-through">{formatPrice(style3Original)}</span>
-                {formatPrice(Math.round(style3Original * (1 - style3Percent / 100)))}
-              </p>
-            )}
-            <p className="mt-1.5 text-[11px] uppercase tracking-widest text-ink/40">
-              Style 3 preview — {style3On ? "Yes, ye chalega" : "No, band hai"}
-            </p>
+            <OfferPopupCard offer={getOfferInfoFromSettings(form, 3)} />
           </div>
         </section>
       </div>
