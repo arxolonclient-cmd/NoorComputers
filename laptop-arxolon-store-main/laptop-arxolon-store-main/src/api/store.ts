@@ -77,6 +77,20 @@ export function ensureSeed(): void {
   if (!localStorage.getItem(K.products)) {
     write(K.products, SEED_PRODUCTS);
   }
+  // Crossed/old prices raised to market range (2026-12-31); Noor selling
+  // prices unchanged. Only untouched old seed values are migrated.
+  const crossedUpgrade: Record<number, number> = {
+    25500: 45999, 35000: 62999, 23000: 41999, 20500: 37999,
+    40500: 72999, 38500: 68999, 65500: 114999, 39500: 70999,
+  };
+  const savedProducts = read<Product[]>(K.products, []);
+  if (savedProducts.some((p) => p.showCompare === "no" && p.compareAtPrice && crossedUpgrade[p.compareAtPrice])) {
+    write(K.products, savedProducts.map((p) =>
+      p.showCompare === "no" && p.compareAtPrice && crossedUpgrade[p.compareAtPrice]
+        ? { ...p, compareAtPrice: crossedUpgrade[p.compareAtPrice] }
+        : p
+    ));
+  }
 }
 
 ensureSeed();
@@ -177,7 +191,9 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   }
 
   const subtotal = input.items.reduce((sum, i) => sum + i.salePrice * i.qty, 0);
-  const deliveryFee = 0; // Delivery/payment confirmed with the shop on WhatsApp.
+  // COD: ₹890 booking/delivery charge is paid in advance, laptop price at home.
+  const codFee = Math.max(0, Math.round(Number(getSettings().codBookingFee) || 890));
+  const deliveryFee = input.paymentMethod === "cod" ? codFee : 0;
 
   const now = Date.now();
   const order: Order = {
@@ -188,6 +204,8 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
     total: subtotal + deliveryFee,
     customer: input.customer,
     paymentMethod: input.paymentMethod,
+    advanceDue: input.paymentMethod === "cod" ? deliveryFee : undefined,
+    balanceDue: input.paymentMethod === "cod" ? subtotal : undefined,
     status: "Pending",
     notes: input.notes,
     createdAt: now,
@@ -196,8 +214,8 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
 
   // Decrement stock
   const nextProducts = products.map((p) => {
-    const item = input.items.find((i) => i.productId === p.id);
-    return item ? { ...p, stock: Math.max(0, p.stock - item.qty) } : p;
+    const qty = input.items.filter((i) => i.productId === p.id).reduce((s, i) => s + i.qty, 0);
+    return qty ? { ...p, stock: Math.max(0, p.stock - qty) } : p;
   });
   write(K.products, nextProducts);
 
