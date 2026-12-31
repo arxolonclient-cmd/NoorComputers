@@ -5,7 +5,7 @@ import { cartSubtotal, useCart } from "../store/cart";
 import { placeOrder } from "../api/store";
 import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
-import { formatPrice, gstAmountOf } from "../lib/format";
+import { formatPrice } from "../lib/format";
 import { configPrices } from "../lib/config";
 import { getOfferInfo } from "../lib/offers";
 
@@ -46,8 +46,7 @@ export function Checkout() {
   const offer = getOfferInfo();
   const couponDiscount = couponApplied && offer.enabled ? Math.min(1000, rawSubtotal) : 0;
   const subtotal = rawSubtotal - couponDiscount;
-  const gstAmount = gstAmountOf(subtotal);
-  const payable = subtotal + gstAmount;
+  const payable = subtotal;
   const codFee = configPrices().codFee;
   const total = payChoice === "cod" ? payable + codFee : payable;
   const waOrderText = [
@@ -56,7 +55,7 @@ export function Checkout() {
       (i) => `• ${i.name}${i.configLabel ? ` (${i.configLabel})` : ""} x${i.qty} — ${formatPrice(i.salePrice * i.qty)}`
     ),
     couponApplied ? `Coupon NOOR1000 applied: −${formatPrice(couponDiscount)}.` : "",
-    `Subtotal: ${formatPrice(subtotal)}. Taxes (GST 18%): ${formatPrice(gstAmount)}. Total: ${formatPrice(payable)}.`,
+    `Subtotal: ${formatPrice(rawSubtotal)}.${couponApplied ? ` Coupon: -${formatPrice(couponDiscount)}.` : ""} Total: ${formatPrice(payable)}.`,
     payChoice === "cod"
       ? `Payment: Cash on delivery. Book for ${formatPrice(codFee)} advance (delivery charge only), ${formatPrice(payable)} to courier at home. Grand total ${formatPrice(total)}.`
       : `Payment: Full payment ${formatPrice(total)} (delivery free).`,
@@ -69,19 +68,23 @@ export function Checkout() {
     setErrors((e) => ({ ...e, [key]: "" }));
   };
 
-  const validate = (): boolean => {
+  const validate = (): Errors => {
     const e: Errors = {};
-    if (form.name.trim().length < 3) e.name = "Please enter your full name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
-      e.email = "Enter a valid email address.";
-    if (!/^[+\d][\d\s-]{9,}$/.test(form.phone.trim()))
+    if (form.name.trim().length < 2) e.name = "Please enter your name.";
+    // Email is optional (shop confirms on WhatsApp); check it only if typed.
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
+      e.email = "Enter a valid email address, or leave it blank.";
+    const phoneDigits = form.phone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15)
       e.phone = "Enter a valid phone number (e.g. +91 98765 43210).";
-    if (form.address.trim().length < 10)
-      e.address = "Enter your full delivery address.";
+    if (form.address.trim().length < 5)
+      e.address = "Enter your delivery address.";
     if (!form.city.trim()) e.city = "Enter your city.";
-    if (!/^\d{6}$/.test(form.pincode.trim())) e.pincode = "Enter a valid 6-digit PIN code.";
+    // PIN is optional; if typed it must be a 6-digit Indian PIN.
+    if (form.pincode.trim() && !/^\d{6}$/.test(form.pincode.trim()))
+      e.pincode = "PIN code should be 6 digits, or leave it blank.";
     setErrors(e);
-    return Object.keys(e).length === 0;
+    return e;
   };
 
   const handleSubmit = (ev: FormEvent) => {
@@ -92,8 +95,18 @@ export function Checkout() {
       navigate("/shop");
       return;
     }
-    if (!validate()) {
-      pushToast("Please fix the highlighted fields.", "error");
+    // If the customer typed NOOR1000 but forgot to tap Apply, apply it now.
+    if (!couponApplied && coupon.trim().toUpperCase() === "NOOR1000" && offer.enabled) {
+      setCouponApplied(true);
+      pushToast("Coupon applied — you saved ₹1,000 🎉", "success");
+    }
+    const fieldErrors = validate();
+    const firstError = Object.entries(fieldErrors)[0];
+    if (firstError) {
+      pushToast(firstError[1], "error");
+      const el = document.getElementById(`co-${firstError[0]}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => el?.focus(), 350);
       return;
     }
 
@@ -116,7 +129,7 @@ export function Checkout() {
         city: form.city.trim(),
       },
       paymentMethod: payChoice,
-      discount: couponDiscount,
+      discount: couponApplied || (coupon.trim().toUpperCase() === "NOOR1000" && offer.enabled) ? Math.min(1000, rawSubtotal) : 0,
       notes: [
         payChoice === "cod"
           ? `COD: ${formatPrice(codFee)} advance, ${formatPrice(payable)} at home`
@@ -181,7 +194,7 @@ export function Checkout() {
                 {errors.name && <p className="nc-error">{errors.name}</p>}
               </div>
               <div>
-                <label className="nc-label" htmlFor="co-email">Email *</label>
+                <label className="nc-label" htmlFor="co-email">Email (optional)</label>
                 <input
                   id="co-email"
                   type="email"
@@ -220,7 +233,7 @@ export function Checkout() {
                 </datalist>
                 {errors.city && <p className="nc-error">{errors.city}</p>}
               </div>
-              <div><label className="nc-label" htmlFor="co-pincode">PIN code</label><input id="co-pincode" inputMode="numeric" className="nc-input" value={form.pincode} onChange={(e)=>set("pincode")(e.target.value)} placeholder="400070" /></div>
+              <div><label className="nc-label" htmlFor="co-pincode">PIN code (optional)</label><input id="co-pincode" inputMode="numeric" className="nc-input" value={form.pincode} onChange={(e)=>set("pincode")(e.target.value)} placeholder="400070" />{errors.pincode && <p className="nc-error">{errors.pincode}</p>}</div>
               <div><label className="nc-label" htmlFor="co-state">State</label><input id="co-state" className="nc-input" value={form.state} onChange={(e)=>set("state")(e.target.value)} placeholder="Maharashtra" /></div>
               <div className="sm:col-span-2">
                 <label className="nc-label" htmlFor="co-address">Your address *</label>
@@ -332,13 +345,15 @@ export function Checkout() {
             </div>
             <dl className="mt-4 space-y-2.5 border-t border-ink/8 pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-ink/55">Subtotal{couponApplied ? " (after NOOR1000)" : ""}</dt>
-                <dd className="font-bold">{formatPrice(subtotal)}</dd>
+                <dt className="text-ink/55">Subtotal</dt>
+                <dd className="font-bold">{formatPrice(rawSubtotal)}</dd>
               </div>
-              <div className="flex justify-between text-[12.5px]">
-                <dt className="text-ink/45">Taxes (GST 18%)</dt>
-                <dd className="font-semibold text-ink/60">{formatPrice(gstAmount)}</dd>
-              </div>
+              {couponApplied && (
+                <div className="flex justify-between">
+                  <dt className="font-semibold text-[#177245]">Coupon NOOR1000</dt>
+                  <dd className="font-bold text-[#177245]">−{formatPrice(couponDiscount)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="font-bold text-ink">Total</dt>
                 <dd className="font-extrabold">{formatPrice(payable)}</dd>

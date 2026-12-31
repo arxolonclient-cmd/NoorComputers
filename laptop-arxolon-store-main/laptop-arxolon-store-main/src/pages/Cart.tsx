@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
 import { useToast } from "../store/toast";
-import { formatPrice, gstAmountOf, priceWithGst } from "../lib/format";
+import { formatPrice } from "../lib/format";
 
 export function Cart() {
   const items = useCart((s) => s.items);
@@ -11,8 +11,7 @@ export function Cart() {
   const pushToast = useToast((s) => s.push);
   const navigate = useNavigate();
   const subtotal = cartSubtotal(items);
-  const gstAmount = gstAmountOf(subtotal);
-  const totalWithGst = priceWithGst(subtotal);
+  const total = subtotal;
 
   return (
     <div className="nc-page">
@@ -67,7 +66,6 @@ export function Cart() {
                     <p className="mt-2 text-[18px] font-extrabold text-ink">
                       {formatPrice(item.salePrice * item.qty)}
                     </p>
-                    <p className="text-[11.5px] font-semibold text-ink/40">+ GST as applicable</p>
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <div className="nc-qty" aria-label={`Quantity for ${item.name}`}>
                         <button
@@ -119,20 +117,16 @@ export function Cart() {
                   <dt className="text-ink/55">Subtotal</dt>
                   <dd className="font-bold text-ink">{formatPrice(subtotal)}</dd>
                 </div>
-                <div className="flex justify-between text-[13px]">
-                  <dt className="text-ink/45">Taxes (GST 18%)</dt>
-                  <dd className="font-semibold text-ink/60">{formatPrice(gstAmount)}</dd>
-                </div>
                 <div className="flex justify-between border-t border-ink/8 pt-3">
                   <dt className="font-extrabold text-ink">Total</dt>
-                  <dd className="text-[20px] font-extrabold text-ink">{formatPrice(totalWithGst)}</dd>
+                  <dd className="text-[20px] font-extrabold text-ink">{formatPrice(total)}</dd>
                 </div>
               </dl>
               <button type="button" onClick={() => navigate("/checkout")} className="nc-btn-primary mt-5 w-full">
                 Buy now
               </button>
               <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">
-                COD par ₹890 delivery advance alag hai. Taxes terms ke mutabiq final total mein shamil hain. Shop WhatsApp par confirm karegi.
+                COD par ₹890 delivery advance alag hai. Shop WhatsApp par confirm karegi.
               </p>
             </aside>
           </div>

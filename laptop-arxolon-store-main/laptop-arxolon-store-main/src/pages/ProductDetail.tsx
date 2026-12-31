@@ -17,7 +17,7 @@ import {
   Star,
 } from "lucide-react";
 import { getProduct, listProducts } from "../api/store";
-import { formatPrice, salePriceOf, priceWithGst } from "../lib/format";
+import { formatPrice, salePriceOf } from "../lib/format";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
@@ -188,13 +188,14 @@ export function ProductDetail() {
   // photos are used when they exist; otherwise close-up views of the main
   // photo (screen / keyboard / side) fill the thumbnail strip.
   const viewStyles = [
-    { label: "Full laptop", cls: "" },
-    { label: "Screen close-up", cls: "scale-[1.7] -translate-y-[12%]" },
-    { label: "Keyboard close-up", cls: "scale-[1.7] translate-y-[14%]" },
-    { label: "Side close-up", cls: "scale-[1.55] -translate-x-[14%]" },
+    { label: "Front angle", cls: "", bg: "linear-gradient(145deg,#EEF2F7,#FFFFFF)" },
+    { label: "Keyboard & ports", cls: "", bg: "linear-gradient(145deg,#FFF1DE,#FFFFFF)" },
+    { label: "Other side", cls: "", bg: "linear-gradient(145deg,#E7F0FF,#FFFFFF)" },
+    { label: "Side profile", cls: "", bg: "linear-gradient(145deg,#EAF6EE,#FFFFFF)" },
   ];
+  const fallbackCls = ["", "-scale-x-100", "rotate-[-2deg] scale-[.96]", "scale-x-[-.96] rotate-[2deg]"];
   const views = images.length
-    ? viewStyles.map((v, i) => ({ ...v, src: images[i] ?? images[0], zoom: !images[i] }))
+    ? viewStyles.map((v, i) => ({ ...v, src: images[i] ?? images[0], cls: images[i] ? v.cls : fallbackCls[i] }))
     : [];
   const activeView = views[Math.min(imgIdx, Math.max(views.length - 1, 0))];
 
@@ -236,7 +237,8 @@ export function ProductDetail() {
                   src={activeView.src}
                   alt={`${product.name} — ${activeView.label}`}
                   onError={() => dropBrokenImage(activeView.src)}
-                  className={`h-[300px] w-full bg-[#EEF2F7] object-contain p-4 transition-transform duration-300 sm:h-[380px] ${activeView.zoom ? activeView.cls : ""}`}
+                  style={{ background: activeView.bg }}
+                  className={`h-[300px] w-full object-contain p-4 transition-transform duration-300 sm:h-[380px] ${activeView.cls}`}
                 />
               ) : (
                 <div className="grid h-[300px] w-full place-items-center bg-[#EEF2F7] p-4 text-[15px] font-semibold text-ink/55 sm:h-[380px]">
@@ -255,6 +257,7 @@ export function ProductDetail() {
               >
                 <Heart size={20} className={wished ? "fill-accent text-accent" : ""} />
               </button>
+              {activeView && <span className="absolute bottom-3 left-3 rounded-full bg-ink/85 px-3 py-1 text-[12px] font-bold text-white">{activeView.label}</span>}
               {views.length > 1 && (
                 <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
                   {views.map((_, i) => (
@@ -275,16 +278,18 @@ export function ProductDetail() {
                     aria-label={view.label}
                     aria-pressed={i === imgIdx}
                     onClick={() => setImgIdx(i)}
-                    className={`h-16 overflow-hidden rounded-xl border-2 bg-white sm:h-20 ${
+                    className={`overflow-hidden rounded-xl border-2 bg-white ${
                       i === imgIdx ? "border-accent" : "border-ink/10"
                     }`}
                   >
                     <img
                       src={view.src}
-                      alt=""
+                      alt={view.label}
                       onError={() => dropBrokenImage(view.src)}
-                      className={`h-full w-full object-contain p-1 ${view.zoom ? view.cls : ""}`}
+                      style={{ background: view.bg }}
+                      className={`h-[calc(100%-18px)] w-full object-contain p-1 ${view.cls}`}
                     />
+                    <span className="block bg-white px-1 py-0.5 text-[10px] font-bold leading-tight text-ink/65">{view.label}</span>
                   </button>
                 ))}
               </div>
@@ -380,7 +385,6 @@ export function ProductDetail() {
                 {showOld && <span className="text-[17px] font-bold text-ink/45 line-through">{formatPrice(product.compareAtPrice as number)}</span>}
               </p>
               {showOld && <p className="mt-1 text-[13.5px] font-bold text-accent-dark">You save {formatPrice((product.compareAtPrice as number) - price)}</p>}
-              <p className="mt-1 text-[12px] font-semibold text-ink/45">+ GST as applicable · see terms</p>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 {[["25", "points checked"], ["1 year", "full warranty"], ["6 to 7", "days to deliver"]].map(([a, b]) => (
                   <div key={b} className="rounded-xl bg-[#EEF2F7] px-2 py-2.5">
@@ -450,14 +454,14 @@ export function ProductDetail() {
                   <Truck size={20} className="shrink-0" />
                   <span>
                     <span className="block text-[15px] font-extrabold">Cash on delivery</span>
-                    <span className={`block text-[12.5px] ${payChoice === "cod" ? "text-ink/60" : "text-white/65"}`}>{formatPrice(codFee)} advance now · {formatPrice(priceWithGst(price))} at home</span>
+                    <span className={`block text-[12.5px] ${payChoice === "cod" ? "text-ink/60" : "text-white/65"}`}>{formatPrice(codFee)} advance now · {formatPrice(price)} at home</span>
                   </span>
                 </button>
                 <button type="button" role="radio" aria-checked={payChoice === "full"} onClick={() => setPayChoice("full")} className={`flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left ${payChoice === "full" ? "border-accent bg-white text-ink" : "border-white/25 bg-white/5 text-white"}`}>
                   <Banknote size={20} className="shrink-0" />
                   <span>
                     <span className="block text-[15px] font-extrabold">Full payment</span>
-                    <span className={`block text-[12.5px] ${payChoice === "full" ? "text-ink/60" : "text-white/65"}`}>Pay {formatPrice(priceWithGst(price))} in full — shop confirms on WhatsApp</span>
+                    <span className={`block text-[12.5px] ${payChoice === "full" ? "text-ink/60" : "text-white/65"}`}>Pay {formatPrice(price)} in full — shop confirms on WhatsApp</span>
                   </span>
                 </button>
               </div>
@@ -570,7 +574,7 @@ export function ProductDetail() {
               ],
               [
                 `How does Book for ${formatPrice(codFee)} work?`,
-                `On cash on delivery, only the ${formatPrice(codFee)} delivery charge is paid in advance. The balance shown at checkout is paid at home when it is delivered. Taxes, where applicable, are explained in our terms. Or choose full payment if you prefer.`,
+                `On cash on delivery, only the ${formatPrice(codFee)} delivery charge is paid in advance. The balance shown at checkout is paid at home when it is delivered. Or choose full payment if you prefer.`,
               ],
               [
                 "Can I see the laptop first?",
