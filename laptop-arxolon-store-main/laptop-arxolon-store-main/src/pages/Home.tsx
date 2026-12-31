@@ -103,7 +103,7 @@ export function Home() {
     const lowest = byPrice.length ? formatPrice(priceOf(byPrice[0])) : "";
     type Slide = {
       kind: HeroArtKind; eyebrow: string; head: string; sub: string;
-      btn: string; to: string; coupon?: string;
+      btn: string; to: string; coupon?: string; from?: string;
     };
     const defs: Slide[] = [
       ...(offer.enabled
@@ -119,12 +119,12 @@ export function Home() {
             coupon: offer.style === 1 ? "NOOR1000" : undefined,
           }]
         : []),
-      { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: `Study laptops from ${lowest}`, btn: "Student laptops", to: "/shop?use=student" },
-      { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "1-year warranty on all hardware parts", btn: "See checked laptops", to: "/shop" },
-      { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: `Office laptops from ${lowest}`, btn: "Office laptops", to: "/shop?use=office" },
-      { kind: "rental", eyebrow: "Corporate rental", head: "Laptops & desktops\non rent", sub: "For corporate companies · Minimum 5 laptops / PCs · Laptop ₹1,150 + GST · PC ₹850 + GST · Sales, service & rental", btn: "Corporate rental", to: "/rental" },
-      { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Delivered in 6 to 7 days", btn: "Book your laptop", to: "/shop" },
-      { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "Strong laptops for coding and daily work", btn: "Coding laptops", to: "/shop?use=coding" },
+      { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: "", from: `From ${lowest}`, btn: "Student laptops", to: "/shop?use=student" },
+      { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "1-year warranty on all hardware parts", from: `From ${lowest}`, btn: "See checked laptops", to: "/shop" },
+      { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: "", from: `From ${lowest}`, btn: "Office laptops", to: "/shop?use=office" },
+      { kind: "rental", eyebrow: "Corporate rental", head: "Laptops & desktops\non rent", sub: "For corporate companies · Minimum 5 laptops / PCs · Sales, service & rental", from: "From ₹850 + GST", btn: "Corporate rental", to: "/rental" },
+      { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Delivered in 6 to 7 days", from: `From ${lowest}`, btn: "Book your laptop", to: "/shop" },
+      { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "", from: `From ${lowest}`, btn: "Coding laptops", to: "/shop?use=coding" },
     ];
     return defs;
   }, [products, offer.enabled, offer.title, offer.discountText, offer.style, offer.percent, offer.condition, codFee]);
@@ -174,10 +174,9 @@ export function Home() {
 
   return (
     <div className="bg-[#F6F7FA]">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* 1. Hero carousel — illustration slides, crossfade, snow in blue zone */}
+        {/* 1. Hero carousel — full-bleed blue zone like the sample (no card) */}
         <section
-          className="nc-hero relative mt-4 overflow-hidden rounded-2xl text-white"
+          className="nc-hero relative w-full overflow-hidden text-white"
           aria-label="Featured laptops"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -208,47 +207,60 @@ export function Home() {
               />
             ))}
           </div>
-          <div className="relative min-h-[610px] sm:min-h-[380px]">
+          <div className="relative mx-auto min-h-[585px] w-full max-w-7xl sm:min-h-[430px]">
             {slides.map((s, i) => (
               <div
                 key={s.kind + i}
                 aria-hidden={i !== slide}
-                className={`absolute inset-0 px-5 pb-14 pt-6 transition-opacity duration-700 sm:px-8 sm:py-9 ${
+                className={`absolute inset-0 px-5 pb-16 pt-5 transition-opacity duration-700 sm:px-8 sm:py-10 ${
                   i === slide ? "opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
-                <div className="grid h-full items-center gap-2 sm:grid-cols-2">
-                  <div className={i === slide ? "nc-hero-text" : ""}>
-                    <p className="inline-flex rounded-full bg-accent px-3.5 py-1.5 text-[12px] font-extrabold uppercase tracking-widest text-ink">
+                <div className="nc-hero-slide h-full">
+                  <div className={`nc-hero-slide-text ${i === slide ? "nc-hero-text" : ""}`}>
+                    <p className="text-[15px] font-semibold text-white/85 sm:text-[16px]">
                       {s.eyebrow}
                     </p>
-                    <p className="mt-3 whitespace-pre-line text-[34px] font-extrabold leading-[1.08] sm:text-[44px]">
+                    <p className="mt-1.5 whitespace-pre-line text-[33px] font-extrabold leading-[1.12] sm:text-[46px] sm:leading-[1.08]">
                       {s.head}
                     </p>
-                    <p className="mt-2.5 max-w-[420px] text-[14.5px] leading-relaxed text-white/80">{s.sub}</p>
-                    <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  </div>
+                  {/* Illustration (with its laptop) is itself a link, like the sample */}
+                  <Link
+                    to={s.to}
+                    tabIndex={i === slide ? 0 : -1}
+                    aria-label={s.btn}
+                    className={`nc-hero-slide-art mx-auto block w-full max-w-[345px] sm:max-w-[480px] ${i === slide ? "nc-hero-art" : ""}`}
+                  >
+                    <HeroArt kind={s.kind} />
+                  </Link>
+                  <div className={`nc-hero-slide-actions ${i === slide ? "nc-hero-text" : ""}`}>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <Link
                         to={s.to}
                         tabIndex={i === slide ? 0 : -1}
-                        className="inline-flex h-[52px] min-w-[160px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-extrabold text-ink hover:bg-accent-dark"
+                        className="inline-flex h-[54px] items-center justify-center rounded-2xl bg-accent px-6 text-[16.5px] font-extrabold text-ink hover:bg-accent-dark"
                       >
                         {s.btn}
                       </Link>
+                      {s.from && (
+                        <span className="text-[16px] font-medium text-white/90">{s.from}</span>
+                      )}
                       {s.coupon && (
-                        <span className="nc-coupon-chip inline-flex h-[52px] items-center rounded-xl px-4 text-[14px] font-extrabold tracking-widest text-accent-light">
+                        <span className="nc-coupon-chip inline-flex h-[54px] items-center rounded-2xl px-4 text-[14px] font-extrabold tracking-widest text-accent-light">
                           {s.coupon}
                         </span>
                       )}
                     </div>
-                  </div>
-                  <div className={`mx-auto w-full max-w-[340px] sm:max-w-[470px] ${i === slide ? "nc-hero-art" : ""}`}>
-                    <HeroArt kind={s.kind} />
+                    {s.sub && (
+                      <p className="mt-2.5 max-w-[460px] text-[13.5px] leading-relaxed text-white/75">{s.sub}</p>
+                    )}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-          <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+          <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
             {slides.map((_, i) => (
               <button
                 key={i}
@@ -256,14 +268,15 @@ export function Home() {
                 aria-label={`Slide ${i + 1}`}
                 aria-current={i === slide}
                 onClick={() => setSlide(i)}
-                className={`h-2.5 rounded-full transition-all ${i === slide ? "w-8 bg-accent" : "w-2.5 bg-white/40"}`}
+                className={`h-2.5 rounded-full transition-all ${i === slide ? "w-8 bg-[#0B2B4A]" : "w-2.5 bg-white/70"}`}
               />
             ))}
           </div>
           <div className="nc-hero-fade" aria-hidden />
         </section>
 
-        <h2 className="mt-7 text-center text-[22px] font-extrabold text-ink">Buy Best Premium Second Hand Laptops</h2>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 className="mt-2 whitespace-nowrap pr-16 text-center text-[15.5px] tracking-tight font-extrabold text-ink sm:pr-0 sm:text-[22px]">Buy Best Premium Second Hand Laptops</h2>
         {/* 2. Budget finder */}
         <section className="mt-4 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Budget finder">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
