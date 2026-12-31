@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   BadgeCheck,
@@ -69,18 +69,29 @@ export function Home() {
   );
   const [budget, setBudget] = useState(() => Math.min(35000, budgetMax));
   const [budgetTouched, setBudgetTouched] = useState(false);
-  // Animated budget slider: moves on its own until the visitor touches it.
+  // Animated budget slider: the line + thumb keep moving smoothly on
+  // their own (sweeping up and down) until the visitor touches it.
   useEffect(() => {
     if (budgetTouched) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const values = [20000, 25000, 30000, 35000, 45000, 55000, 40000, 30000]
-      .filter((v) => v <= budgetMax);
-    let i = 0;
-    const timer = window.setInterval(() => {
-      i = (i + 1) % values.length;
-      setBudget(values[i]);
-    }, 1600);
-    return () => window.clearInterval(timer);
+    const lo = Math.min(20000, budgetMax);
+    const hi = Math.min(55000, budgetMax);
+    if (hi <= lo) return;
+    let raf = 0;
+    let last = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (now - last > 70) {
+        last = now;
+        const t = ((now - start) / 5200) % 2; // 5.2s up, 5.2s down
+        const k = t < 1 ? t : 2 - t;
+        const eased = k * k * (3 - 2 * k);
+        setBudget(Math.round((lo + (hi - lo) * eased) / 500) * 500);
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
   }, [budgetTouched, budgetMax]);
   const inBudget = useMemo(
     () => products.filter((p) => priceOf(p) <= budget).sort((a, b) => priceOf(b) - priceOf(a)),
@@ -295,6 +306,7 @@ export function Home() {
             onPointerDown={() => setBudgetTouched(true)}
             aria-label="Your budget"
             className={`nc-range mt-4 ${budgetTouched ? "" : "nc-range-animated"}`}
+            style={{ "--nc-budget-pct": `${((budget - BUDGET_MIN) / (budgetMax - BUDGET_MIN)) * 100}%` } as CSSProperties}
           />
           <div className="mt-1.5 flex justify-between text-[12px] font-semibold text-ink/50">
             <span>{formatPrice(17500)}</span>
