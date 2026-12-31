@@ -220,7 +220,7 @@ export const DEFAULT_SETTINGS: Settings = {
     "Mouse|899|/images/accessories/mouse.jpg",
     "Mouse pad|399|/images/accessories/mouse-pad.jpg",
     "Keyboard protector|499|/images/accessories/keyboard-protector.jpg",
-    "Cleaning gel|499|/images/accessories/cleaning-gel.jpg",
+    "Cleaning kit|499|/images/accessories/cleaning-gel.jpg",
   ].join("\n"),
 };
 
