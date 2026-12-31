@@ -13,7 +13,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-49", name: "Dell XPS 13 \u2013 Intel Core i7 6th Gen Premium Touchscreen Laptop", brand: "Dell", category: "Premium",
-    price: 21500, discount: 0, stock: 3, image: "/images/products/dell-xps-13.jpg", compareAtPrice: 25500, showCompare: "no", images: ["/images/products/dell-xps-13-a2.jpg", "/images/products/dell-xps-13-a3.jpg", "/images/products/dell-xps-13-a4.jpg"],
+    price: 21500, discount: 0, stock: 3, image: "/images/products/dell-xps-13.jpg", compareAtPrice: 45999, showCompare: "no", images: ["/images/products/dell-xps-13-a2.jpg", "/images/products/dell-xps-13-a3.jpg", "/images/products/dell-xps-13-a4.jpg"],
     description: "Premium refurbished Dell XPS 13 \u2013 Intel Core i7 6th Gen Premium Touchscreen Laptop, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i7 6th Generation", ram: "16GB RAM", storage: "256GB SSD", display: "Glass Touchscreen, 4K Ultra HD", keyboard: "Backlit Keyboard", warranty: "30-day testing guarantee" },
     featured: true, deal: false,
@@ -29,7 +29,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-47", name: "Dell Latitude 3420 \u2013 Intel Core i5 11th Gen Business Laptop", brand: "Dell", category: "Business",
-    price: 29500, discount: 0, stock: 3, image: "/images/products/dell-latitude-3420.jpg", compareAtPrice: 35000, showCompare: "no", images: ["/images/products/dell-latitude-3420-a2.jpg", "/images/products/dell-latitude-3420-a3.jpg", "/images/products/dell-latitude-3420-a4.jpg"],
+    price: 29500, discount: 0, stock: 3, image: "/images/products/dell-latitude-3420.jpg", compareAtPrice: 62999, showCompare: "no", images: ["/images/products/dell-latitude-3420-a2.jpg", "/images/products/dell-latitude-3420-a3.jpg", "/images/products/dell-latitude-3420-a4.jpg"],
     description: "Premium refurbished Dell Latitude 3420 \u2013 Intel Core i5 11th Gen Business Laptop, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i5 11th Generation", ram: "8GB DDR4 RAM", storage: "256GB NVMe SSD", display: "14-inch Screen", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -45,7 +45,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-45", name: "Lenovo ThinkPad X1 Tablet \u2013 Intel Core M7 Premium 2-in-1 Touch Laptop", brand: "Lenovo", category: "Premium",
-    price: 19500, discount: 0, stock: 3, image: "/images/products/lenovo-thinkpad-x1-tablet.jpg", compareAtPrice: 23000, showCompare: "no", images: ["/images/products/lenovo-thinkpad-x1-tablet-a2.jpg", "/images/products/lenovo-thinkpad-x1-tablet-a3.jpg", "/images/products/lenovo-thinkpad-x1-tablet-a4.jpg"],
+    price: 19500, discount: 0, stock: 3, image: "/images/products/lenovo-thinkpad-x1-tablet.jpg", compareAtPrice: 41999, showCompare: "no", images: ["/images/products/lenovo-thinkpad-x1-tablet-a2.jpg", "/images/products/lenovo-thinkpad-x1-tablet-a3.jpg", "/images/products/lenovo-thinkpad-x1-tablet-a4.jpg"],
     description: "Premium refurbished Lenovo ThinkPad X1 Tablet \u2013 Intel Core M7 Premium 2-in-1 Touch Laptop, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core M7", ram: "8GB DDR4 RAM", storage: "256GB SSD", display: "12.5-inch Touchscreen", keyboard: "Backlit Keyboard", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -61,7 +61,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-43", name: "Dell Latitude 3380 \u2013 Intel Core i5 7th Gen Business Laptop", brand: "Dell", category: "Business",
-    price: 17500, discount: 0, stock: 3, image: "/images/products/dell-latitude-3380.jpg", compareAtPrice: 20500, showCompare: "no", images: ["/images/products/dell-latitude-3380-a2.jpg", "/images/products/dell-latitude-3380-a3.jpg", "/images/products/dell-latitude-3380-a4.jpg"],
+    price: 17500, discount: 0, stock: 3, image: "/images/products/dell-latitude-3380.jpg", compareAtPrice: 37999, showCompare: "no", images: ["/images/products/dell-latitude-3380-a2.jpg", "/images/products/dell-latitude-3380-a3.jpg", "/images/products/dell-latitude-3380-a4.jpg"],
     description: "Premium refurbished Dell Latitude 3380 \u2013 Intel Core i5 7th Gen Business Laptop, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i5 7th Generation", ram: "8GB DDR4 RAM", storage: "256GB SSD", display: "13.5-inch HD Slim Screen", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -77,7 +77,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-41", name: "HP EliteBook 735 / 745 G5 \u2013 AMD Ryzen 5 Pro 16 / 512", brand: "HP", category: "Business",
-    price: 34500, discount: 0, stock: 3, image: "/images/products/hp-elitebook-745-g5.jpg", compareAtPrice: 40500, showCompare: "no", images: ["/images/products/hp-elitebook-745-g5-a2.jpg", "/images/products/hp-elitebook-745-g5-a3.jpg", "/images/products/hp-elitebook-745-g5-a4.jpg"],
+    price: 34500, discount: 0, stock: 3, image: "/images/products/hp-elitebook-745-g5.jpg", compareAtPrice: 72999, showCompare: "no", images: ["/images/products/hp-elitebook-745-g5-a2.jpg", "/images/products/hp-elitebook-745-g5-a3.jpg", "/images/products/hp-elitebook-745-g5-a4.jpg"],
     description: "Premium refurbished HP EliteBook 735 / 745 G5 \u2013 AMD Ryzen 5 Pro 16 / 512, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "AMD Ryzen 5 Pro", ram: "16GB DDR4 RAM", storage: "512GB NVMe SSD", gpu: "AMD Radeon Dedicated Graphics (1GB)", display: "14-inch Display", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -93,7 +93,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-39", name: "Dell Latitude 5401 \u2013 Intel Core i5 9th Gen H-Series 16 / 512", brand: "Dell", category: "Business",
-    price: 32500, discount: 0, stock: 3, image: "/images/products/dell-latitude-5401.jpg", compareAtPrice: 38500, showCompare: "no", images: ["/images/products/dell-latitude-5401-a2.jpg", "/images/products/dell-latitude-5401-a3.jpg", "/images/products/dell-latitude-5401-a4.jpg"],
+    price: 32500, discount: 0, stock: 3, image: "/images/products/dell-latitude-5401.jpg", compareAtPrice: 68999, showCompare: "no", images: ["/images/products/dell-latitude-5401-a2.jpg", "/images/products/dell-latitude-5401-a3.jpg", "/images/products/dell-latitude-5401-a4.jpg"],
     description: "Premium refurbished Dell Latitude 5401 \u2013 Intel Core i5 9th Gen H-Series 16 / 512, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i5 9th Generation H-Series", ram: "16GB DDR4 RAM", storage: "512GB NVMe SSD", display: "14-inch Full HD Slim Screen", keyboard: "Backlit Keyboard", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -109,7 +109,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-36", name: "Dell Latitude 5300 \u2013 Intel Core i7 8th Gen 16 / 512", brand: "Dell", category: "Business",
-    price: 34500, discount: 0, stock: 3, image: "/images/products/dell-latitude-5300.jpg", compareAtPrice: 40500, showCompare: "no", images: ["/images/products/dell-latitude-5300-a2.jpg", "/images/products/dell-latitude-5300-a3.jpg", "/images/products/dell-latitude-5300-a4.jpg"],
+    price: 34500, discount: 0, stock: 3, image: "/images/products/dell-latitude-5300.jpg", compareAtPrice: 72999, showCompare: "no", images: ["/images/products/dell-latitude-5300-a2.jpg", "/images/products/dell-latitude-5300-a3.jpg", "/images/products/dell-latitude-5300-a4.jpg"],
     description: "Premium refurbished Dell Latitude 5300 \u2013 Intel Core i7 8th Gen 16 / 512, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i7 8th Generation", ram: "16GB RAM", storage: "512GB SSD", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -125,7 +125,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-34", name: "Dell Latitude 5400 \u2013 Intel Core i7 8th Gen 16 / 512", brand: "Dell", category: "Business",
-    price: 34500, discount: 0, stock: 3, image: "/images/products/dell-latitude-5400-a.jpg", compareAtPrice: 40500, showCompare: "no", images: ["/images/products/dell-latitude-5400-a-a2.jpg", "/images/products/dell-latitude-5400-a-a3.jpg", "/images/products/dell-latitude-5400-a-a4.jpg"],
+    price: 34500, discount: 0, stock: 3, image: "/images/products/dell-latitude-5400-a.jpg", compareAtPrice: 72999, showCompare: "no", images: ["/images/products/dell-latitude-5400-a-a2.jpg", "/images/products/dell-latitude-5400-a-a3.jpg", "/images/products/dell-latitude-5400-a-a4.jpg"],
     description: "Premium refurbished Dell Latitude 5400 \u2013 Intel Core i7 8th Gen 16 / 512, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i7 8th Generation", ram: "16GB DDR4 RAM", storage: "512GB NVMe SSD", display: "14-inch Full HD Slim Screen", keyboard: "Backlit Keyboard", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -141,7 +141,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-32", name: "HP ZBook Studio G6 \u2013 Intel Core i9 9th Gen Professional Workstation", brand: "HP", category: "Workstation",
-    price: 55500, discount: 0, stock: 3, image: "/images/products/hp-zbook-studio-g6.jpg", compareAtPrice: 65500, showCompare: "no", images: ["/images/products/hp-zbook-studio-g6-a2.jpg", "/images/products/hp-zbook-studio-g6-a3.jpg", "/images/products/hp-zbook-studio-g6-a4.jpg"],
+    price: 55500, discount: 0, stock: 3, image: "/images/products/hp-zbook-studio-g6.jpg", compareAtPrice: 114999, showCompare: "no", images: ["/images/products/hp-zbook-studio-g6-a2.jpg", "/images/products/hp-zbook-studio-g6-a3.jpg", "/images/products/hp-zbook-studio-g6-a4.jpg"],
     description: "Premium refurbished HP ZBook Studio G6 \u2013 Intel Core i9 9th Gen Professional Workstation, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i9 9th Generation", ram: "16GB DDR4 RAM", storage: "512GB NVMe SSD", gpu: "NVIDIA Quadro P1000 4GB Dedicated", display: "15.6-inch IPS Display", keyboard: "Backlit Keyboard", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -157,7 +157,7 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     id: "nc-30", name: "HP ProBook 440 G8 \u2013 Intel Core i5 11th Gen Business Laptop", brand: "HP", category: "Business",
-    price: 33500, discount: 0, stock: 3, image: "/images/products/hp-probook-440-g8-b.jpg", compareAtPrice: 39500, showCompare: "no", images: ["/images/products/hp-probook-440-g8-b-a2.jpg", "/images/products/hp-probook-440-g8-b-a3.jpg", "/images/products/hp-probook-440-g8-b-a4.jpg"],
+    price: 33500, discount: 0, stock: 3, image: "/images/products/hp-probook-440-g8-b.jpg", compareAtPrice: 70999, showCompare: "no", images: ["/images/products/hp-probook-440-g8-b-a2.jpg", "/images/products/hp-probook-440-g8-b-a3.jpg", "/images/products/hp-probook-440-g8-b-a4.jpg"],
     description: "Premium refurbished HP ProBook 440 G8 \u2013 Intel Core i5 11th Gen Business Laptop, quality-tested at Noor Computers, Kurla, Mumbai. Please call or WhatsApp the shop to confirm current stock and warranty details before ordering.",
     specs: { cpu: "Intel Core i5 11th Generation", ram: "8GB DDR4 RAM", storage: "256GB NVMe SSD", display: "14-inch Screen", keyboard: "Backlit Keyboard", warranty: "30-day testing guarantee" },
     featured: false, deal: false,
@@ -191,6 +191,10 @@ export const DEFAULT_SETTINGS: Settings = {
     "Quality-checked laptops in Kurla, Mumbai | Call or WhatsApp: +91 84548 04048 | Rated 4.9★ by customers on Google",
   budgetMax: 90000,
   lowStockThreshold: 4,
+  ram16UpgradePrice: 4000,
+  storage256UpgradePrice: 2500,
+  storage512UpgradePrice: 3500,
+  codBookingFee: 890,
   offerEnabled: true,
   offerPopupEnabled: true,
   offerTitle: "New Year gift",
@@ -210,13 +214,13 @@ export const DEFAULT_SETTINGS: Settings = {
   accessoriesEnabled: true,
   accessoriesTitle: "7 free accessories with every laptop",
   accessoriesList: [
-    "Noor Computer customized bag|500|/images/accessories/bag.jpg",
-    "Original adapter with power cable|500|/images/accessories/adapter.jpg",
-    "Laptop stand|300|/images/accessories/laptop-stand.jpg",
-    "Mouse|200|/images/accessories/mouse.jpg",
-    "Mouse pad|50|/images/accessories/mouse-pad.jpg",
-    "Keyboard protector|100|/images/accessories/keyboard-protector.jpg",
-    "Cleaning gel|100|/images/accessories/cleaning-gel.jpg",
+    "Noor Computer customized bag|1499|/images/accessories/bag.jpg",
+    "Original adapter with power cable|1999|/images/accessories/adapter.jpg",
+    "Laptop stand|1299|/images/accessories/laptop-stand.jpg",
+    "Mouse|899|/images/accessories/mouse.jpg",
+    "Mouse pad|399|/images/accessories/mouse-pad.jpg",
+    "Keyboard protector|499|/images/accessories/keyboard-protector.jpg",
+    "Cleaning gel|499|/images/accessories/cleaning-gel.jpg",
   ].join("\n"),
 };
 
