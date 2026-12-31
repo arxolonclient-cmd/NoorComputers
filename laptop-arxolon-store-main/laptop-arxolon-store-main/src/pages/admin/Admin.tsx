@@ -90,6 +90,7 @@ const TABS = [
   { id: "inventory", label: "Inventory", short: "Inventory", icon: Package },
   { id: "add", label: "Add New Laptop", short: "Add", icon: Plus },
   { id: "settings", label: "Settings", short: "Settings", icon: SettingsIcon },
+  { id: "offers", label: "Offers", short: "Offers", icon: BadgePercent },
   { id: "lowstock", label: "Low Stock", short: "Low Stock", icon: AlertTriangle },
 ] as const;
 
@@ -1518,6 +1519,437 @@ function SettingsTab({ bump }: { bump: () => void }) {
   );
 }
 
+
+/* =================================================================== */
+/* Offers tab — three special-offer styles (Yes/No) + free accessories */
+/* =================================================================== */
+
+function OfferToggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3.5">
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-ink">{label}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-ink/50">{hint}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={cx(
+          "relative h-9 w-16 shrink-0 rounded-full transition",
+          checked ? "bg-[#FDA739]" : "bg-ink/20"
+        )}
+      >
+        <span
+          className={cx(
+            "absolute top-1 grid h-7 w-7 place-items-center rounded-full bg-white text-[10px] font-extrabold text-ink shadow transition-all",
+            checked ? "left-8" : "left-1"
+          )}
+        >
+          {checked ? "ON" : "OFF"}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function YesNo({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex shrink-0 overflow-hidden rounded-full border-2 border-ink/15" role="group" aria-label={label}>
+      {[
+        { v: true, text: "Yes" },
+        { v: false, text: "No" },
+      ].map(({ v, text }) => (
+        <button
+          key={text}
+          type="button"
+          aria-pressed={checked === v}
+          aria-label={`${label} ${text}`}
+          onClick={() => onChange(v)}
+          className={cx(
+            "h-10 w-16 text-sm font-extrabold transition",
+            checked === v
+              ? v
+                ? "bg-[#FDA739] text-ink"
+                : "bg-ink text-white"
+              : "bg-white text-ink/45 hover:bg-paper"
+          )}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function OffersTab({ bump }: { bump: () => void }) {
+  const [form, setForm] = useState<Settings>(() => getSettings());
+  const [saved, setSaved] = useState(false);
+
+  const setField = <K extends keyof Settings>(key: K, value: Settings[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setSaved(false);
+  };
+
+  const style1On = form.offerStyle1Enabled ?? form.offerEnabled !== false;
+  const style2On = form.offerStyle2Enabled === true;
+  const style3On = form.offerStyle3Enabled === true;
+  const activeStyle = style1On ? 1 : style2On ? 2 : style3On ? 3 : null;
+
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    const current = getSettings();
+    const clamp = (v: unknown, max: number) =>
+      Math.min(max, Math.max(0, Math.round(Number(v) || 0)));
+    saveSettings({
+      ...current,
+      offerEnabled: activeStyle !== null,
+      offerPopupEnabled: form.offerPopupEnabled !== false,
+      offerStyle1Enabled: style1On,
+      offerTitle: (form.offerTitle ?? "").trim() || "Special offer",
+      offerDiscount: clamp(form.offerDiscount, 100000),
+      offerCondition: (form.offerCondition ?? "").trim(),
+      offerStyle2Enabled: style2On,
+      offerStyle2Title: (form.offerStyle2Title ?? "").trim() || "Special laptop offer",
+      offerStyle2Headline:
+        (form.offerStyle2Headline ?? "").trim() || "Good laptops, special price",
+      offerStyle2Discount: clamp(form.offerStyle2Discount, 100000),
+      offerStyle2Condition: (form.offerStyle2Condition ?? "").trim(),
+      offerStyle3Enabled: style3On,
+      offerStyle3Title: (form.offerStyle3Title ?? "").trim() || "Big discount",
+      offerStyle3Percent: clamp(form.offerStyle3Percent, 90),
+      offerStyle3OriginalPrice: clamp(form.offerStyle3OriginalPrice, 1000000),
+      offerStyle3Condition: (form.offerStyle3Condition ?? "").trim(),
+      accessoriesEnabled: form.accessoriesEnabled !== false,
+      accessoriesTitle: (form.accessoriesTitle ?? "").trim(),
+      accessoriesList: (form.accessoriesList ?? "").trim(),
+    });
+    setForm(getSettings());
+    setSaved(true);
+    bump();
+  };
+
+  const blockClass = (on: boolean) =>
+    cx(
+      "rounded-2xl border-2 p-4 transition sm:p-5",
+      on ? "border-[#FDA739] bg-[#FFF8EE]" : "border-ink/10 bg-white opacity-80"
+    );
+
+  const style3Percent = Math.min(90, Math.max(0, Math.round(Number(form.offerStyle3Percent) || 0)));
+  const style3Original = Math.max(0, Math.round(Number(form.offerStyle3OriginalPrice) || 0));
+
+  return (
+    <form
+      onSubmit={save}
+      className="mx-auto min-w-0 max-w-3xl rounded-2xl border border-ink/8 bg-white p-4 sm:p-6"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-display text-lg font-bold">Offers</h3>
+        {saved && <span className="badge shrink-0 bg-success/10 text-success">✓ Saved</span>}
+      </div>
+      <p className="mt-1 text-sm leading-relaxed text-ink/60">
+        Teen offer style hain. Jo style pasand ho us ko <b>Yes</b> karein, baaki ko{" "}
+        <b>No</b> rakhein — wahi offer website par popup, home page aur laptop
+        cards par dikhega. Teenon <b>No</b> kar dein to koi offer nahi dikhega,
+        sirf normal prices dikhengi.
+      </p>
+      <p className="mt-2 rounded-xl bg-paper px-3.5 py-2.5 text-sm font-bold text-ink">
+        {activeStyle
+          ? `Abhi website par Style ${activeStyle} wala offer chalega.`
+          : "Abhi koi offer nahi chalega — teenon style No hain."}
+      </p>
+
+      <div className="mt-5 space-y-4">
+        {/* ---------- Style 1 ---------- */}
+        <section className={blockClass(style1On)} aria-label="Offer Style 1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h4 className="font-display text-base font-bold">
+                Style 1 — New Year / Instagram offer
+              </h4>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink/55">
+                Neelay rang wala popup, gift aur chamak ke saath. Instagram follow
+                par har laptop par discount.
+              </p>
+            </div>
+            <YesNo
+              label="Style 1 offer"
+              checked={style1On}
+              onChange={(v) => setField("offerStyle1Enabled", v)}
+            />
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label className="label">Offer ka naam (title)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerTitle ?? ""}
+                onChange={(e) => setField("offerTitle", e.target.value)}
+                placeholder="New Year gift"
+              />
+              <p className="mt-1 text-xs text-ink/45">Maslan: New Year gift, Eid offer.</p>
+            </div>
+            <div className="min-w-0">
+              <label className="label">Har laptop par kitna off (₹)</label>
+              <input
+                type="number" min={0} max={100000} step={50}
+                className="input w-full min-w-0"
+                value={form.offerDiscount ?? 1000}
+                onChange={(e) => setField("offerDiscount", Number(e.target.value))}
+              />
+              <p className="mt-1 text-xs text-ink/45">
+                Popup mein: “{formatPrice(Math.max(0, Math.round(Number(form.offerDiscount) || 0)))} off on every laptop”.
+              </p>
+            </div>
+            <div className="min-w-0 sm:col-span-2">
+              <label className="label">Offer ki shart (condition)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerCondition ?? ""}
+                onChange={(e) => setField("offerCondition", e.target.value)}
+                placeholder="Follow @noorcomputers on Instagram to get this offer."
+              />
+            </div>
+          </div>
+          <div className="mt-4 rounded-2xl bg-ink px-5 py-4 text-center text-white">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#FFC978]">
+              {(form.offerTitle ?? "").trim() || "Special offer"}
+            </p>
+            <p className="mt-1 text-xl font-extrabold">
+              {formatPrice(Math.max(0, Math.round(Number(form.offerDiscount) || 0)))} off
+              <span className="block text-sm font-bold text-white/80">on every laptop you choose</span>
+            </p>
+            <p className="mt-1.5 text-[11px] uppercase tracking-widest text-white/40">
+              Style 1 preview — {style1On ? "Yes, ye chalega" : "No, band hai"}
+            </p>
+          </div>
+        </section>
+
+        {/* ---------- Style 2 ---------- */}
+        <section className={blockClass(style2On)} aria-label="Offer Style 2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h4 className="font-display text-base font-bold">
+                Style 2 — Laptop special offer
+              </h4>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink/55">
+                Orange rang wala design, laptop ki picture aur alag animation ke
+                saath.
+              </p>
+            </div>
+            <YesNo
+              label="Style 2 offer"
+              checked={style2On}
+              onChange={(v) => setField("offerStyle2Enabled", v)}
+            />
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label className="label">Offer ka naam (title)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerStyle2Title ?? ""}
+                onChange={(e) => setField("offerStyle2Title", e.target.value)}
+                placeholder="Special laptop offer"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="label">Har laptop par kitna off (₹)</label>
+              <input
+                type="number" min={0} max={100000} step={50}
+                className="input w-full min-w-0"
+                value={form.offerStyle2Discount ?? 0}
+                onChange={(e) => setField("offerStyle2Discount", Number(e.target.value))}
+              />
+              <p className="mt-1 text-xs text-ink/45">0 likhein to sirf headline dikhegi.</p>
+            </div>
+            <div className="min-w-0 sm:col-span-2">
+              <label className="label">Bari line (headline)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerStyle2Headline ?? ""}
+                onChange={(e) => setField("offerStyle2Headline", e.target.value)}
+                placeholder="Good laptops, special price"
+              />
+            </div>
+            <div className="min-w-0 sm:col-span-2">
+              <label className="label">Offer ki shart (condition)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerStyle2Condition ?? ""}
+                onChange={(e) => setField("offerStyle2Condition", e.target.value)}
+                placeholder="Visit our Kurla shop or message us on WhatsApp."
+              />
+            </div>
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl text-center text-white" style={{ background: "linear-gradient(135deg,#fb9d22,#fda739 60%,#ffc978 130%)" }}>
+            <div className="px-5 py-4">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-white/85">
+                {(form.offerStyle2Title ?? "").trim() || "Special laptop offer"}
+              </p>
+              <p className="mt-1 text-xl font-extrabold">
+                {(form.offerStyle2Headline ?? "").trim() || "Good laptops, special price"}
+              </p>
+              {Number(form.offerStyle2Discount) > 0 && (
+                <p className="mt-2 inline-block rounded-full bg-ink px-4 py-1 text-sm font-extrabold text-[#FFC978]">
+                  {formatPrice(Math.round(Number(form.offerStyle2Discount)))} off on laptops
+                </p>
+              )}
+              <p className="mt-1.5 text-[11px] uppercase tracking-widest text-white/70">
+                Style 2 preview — {style2On ? "Yes, ye chalega" : "No, band hai"}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Style 3 ---------- */}
+        <section className={blockClass(style3On)} aria-label="Offer Style 3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h4 className="font-display text-base font-bold">
+                Style 3 — Big discount (% off)
+              </h4>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink/55">
+                Coupon jaisa design, bara percent off aur kaati hui purani price.
+              </p>
+            </div>
+            <YesNo
+              label="Style 3 offer"
+              checked={style3On}
+              onChange={(v) => setField("offerStyle3Enabled", v)}
+            />
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0">
+              <label className="label">Offer ka naam (title)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerStyle3Title ?? ""}
+                onChange={(e) => setField("offerStyle3Title", e.target.value)}
+                placeholder="Big discount"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="label">Kitna percent off (%)</label>
+              <input
+                type="number" min={0} max={90} step={1}
+                className="input w-full min-w-0"
+                value={form.offerStyle3Percent ?? 0}
+                onChange={(e) => setField("offerStyle3Percent", Number(e.target.value))}
+              />
+              <p className="mt-1 text-xs text-ink/45">Maslan 20 likhein to “20% OFF” dikhega.</p>
+            </div>
+            <div className="min-w-0">
+              <label className="label">Purani price misaal (₹, kaat kar dikhegi)</label>
+              <input
+                type="number" min={0} max={1000000} step={500}
+                className="input w-full min-w-0"
+                value={form.offerStyle3OriginalPrice ?? 0}
+                onChange={(e) => setField("offerStyle3OriginalPrice", Number(e.target.value))}
+              />
+              <p className="mt-1 text-xs text-ink/45">0 likhein to price misaal nahi dikhegi.</p>
+            </div>
+            <div className="min-w-0">
+              <label className="label">Offer ki shart (condition)</label>
+              <input
+                className="input w-full min-w-0"
+                value={form.offerStyle3Condition ?? ""}
+                onChange={(e) => setField("offerStyle3Condition", e.target.value)}
+                placeholder="Discount on selected laptops."
+              />
+            </div>
+          </div>
+          <div className="mt-4 rounded-2xl border-[2.5px] border-dashed border-[#FB9D22] bg-[#FFF8EE] px-5 py-4 text-center">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#B95E00]">
+              {(form.offerStyle3Title ?? "").trim() || "Big discount"}
+            </p>
+            <p className="mt-1 text-4xl font-extrabold text-ink">
+              {style3Percent}% <span className="text-[#B95E00]">OFF</span>
+            </p>
+            {style3Original > 0 && (
+              <p className="mt-1 text-base font-extrabold text-ink">
+                <span className="mr-2 font-bold text-ink/40 line-through">{formatPrice(style3Original)}</span>
+                {formatPrice(Math.round(style3Original * (1 - style3Percent / 100)))}
+              </p>
+            )}
+            <p className="mt-1.5 text-[11px] uppercase tracking-widest text-ink/40">
+              Style 3 preview — {style3On ? "Yes, ye chalega" : "No, band hai"}
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div className="mt-5 space-y-3">
+        <OfferToggle
+          label="Offer popup — ON / OFF"
+          hint="Website khulte hi offer ka popup box aayega. OFF ho to offer sirf page par dikhega, popup nahi."
+          checked={form.offerPopupEnabled !== false}
+          onChange={(v) => setField("offerPopupEnabled", v)}
+        />
+        <OfferToggle
+          label="Free accessories — ON / OFF"
+          hint="Har laptop ke saath free accessories wali patti home aur laptop page par dikhegi."
+          checked={form.accessoriesEnabled !== false}
+          onChange={(v) => setField("accessoriesEnabled", v)}
+        />
+      </div>
+
+      <div className="mt-6 grid gap-4">
+        <div className="min-w-0">
+          <label className="label">Free accessories ka heading</label>
+          <input
+            className="input w-full min-w-0"
+            value={form.accessoriesTitle ?? ""}
+            onChange={(e) => setField("accessoriesTitle", e.target.value)}
+            placeholder="7 free accessories with every laptop"
+          />
+        </div>
+        <div className="min-w-0">
+          <label className="label">Free accessories ki list</label>
+          <textarea
+            rows={7}
+            className="input w-full min-w-0 resize-none font-mono text-sm"
+            value={form.accessoriesList ?? ""}
+            onChange={(e) => setField("accessoriesList", e.target.value)}
+            placeholder={"Laptop bag|300\nWireless mouse|200"}
+          />
+          <p className="mt-1 text-xs leading-relaxed text-ink/45">
+            Har line mein ek accessory likhein. Naam ke baad | laga kar us ki purani
+            price likhein — wo price kaat kar FREE likha aayega. Picture lagani ho
+            to ek aur | laga kar picture ka path likhein, maslan:
+            Mouse|200|/images/accessories/mouse.jpg
+          </p>
+        </div>
+      </div>
+
+      <button type="submit" className="btn-primary mt-5 w-full px-7 py-3 sm:w-auto">
+        Save Offers — website par lagayein
+      </button>
+    </form>
+  );
+}
+
+
 /* =================================================================== */
 /* Admin page — sticky blurred header, every main button in one line   */
 /* =================================================================== */
@@ -1615,7 +2047,7 @@ export function Admin() {
           {/* Every main button, one line, always visible */}
           <nav
             aria-label="Admin sections"
-            className="nc-admin-nav -mx-3 grid grid-cols-6 gap-1 px-3 pb-3 pt-2.5 sm:-mx-5 sm:flex sm:gap-1.5 sm:overflow-x-auto sm:px-5 lg:-mx-7 lg:px-7"
+            className="nc-admin-nav -mx-3 grid grid-cols-7 gap-1 px-3 pb-3 pt-2.5 sm:-mx-5 sm:flex sm:gap-1.5 sm:overflow-x-auto sm:px-5 lg:-mx-7 lg:px-7"
           >
             {TABS.map(({ id, label, short, icon: Icon }) => {
               const badge =
@@ -1632,7 +2064,7 @@ export function Admin() {
                   aria-current={tab === id ? "page" : undefined}
                   aria-label={label}
                   className={cx(
-                    "relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-center text-[10.5px] font-bold leading-tight transition sm:min-h-[48px] sm:shrink-0 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-full sm:px-4 sm:py-2.5 sm:text-sm",
+                    "relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-center text-[9.5px] font-bold leading-tight tracking-[-0.02em] transition sm:min-h-[48px] sm:shrink-0 sm:flex-row sm:gap-2 sm:whitespace-nowrap sm:rounded-full sm:px-4 sm:py-2.5 sm:text-sm",
                     tab === id
                       ? "bg-[#FDA739] text-ink shadow-[0_8px_20px_-8px_rgba(251,157,34,0.8)]"
                       : "bg-white/70 text-ink/65 ring-1 ring-ink/10 hover:bg-white hover:text-ink"
@@ -1666,6 +2098,7 @@ export function Admin() {
         )}
         {tab === "add" && <AddTab onAdd={openAdd} />}
         {tab === "settings" && <SettingsTab key={tick} bump={bump} />}
+        {tab === "offers" && <OffersTab key={tick} bump={bump} />}
         {tab === "lowstock" && (
           <LowStockTab key={tick} bump={bump} onEdit={openEdit} />
         )}
