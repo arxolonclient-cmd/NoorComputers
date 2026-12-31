@@ -6,6 +6,7 @@ import CartDrawer from "./components/CartDrawer";
 import BottomNav from "./components/BottomNav";
 import Splash from "./components/Splash";
 import WhatsAppFloat from "./components/WhatsAppFloat";
+import OfferPopup from "./components/OfferPopup";
 import Toasts from "./components/Toasts";
 import { CompareBar, QuizSheet, TrackSheet } from "./components/Sheets";
 import Home from "./pages/Home";
@@ -79,6 +80,7 @@ function StoreShell() {
       {!isAdmin && <TrackSheet />}
       {!isAdmin && <QuizSheet />}
       {!isAdmin && <CompareBar />}
+      {!isAdmin && <OfferPopup />}
       {!isAdmin && <WhatsAppFloat />}
       {!isAdmin && <BottomNav />}
       <Toasts />

@@ -350,3 +350,125 @@ input.nc-range::-moz-range-thumb {
 .nc-public details.nc-faq summary::-webkit-details-marker { display:none; }
 .nc-public details.nc-faq[open ] .nc-faq-chevron { transform:rotate(180deg); }
 .nc-public .nc-faq-chevron { transition:transform .15s ease; }
+
+/* ---- Final round: offer popup, accessories, trees, entrance motion ---- */
+@keyframes nc-offer-pop {
+  0% { opacity: 0; transform: translateY(26px) scale(0.94); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.015); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.nc-offer-pop { animation: nc-offer-pop 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+@keyframes nc-gift-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+.nc-gift-bob { animation: nc-gift-bob 2.2s ease-in-out infinite; }
+.nc-sparkle {
+  position: absolute; width: 7px; height: 7px; border-radius: 999px;
+  background: var(--nc-orange-light, #ffc978); opacity: 0;
+  animation: nc-sparkle-twinkle 2s ease-in-out infinite;
+}
+@keyframes nc-sparkle-twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes nc-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.nc-rise { animation: nc-rise 0.55s ease-out both; }
+@keyframes nc-float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.nc-float { animation: nc-float-y 2.6s ease-in-out infinite; }
+
+/* Animated trees scene above the footer (Noor navy / light orange) */
+.nc-trees { display: block; width: 100%; height: auto; }
+.nc-tree-sway {
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  animation: nc-tree-sway 3.6s ease-in-out infinite;
+}
+@keyframes nc-tree-sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+.nc-sun-pulse {
+  transform-origin: center; transform-box: fill-box;
+  animation: nc-sun-pulse 4s ease-in-out infinite;
+}
+@keyframes nc-sun-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+.nc-cloud-drift { animation: nc-cloud-drift 26s linear infinite; }
+@keyframes nc-cloud-drift {
+  from { transform: translateX(-30px); }
+  to { transform: translateX(30px); }
+}
+.nc-bird { animation: nc-bird-fly 9s ease-in-out infinite; }
+@keyframes nc-bird-fly {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(26px, -8px); }
+}
+
+/* Product photos: gentle sharpen/contrast so client pictures look HD */
+.nc-public img { filter: contrast(1.04) saturate(1.05); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-offer-pop, .nc-gift-bob, .nc-sparkle, .nc-rise, .nc-float,
+  .nc-tree-sway, .nc-sun-pulse, .nc-cloud-drift, .nc-bird { animation: none; }
+  .nc-sparkle { opacity: 0.7; }
+}
+
+/* Top ticker marquee — continuous horizontal movement like the sample */
+@keyframes nc-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.nc-marquee {
+  animation: nc-marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+.nc-ticker-strip:hover .nc-marquee { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .nc-marquee { animation: none; }
+}
+
+/* Offer Style 2 — orange laptop design, rings + picture slide-in */
+.nc-offer2-head { background: linear-gradient(135deg, #fb9d22 0%, #fda739 55%, #ffc978 130%); }
+.nc-offer2-ring {
+  position: absolute; width: 110px; height: 110px; border-radius: 999px;
+  border: 14px solid rgba(255,255,255,.28);
+  animation: nc-offer2-ring 3.2s ease-in-out infinite;
+}
+@keyframes nc-offer2-ring {
+  0%, 100% { transform: scale(1); opacity: .8; }
+  50% { transform: scale(1.14); opacity: 1; }
+}
+@keyframes nc-offer2-img-in {
+  from { opacity: 0; transform: translateX(46px) rotate(1.5deg); }
+  to { opacity: 1; transform: translateX(0) rotate(0); }
+}
+.nc-offer2-img { animation: nc-offer2-img-in .6s cubic-bezier(.22,1,.36,1) .15s both; }
+@keyframes nc-offer2-badge-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.nc-offer2-badge { animation: nc-offer2-badge-pulse 1.8s ease-in-out infinite; }
+
+/* Offer Style 3 — big discount coupon card */
+.nc-offer3-coupon {
+  border: 2.5px dashed var(--nc-orange-hover, #fb9d22);
+  background: linear-gradient(180deg, #fff8ee 0%, #ffffff 70%);
+}
+@keyframes nc-offer3-wiggle {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.08); }
+}
+.nc-offer3-wiggle { animation: nc-offer3-wiggle 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nc-offer2-ring, .nc-offer2-img, .nc-offer2-badge, .nc-offer3-wiggle { animation: none; }
+}
