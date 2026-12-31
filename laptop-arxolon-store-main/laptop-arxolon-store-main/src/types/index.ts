@@ -88,6 +88,10 @@ export interface Order {
   id: string;
   items: OrderItem[];
   subtotal: number;
+  /** Coupon discount deducted before GST (NOOR1000) */
+  discount?: number;
+  /** 18% GST on (subtotal - discount) */
+  gstAmount?: number;
   deliveryFee: number;
   total: number;
   customer: CustomerInfo;
