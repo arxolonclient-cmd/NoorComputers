@@ -238,15 +238,34 @@
 .nc-admin-nav { scrollbar-width: none; -ms-overflow-style: none; }
 .nc-admin-nav::-webkit-scrollbar { display: none; }
 
-/* Budget slider */
+/* Budget slider — the line itself is animated: an orange/navy fill up
+   to the thumb with a light shimmer constantly flowing along it, so the
+   line visibly moves even between value changes. */
+@keyframes nc-budget-flow {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 56px 0, 0 0; }
+}
 input.nc-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 6px;
+  height: 12px;
   border-radius: 999px;
-  background: #dbe4f0;
   outline: none;
+  cursor: pointer;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.55) 0 10px, rgba(255,255,255,0) 10px 28px),
+    linear-gradient(90deg, var(--nc-orange, #fda739) 0%, #fb9d22 var(--nc-budget-pct, 25%), #dbe4f0 var(--nc-budget-pct, 25%));
+  background-size: 56px 100%, 100% 100%;
+  animation: nc-budget-flow 0.9s linear infinite;
+  box-shadow: inset 0 1px 3px rgba(8,33,74,.25);
+}
+input.nc-range::-moz-range-track {
+  height: 12px; border-radius: 999px; background: #dbe4f0;
+}
+input.nc-range::-moz-range-progress {
+  height: 12px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--nc-orange, #fda739), #fb9d22);
 }
 input.nc-range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -505,12 +524,16 @@ input.nc-range::-moz-range-thumb {
 .nc-coupon-chip-dark { border:2px dashed var(--nc-orange-hover,#fb9d22); background:#fff8ee; }
 /* Animated budget slider thumb until touched */
 @keyframes nc-range-pulse {
-  0%,100% { box-shadow: 0 2px 8px rgba(8,33,74,.35), 0 0 0 0 rgba(253,167,57,.55); }
-  50% { box-shadow: 0 2px 8px rgba(8,33,74,.35), 0 0 0 12px rgba(253,167,57,0); }
+  0%,100% { transform: scale(1); box-shadow: 0 2px 8px rgba(8,33,74,.35), 0 0 0 0 rgba(253,167,57,.6); }
+  50% { transform: scale(1.14); box-shadow: 0 3px 10px rgba(8,33,74,.4), 0 0 0 14px rgba(253,167,57,0); }
 }
 input.nc-range-animated::-webkit-slider-thumb { animation: nc-range-pulse 1.6s ease-in-out infinite; }
 input.nc-range-animated::-moz-range-thumb { animation: nc-range-pulse 1.6s ease-in-out infinite; }
 input.nc-range { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  input.nc-range, input.nc-range-animated::-webkit-slider-thumb,
+  input.nc-range-animated::-moz-range-thumb { animation: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .nc-hero-text,.nc-hero-art,.nc-hero-bob,.nc-hero-rise,.nc-hero-sparkles,
   .nc-hero-scan,.nc-hero-route,.nc-hero-cursor,.nc-hero-steam { animation:none; }
