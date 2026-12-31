@@ -239,7 +239,7 @@ export function Home() {
                       )}
                     </div>
                   </div>
-                  <div className={`mx-auto w-full max-w-[300px] sm:max-w-[380px] ${i === slide ? "nc-hero-art" : ""}`}>
+                  <div className={`mx-auto w-full max-w-[340px] sm:max-w-[470px] ${i === slide ? "nc-hero-art" : ""}`}>
                     <HeroArt kind={s.kind} />
                   </div>
                 </div>
