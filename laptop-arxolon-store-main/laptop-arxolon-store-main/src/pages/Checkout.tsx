@@ -7,6 +7,7 @@ import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
 import { formatPrice } from "../lib/format";
 import { configPrices } from "../lib/config";
+import { getOfferInfo } from "../lib/offers";
 
 
 interface Errors {
@@ -27,6 +28,8 @@ export function Checkout() {
     phone: user?.phone ?? "",
     address: "",
     city: "",
+    pincode: "",
+    state: "",
     notes: "",
   });
   const [searchParams] = useSearchParams();
@@ -34,9 +37,14 @@ export function Checkout() {
     searchParams.get("pay") === "full" ? "full" : "cod"
   );
   const [errors, setErrors] = useState<Errors>({});
+  const [coupon, setCoupon] = useState("");
+  const [couponApplied, setCouponApplied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const subtotal = cartSubtotal(items);
+  const rawSubtotal = cartSubtotal(items);
+  const offer = getOfferInfo();
+  const couponDiscount = couponApplied && offer.enabled ? Math.min(1000, rawSubtotal) : 0;
+  const subtotal = rawSubtotal - couponDiscount;
   const codFee = configPrices().codFee;
   const total = payChoice === "cod" ? subtotal + codFee : subtotal;
   const waOrderText = [
@@ -44,11 +52,12 @@ export function Checkout() {
     ...items.map(
       (i) => `• ${i.name}${i.configLabel ? ` (${i.configLabel})` : ""} x${i.qty} — ${formatPrice(i.salePrice * i.qty)}`
     ),
+    couponApplied ? `Coupon NOOR1000 applied: −${formatPrice(couponDiscount)}.` : "",
     payChoice === "cod"
       ? `Payment: Cash on delivery. Book for ${formatPrice(codFee)} advance (delivery charge), ${formatPrice(subtotal)} at home. Total ${formatPrice(total)}.`
       : `Payment: Full payment ${formatPrice(total)}.`,
     form.name.trim() ? `Name: ${form.name.trim()}` : "",
-    form.city.trim() ? `City: ${form.city.trim()}` : "",
+    form.city.trim() ? `City: ${form.city.trim()} ${form.pincode.trim()} ${form.state.trim()}` : "",
   ].filter(Boolean).join("\n");
 
   const set = (key: keyof typeof form) => (value: string) => {
@@ -203,6 +212,8 @@ export function Checkout() {
                 </datalist>
                 {errors.city && <p className="nc-error">{errors.city}</p>}
               </div>
+              <div><label className="nc-label" htmlFor="co-pincode">PIN code</label><input id="co-pincode" inputMode="numeric" className="nc-input" value={form.pincode} onChange={(e)=>set("pincode")(e.target.value)} placeholder="400070" /></div>
+              <div><label className="nc-label" htmlFor="co-state">State</label><input id="co-state" className="nc-input" value={form.state} onChange={(e)=>set("state")(e.target.value)} placeholder="Maharashtra" /></div>
               <div className="sm:col-span-2">
                 <label className="nc-label" htmlFor="co-address">Your address *</label>
                 <input
@@ -299,9 +310,17 @@ export function Checkout() {
               ))}
             </ul>
 
+            <div className="mt-4 rounded-2xl border border-dashed border-accent bg-[#FFF6E8] p-3">
+              <label className="text-[13px] font-extrabold text-ink" htmlFor="co-coupon">Coupon code</label>
+              <div className="mt-2 flex gap-2">
+                <input id="co-coupon" value={coupon} onChange={(e)=>setCoupon(e.target.value.toUpperCase())} placeholder="NOOR1000" className="nc-input flex-1 uppercase" />
+                <button type="button" className="h-12 shrink-0 rounded-xl bg-ink px-4 text-[14px] font-bold text-white" onClick={()=>{ if(coupon.trim()==="NOOR1000" && offer.enabled){setCouponApplied(true);pushToast("NOOR1000 applied — ₹1,000 off.","success");} else {setCouponApplied(false);pushToast("This coupon is not valid right now.","error");} }}>Apply</button>
+              </div>
+              {couponApplied && <p className="mt-2 text-[13px] font-bold text-accent-dark">NOOR1000 applied · −{formatPrice(couponDiscount)}</p>}
+            </div>
             <dl className="mt-4 space-y-2.5 border-t border-ink/8 pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-ink/55">Laptops</dt>
+                <dt className="text-ink/55">Laptops{couponApplied ? " (after NOOR1000)" : ""}</dt>
                 <dd className="font-bold">{formatPrice(subtotal)}</dd>
               </div>
               {payChoice === "cod" && (

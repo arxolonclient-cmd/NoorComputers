@@ -59,8 +59,8 @@ export function AboutPage() {
   const stats: Array<[string, string]> = [
     ["4.9★", "Google rating"],
     ["91", "Google reviews"],
-    ["21", "Laptops listed"],
-    ["Kurla", "Mumbai shop"],
+    ["25", "Checks on every laptop"],
+    ["1 year", "Warranty on hardware"],
   ];
   return (
     <Shell
@@ -95,15 +95,15 @@ export function AboutPage() {
       </div>
 
       <section className="nc-card nc-card-pad mt-5">
-        <h2 className="text-[20px] font-extrabold text-ink">How we help you</h2>
+        <h2 className="text-[20px] font-extrabold text-ink">How a laptop reaches you</h2>
         <ul className="mt-3 grid gap-2.5 text-[15px] leading-relaxed text-ink/72">
-          <li>• See the laptop, price and details clearly on this website.</li>
-          <li>• Tap Buy now and send your name and phone number.</li>
-          <li>• We confirm stock, delivery and payment on WhatsApp.</li>
-          <li>• You can also visit the shop and see the laptop first.</li>
+          <li>1. Sourced from offices replacing their laptops.</li>
+          <li>2. 25-point hardware check: motherboard, display, keyboard, ports, hinges, speakers, camera, Wi-Fi and battery.</li>
+          <li>3. RAM and SSD fitted to the size you choose, with licensed Windows ready.</li>
+          <li>4. Photographed, priced and listed — then delivered across India in 6 to 7 days.</li>
         </ul>
         <P>
-          Visit us at {settings.address}, or call and WhatsApp us on {settings.phone}.
+          After you buy: 1-year warranty on all hardware parts, free phone/video support, free pickup for major problems, and replacement if a fault cannot be fixed. Visit us at {settings.address}, or call and WhatsApp us on {settings.phone}.
         </P>
       </section>
 
@@ -131,20 +131,22 @@ const FAQS: Array<[string, string]> = [
   ],
   [
     "Are the laptops checked?",
-    "Yes. Every laptop is quality-checked before it is sold, and it comes with a 30-day testing guarantee.",
+    "Yes. Every laptop passes a 25-point check before it is sold, with licensed Windows installed.",
   ],
   [
     "What warranty do I get?",
-    "Laptops come with warranty support. Confirm the exact duration for your model with the shop — we explain everything in simple words.",
+    "Yes — a 1-year full warranty on all hardware parts from delivery. Physical/liquid damage, outside repair, software issues and gradual battery loss are not covered.",
   ],
   [
     "Can I see the laptop before buying?",
-    "Yes. Visit our shop at Phoenix Paragon Plaza, Kurla West, Mumbai. Or ask us on WhatsApp and we will help you.",
+    "Yes — free WhatsApp video call to see the exact laptop live, or visit Phoenix Paragon Plaza, Kurla West, Mumbai and test it yourself.",
   ],
   [
     "Which laptop is good for me?",
     "Tap “Help me choose” on the home page and answer 3 easy questions. Or call us on +91 84548 04048 and tell us your work and budget.",
   ],
+  ["Do you deliver outside Mumbai?", "Yes, anywhere in India in 6 to 7 days. Free delivery on full payment; ₹890 delivery charge on cash on delivery."],
+  ["I paid by UPI — why does the site not show it?", "UPI apps cannot tell a website a payment went through. Send the screenshot on WhatsApp and we confirm during shop hours."],
   [
     "How do I track my order?",
     "Tap the track icon at the top and type your order number or phone number. You can also see your orders in Profile.",
@@ -155,7 +157,7 @@ const FAQS: Array<[string, string]> = [
   ],
   [
     "How do I pay?",
-    "Send the order first. The shop will confirm payment with you on WhatsApp before you pay.",
+    "Cash on delivery: pay only the ₹890 delivery charge in advance, laptop price at your door. Full payment in advance: delivery is free. UPI screenshot on WhatsApp confirms payment.",
   ],
 ];
 
@@ -219,12 +221,10 @@ export function WarrantyPage() {
       <section id="warranty" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">Warranty</h2>
         <div className="mt-3 rounded-xl bg-[#fff4e0] p-4 text-[15px] font-semibold leading-relaxed text-ink">
-          Every laptop is quality-checked before sale and comes with a 30-day
-          testing guarantee and warranty support.
+          Every laptop has a 1-year warranty on all hardware parts, starting on the day it is delivered. Support, pickup, repair and return delivery are free during the warranty.
         </div>
         <P>
-          Confirm the exact warranty duration for your model with the shop
-          before you buy. We explain it in simple words, without fine print.
+          Not covered: physical damage, liquid damage, repair or opening by anyone else, serial number removed/changed, viruses or software you installed, and gradual loss of battery backup. A battery that stops charging or working is covered.
         </P>
         <ol className="mt-5 grid gap-3">
           {[
@@ -247,34 +247,28 @@ export function WarrantyPage() {
       <section id="how-to-buy" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">How to buy</h2>
         <P>
-          Tap Buy now, fill your name, phone number and address, and send the
-          order. You do not need an account.
+          Tap Buy now, choose RAM/SSD and how to pay, fill your name, phone and address, and send the order. You do not need an account. Back up your files and remove passwords before sending a laptop for repair — repair can erase data.
         </P>
       </section>
 
       <section id="delivery-payment" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">Delivery & payment</h2>
         <P>
-          After you send the order, the shop confirms stock, delivery and
-          payment with you on WhatsApp. Please confirm these details with the
-          shop before paying.
+          We deliver anywhere in India in 6 to 7 days. Delivery is free on full payment and ₹890 on cash on delivery; you can also collect from the shop. If it has not arrived within 15 days of confirmation you may cancel for a full refund including ₹890. Check the parcel on arrival — if torn/wet/opened, photograph it and contact us at once; wrong or damaged laptops must be reported within 48 hours.
         </P>
       </section>
 
       <section id="returns-refunds" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">Returns & refunds</h2>
         <P>
-          If there is a problem with your laptop, call or WhatsApp the shop
-          first. The shop will explain the return or refund step for your
-          order and model.
+          Cancel free any time before dispatch. Full refund including ₹890 if we cannot supply, it does not arrive within 15 days, or the wrong/damaged laptop arrives and you choose a refund. Refusing a good parcel keeps the ₹890 delivery charge. Change of mind after delivery is not refunded. Approved refunds are credited within 14 working days to your payment method (bank/UPI for cash orders).
         </P>
       </section>
 
       <section id="privacy" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">Privacy</h2>
         <P>
-          Your name, phone number, email and address are used to confirm and
-          manage your order. Do not share your account password with anyone.
+          We collect only what an order needs: name, phone, email and delivery address. Payment screenshots are used only to confirm payment. Details are shared only with the courier for your shipment; we do not sell your data. Ask on WhatsApp any time to delete your account and details.
         </P>
       </section>
 
@@ -310,8 +304,7 @@ export function TermsPage() {
         </P>
         <h2 className="mt-6 text-[19px] font-extrabold text-ink">Warranty</h2>
         <P>
-          Laptops come with a 30-day testing guarantee and warranty support.
-          Confirm the exact warranty duration for your model with the shop.
+          Laptops come with a 1-year warranty on all hardware parts from delivery, with free support, pickup, repair and return delivery during warranty.
         </P>
         <h2 className="mt-6 text-[19px] font-extrabold text-ink">Your details</h2>
         <P>

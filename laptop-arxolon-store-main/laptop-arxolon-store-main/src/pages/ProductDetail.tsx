@@ -175,12 +175,13 @@ export function ProductDetail() {
     ["Storage", `${chosenStorage}GB SSD`],
     ["Screen", product.specs.display],
     ["Graphics", product.specs.gpu],
-    ["Windows / OS", product.specs.os],
-    ["Battery", product.specs.battery],
     ["Weight", product.specs.weight],
     ["Keyboard", product.specs.keyboard],
     ["Ports", product.specs.ports],
-    ["Warranty", product.specs.warranty],
+    ["Battery", product.specs.battery ?? "Minimum 2 hours, health 85% or more"],
+    ["Windows", product.specs.os ?? "Lifetime licence included"],
+    ["Warranty", "1 year, all hardware parts"],
+    ["In the box", "Laptop, charger and 7 free accessories"],
   ];
 
   return (
@@ -297,7 +298,7 @@ export function ProductDetail() {
               <span className="text-[13px] font-semibold text-ink/55">{product.category}</span>
             </div>
             <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[13px] font-extrabold text-white">
-              <BadgeCheck size={16} className="text-accent-light" /> 25-point check on this laptop
+              <BadgeCheck size={16} className="text-accent-light" /> Actual photos · 1 Year Warranty · 25-point check
             </p>
             {product.specs.warranty && (
               <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-ink/70">
@@ -313,8 +314,13 @@ export function ProductDetail() {
                 </p>
               )}
               <p className="text-[32px] font-extrabold leading-tight text-ink">
-                {formatPrice(price)}
+                {formatPrice(price)}{" "}
+                {showOld && <span className="text-[17px] font-bold text-ink/45 line-through">{formatPrice(product.compareAtPrice as number)}</span>}
               </p>
+              {showOld && <p className="mt-1 text-[13.5px] font-bold text-accent-dark">You save {formatPrice((product.compareAtPrice as number)-price)} · All taxes included</p>}
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                {[["25","points checked"],["1 year","full warranty"],["6 to 7","days to deliver"]].map(([a,b])=>(<div key={b} className="rounded-xl bg-[#EEF2F7] px-2 py-2.5"><p className="text-[17px] font-extrabold text-ink">{a}</p><p className="text-[11.5px] font-semibold text-ink/55">{b}</p></div>))}
+              </div>
               <p className="mt-1 text-[13.5px] font-semibold text-ink/70">
                 {config.label}
                 {config.extra !== 0 && (
@@ -408,6 +414,7 @@ export function ProductDetail() {
                 pehle advance dena hoga. Laptop ki price ghar par delivery ke
                 waqt dein.
               </p>
+              <p className="mt-2 text-[13px] font-semibold text-white/80">Expected delivery in 6 to 7 days if you order today.</p>
               <p className="mt-3 text-[13px] font-extrabold uppercase tracking-widest text-accent-light">
                 Choose how to pay
               </p>
@@ -542,13 +549,14 @@ export function ProductDetail() {
           </div>
         </div>
 
+        <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5"><h2 className="text-[20px] font-extrabold text-ink">After you pay</h2><ol className="mt-3 grid gap-3 sm:grid-cols-3">{[["We keep your laptop aside","Your order is confirmed and one is held in your name."],["We pack and send it","You can follow the parcel on this website."],["It reaches you in 6 to 7 days","Your 1-year warranty starts that day."]].map(([a,b],i)=>(<li key={a} className="rounded-2xl bg-[#EEF2F7] p-4"><span className="grid h-8 w-8 place-items-center rounded-full bg-accent font-extrabold text-ink">{i+1}</span><p className="mt-2 font-bold text-ink">{a}</p><p className="mt-1 text-[13.5px] text-ink/60">{b}</p></li>))}</ol><p className="mt-4 text-[14px] font-bold text-ink">Good for</p><div className="mt-2 flex flex-wrap gap-2">{["Good for students","Good for office & business","Good for coding & dev","Good for everyday use"].map(x=>(<span key={x} className="rounded-full border border-ink/15 px-3.5 py-2 text-[13px] font-semibold text-ink">{x}</span>))}</div></section>
         <div className="mt-6">
           <AccessoriesBand compact />
         </div>
 
         {/* Spec table */}
         <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5" aria-label="Laptop details">
-          <h2 className="text-[20px] font-extrabold text-ink">Laptop details</h2>
+          <h2 className="text-[20px] font-extrabold text-ink">Full configuration</h2>
           <dl className="mt-3 divide-y divide-ink/6">
             {specRows
               .filter(([, v]) => v)
@@ -560,9 +568,7 @@ export function ProductDetail() {
               ))}
           </dl>
           <p className="mt-4 rounded-xl bg-[#EEF2F7] px-4 py-3 text-[13.5px] leading-relaxed text-ink/70">
-            Every laptop is quality-checked before sale and comes with warranty
-            support. Confirm the exact warranty duration for this model with
-            the shop on WhatsApp: +91 84548 04048.
+            Every laptop is 25-point checked before sale and comes with a 1-year warranty on all hardware parts. Questions? WhatsApp +91 84548 04048.
           </p>
         </section>
 
@@ -573,16 +579,14 @@ export function ProductDetail() {
           </p>
           <h2 className="mt-1.5 text-[22px] font-extrabold">What is covered</h2>
           <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-white/75">
-            This laptop comes with a 30-day testing guarantee and warranty
-            support. Confirm the exact warranty duration for this model with
-            the shop on WhatsApp: +91 84548 04048.
+            1 year full warranty — all hardware parts, from the day it is delivered. Something goes wrong? This is exactly what we do, in this order, and every step is free: a dedicated engineer helps you, free pick and drop all over India, we replace the faulty part, we replace the whole laptop if needed, or you pick another matching model.
           </p>
           <ul className="mt-4 grid gap-2.5 text-[14.5px] sm:grid-cols-2">
             {[
-              "25-point check passed before sale",
-              "Testing-guarantee faults fixed by the shop",
-              "Help on call and WhatsApp in simple words",
-              "Checked again before it comes back to you",
+              "A dedicated engineer, assigned to you",
+              "Free pick and drop, all over India",
+              "We replace the faulty part — genuine part, no cost",
+              "We replace the whole laptop, or you pick another model",
             ].map((line) => (
               <li key={line} className="flex items-start gap-2 rounded-xl bg-white/8 px-3.5 py-3">
                 <BadgeCheck size={18} className="mt-0.5 shrink-0 text-accent-light" /> {line}
@@ -595,7 +599,7 @@ export function ProductDetail() {
             gradual loss of battery backup with use.
           </p>
           <Link to="/warranty" className="mt-4 inline-flex h-12 items-center rounded-xl bg-white px-5 text-[15px] font-bold text-ink">
-            Read warranty &amp; support
+            Read the full warranty policy →
           </Link>
         </section>
 
@@ -610,7 +614,7 @@ export function ProductDetail() {
               ],
               [
                 "Is this laptop checked?",
-                "Yes. Every laptop passes a 25-point check before it is sold, and it comes with a 30-day testing guarantee.",
+                "Yes. Every laptop passes a 25-point check before it is sold, and it comes with a 1-year warranty on all hardware parts.",
               ],
               [
                 "Can I see it on a video call first?",

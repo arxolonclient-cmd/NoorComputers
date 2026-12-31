@@ -89,7 +89,7 @@ function OrderCard({ order }: { order: Order }) {
             </p>
             <span className="text-sm text-ink/50">×{i.qty}</span>
             <span className="w-24 text-right text-sm font-bold">
-              {formatPrice(i.salePrice * i.qty)}
+              {i.configLabel && <span className="block text-[12px] font-bold text-ink/55">{i.configLabel} · 25-point checked</span>}{formatPrice(i.salePrice * i.qty)}
             </span>
           </li>
         ))}

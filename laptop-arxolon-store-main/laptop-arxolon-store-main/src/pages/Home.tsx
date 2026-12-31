@@ -120,9 +120,9 @@ export function Home() {
           }]
         : []),
       { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: `Study laptops from ${lowest}`, btn: "Student laptops", to: "/shop?use=student" },
-      { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "Screen, keyboard, ports, battery — checked before sale", btn: "See checked laptops", to: "/shop" },
+      { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "1-year warranty on all hardware parts", btn: "See checked laptops", to: "/shop" },
       { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: `Office laptops from ${lowest}`, btn: "Office laptops", to: "/shop?use=office" },
-      { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Only the delivery charge is paid in advance", btn: "Book your laptop", to: "/shop" },
+      { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Delivered in 6 to 7 days", btn: "Book your laptop", to: "/shop" },
       { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "Strong laptops for coding and daily work", btn: "Coding laptops", to: "/shop?use=coding" },
     ];
     return defs;
@@ -262,6 +262,7 @@ export function Home() {
           <div className="nc-hero-fade" aria-hidden />
         </section>
 
+        <h2 className="mt-7 text-center text-[22px] font-extrabold text-ink">Buy Best Premium Second Hand Laptops</h2>
         {/* 2. Budget finder */}
         <section className="mt-4 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Budget finder">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -282,10 +283,11 @@ export function Home() {
             className={`nc-range mt-4 ${budgetTouched ? "" : "nc-range-animated"}`}
           />
           <div className="mt-1.5 flex justify-between text-[12px] font-semibold text-ink/50">
-            <span>{formatPrice(BUDGET_MIN)}</span>
+            <span>{formatPrice(17500)}</span>
             <span>{formatPrice(budgetMax)}</span>
           </div>
 
+          <p className="mt-2 text-[13px] font-semibold text-ink/55">Today&apos;s lowest prices, while stock lasts. · {inBudget.length} laptops · swipe for more →</p>
           {inBudget.length > 0 ? (
             <div className="no-scrollbar -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
               {inBudget.slice(0, 8).map((p) => (
@@ -352,19 +354,20 @@ export function Home() {
           <button
             type="button"
             onClick={() => setQuizOpen(true)}
-            className="mt-4 h-[52px] w-full rounded-xl bg-accent text-[16px] font-bold text-white hover:bg-accent-dark"
+            className="mt-4 h-[52px] w-full rounded-xl bg-accent text-[16px] font-extrabold text-ink hover:bg-accent-dark"
           >
             Help me choose
           </button>
+          <Link to="/shop" className="mt-3 flex h-12 items-center justify-center rounded-xl border-2 border-ink text-[15px] font-bold text-ink">Show all {products.length} models</Link>
         </section>
 
         {/* 5. Trust strip */}
         <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Why trust us">
           {[
             { Icon: BadgeCheck, t: "25-point check", s: "25 checks on every laptop before sale" },
-            { Icon: ShieldCheck, t: "Testing guarantee", s: "30-day testing guarantee on laptops" },
-            { Icon: MapPin, t: "Shop in Kurla", s: "Phoenix Paragon Plaza, Mumbai" },
-            { Icon: MessageCircle, t: "Book for ₹890", s: "COD: ₹890 advance, rest at home" },
+            { Icon: ShieldCheck, t: "1-year warranty", s: "1-year warranty on all hardware parts" },
+            { Icon: MapPin, t: "Free pick and drop", s: "Free pick and drop if it needs repair" },
+            { Icon: MessageCircle, t: "Cash on delivery", s: "Cash on delivery across India" },
           ].map(({ Icon, t, s }) => (
             <div key={t} className="rounded-2xl border border-ink/10 bg-white p-4">
               <Icon size={24} className="text-accent-dark" />
@@ -374,6 +377,7 @@ export function Home() {
           ))}
         </section>
 
+        <div className="mt-8"><AccessoriesBand /></div>
         {/* 6. Product rail (no fake sale/countdown) */}
         <section className="mt-8" aria-label="Good laptops, good prices">
           <SectionHead title="Good laptops, good prices" sub="Swipe to see more laptops" viewAllTo="/shop" />
@@ -434,13 +438,6 @@ export function Home() {
           </Link>
         </section>
 
-        {/* 7b. Free accessories (Admin > Offers) */}
-        <div className="mt-8">
-          <AccessoriesBand />
-        </div>
-
-        <RentalSection />
-
         {/* 8. Popular right now */}
         <section className="mt-8" aria-label="Popular right now">
           <SectionHead title="Popular right now" viewAllTo="/shop" />
@@ -457,14 +454,13 @@ export function Home() {
             Warranty &amp; support
           </p>
           <h2 className="mt-2 text-[26px] font-extrabold leading-tight">
-            30-day testing guarantee
+            1 year full warranty
           </h2>
           <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-white/75">
-            Laptops come with warranty support. Confirm the exact duration for
-            your model with the shop — we explain everything in simple words.
+            All hardware parts, from the day it is delivered. Support, pickup, repair and return delivery are free during the warranty.
           </p>
           <p className="mt-4 text-[14.5px] font-semibold text-white/85">
-            Something goes wrong? This is exactly what we do — in this order:
+            Something goes wrong? This is exactly what we do — in this order, and every step is free:
           </p>
           <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {[
@@ -498,13 +494,14 @@ export function Home() {
             to="/warranty"
             className="mt-5 inline-flex h-12 items-center rounded-xl bg-white px-5 text-[15px] font-bold text-ink"
           >
-            Read warranty &amp; support
+            Read the full warranty policy →
           </Link>
         </section>
 
+        <RentalSection />
         {/* 10. Why buy from Noor */}
         <section className="mt-8" aria-label="Why buy from Noor Computers">
-          <SectionHead title="Why buy from Noor Computers?" />
+          <SectionHead title="Why a used laptop from us is not a gamble" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["25-point check", "Every laptop passes 25 checks — screen, keyboard, ports, battery — before it is sold."],
@@ -530,9 +527,11 @@ export function Home() {
           <div className="divide-y divide-ink/8">
             {[
               ["What does \u201cpreowned\u201d mean here?", "Every laptop had a previous owner and passes a 25-point check at our Kurla shop before it is listed for sale."],
-              ["Is there a warranty?", "Laptops come with a 30-day testing guarantee and warranty support. Confirm the exact duration for your model with the shop — we explain it in simple words."],
+              ["Is there a warranty?", "Yes — a 1-year full warranty on all hardware parts, from the day it is delivered. Physical damage, liquid damage, outside repair and gradual battery loss are not covered."],
               ...(offer.enabled ? [[`How do I get the ${offer.title} offer?`, offer.condition || `Ask us on WhatsApp: +91 84548 04048.`]] : []),
               ...(offer.accessoriesEnabled ? [["Do I really get free accessories?", `Yes — ${offer.accessories.map((a) => a.name.toLowerCase()).join(", ")} come free with every laptop.`]] : []),
+              ["Do you deliver outside Mumbai?", "Yes, we ship anywhere in India in 6 to 7 days. Delivery is free on full payment; on cash on delivery the ₹890 delivery charge is paid in advance."],
+              ["I paid by UPI — why does the site not show it?", "UPI apps cannot tell a website a payment went through, so we check it by hand. Send the payment screenshot on WhatsApp and we confirm your order during shop hours."],
               ["How do I order?", "Tap Buy now and send your name and phone number. We confirm stock, delivery and payment with you on WhatsApp: +91 84548 04048."],
               ["How does cash on delivery work?", "Book for ₹890: only the ₹890 delivery charge is paid in advance, and the laptop price is paid at home on delivery. You can also choose full payment at checkout."],
               ["Can I see the laptop before paying?", "Yes. Ask for a WhatsApp video call and we show you the exact laptop live — screen, keyboard, ports and battery — or visit our Kurla shop."],
@@ -549,6 +548,17 @@ export function Home() {
           </div>
         </section>
 
+        <section className="mt-8 rounded-2xl bg-ink p-5 text-white sm:p-7" aria-label="Contact">
+          <h2 className="text-[24px] font-extrabold">Contact</h2>
+          <p className="mt-2 text-[15px] text-white/80">+91 84548 04048 · WhatsApp us · @noorcomputers on Instagram</p>
+          <p className="mt-1 text-[14px] text-white/65">UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai 400070</p>
+          <p className="mt-1 text-[14px] font-semibold text-accent-light">Open 11:00 am – 9:00 pm</p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="inline-flex h-12 items-center rounded-xl bg-accent px-5 font-extrabold text-ink">WhatsApp us</a>
+            <Link to="/contact" className="inline-flex h-12 items-center rounded-xl bg-white px-5 font-bold text-ink">Contact page</Link>
+            <Link to="/rental" className="inline-flex h-12 items-center rounded-xl border border-white/30 px-5 font-bold text-white">Laptop &amp; PC rental</Link>
+          </div>
+        </section>
         {/* 11. Browse more */}
         <section className="mb-10 mt-8" aria-label="Browse more laptops">
           <SectionHead title="Browse more laptops" />

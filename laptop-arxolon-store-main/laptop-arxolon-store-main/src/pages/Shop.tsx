@@ -115,6 +115,11 @@ export function Shop() {
     ["Office", "/shop?use=office", use === "office"],
     ["Coding", "/shop?use=coding", use === "coding"],
     ["Under ₹25,000", "/shop?max=25000", max === 25000],
+    ["Under ₹30,000", "/shop?max=30000", max === 30000],
+    ["Core i7", "/shop?cpu=Core%20i7", cpus.includes("Core i7")],
+    ["12th Gen", "/shop?q=12th", q === "12th"],
+    ["Touchscreen", "/shop?q=touch", q === "touch"],
+    ["Rental", "/rental", false],
     ["HP", "/shop?brand=HP", brands.includes("HP")],
     ["Dell", "/shop?brand=Dell", brands.includes("Dell")],
     ["Lenovo", "/shop?brand=Lenovo", brands.includes("Lenovo")],
@@ -154,7 +159,7 @@ export function Shop() {
         {/* Right padding leaves room for the docked WhatsApp button */}
         <h1 className="pr-14 text-[26px] font-extrabold leading-tight text-ink md:pr-0">{title}</h1>
         <p className="mt-1 pr-14 text-[14px] text-ink/60 md:pr-0">
-          {results.length} {results.length === 1 ? "laptop" : "laptops"} found
+          Browse Dell, HP and Lenovo laptops — all 25-point tested with a 1-year warranty and delivery across India. {results.length} {results.length === 1 ? "laptop" : "laptops"} in stock
         </p>
 
         {/* Quick chips + filter button */}

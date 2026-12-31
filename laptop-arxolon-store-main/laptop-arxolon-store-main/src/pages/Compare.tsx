@@ -16,7 +16,13 @@ const ROWS: Array<[string, (p: Product) => string]> = [
   ["Storage", (p) => p.specs.storage ?? "—"],
   ["Screen", (p) => p.specs.display ?? "—"],
   ["Graphics", (p) => p.specs.gpu ?? "—"],
-  ["Warranty", (p) => p.specs.warranty ?? "—"],
+  ["Rating", (p) => p.rating ? `${p.rating.toFixed(1)} ★` : "—"],
+  ["Stock", (p) => `${p.stock} in stock`],
+  ["Battery", (p) => p.specs.battery ?? "Minimum 2 hours, 85%+ health"],
+  ["Windows", (p) => p.specs.os ?? "Lifetime licence included"],
+  ["Warranty", () => "1 year, all hardware parts"],
+  ["Delivery", () => "6 to 7 days · COD Book for ₹890"],
+  ["Free accessories", () => "7 free accessories included"],
 ];
 
 export function Compare() {
