@@ -27,7 +27,7 @@ import type {
   Settings,
   User,
 } from "../types";
-import { gstAmountOf, makeId } from "../lib/format";
+import { makeId } from "../lib/format";
 
 const K = {
   seed: "noorcomputers:seeded:v4",
@@ -193,11 +193,12 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
   }
 
   const subtotal = input.items.reduce((sum, i) => sum + i.salePrice * i.qty, 0);
-  // Prices are before GST: coupon first, then 18% GST extra on the balance.
+  // Default total has no GST added. GST is charged extra only if the
+  // customer asks for a GST bill (see terms); it is not shown in checkout.
   const discount = Math.min(subtotal, Math.max(0, Math.round(input.discount ?? 0)));
-  const gstAmount = gstAmountOf(subtotal - discount);
-  const payable = subtotal - discount + gstAmount;
-  // COD: ₹890 booking/delivery charge is paid in advance, laptop + GST at home.
+  const gstAmount = 0;
+  const payable = subtotal - discount;
+  // COD: ₹890 booking/delivery charge is paid in advance, balance at home.
   const codFee = Math.max(0, Math.round(Number(getSettings().codBookingFee) || 890));
   const deliveryFee = input.paymentMethod === "cod" ? codFee : 0;
 
