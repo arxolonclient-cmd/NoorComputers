@@ -1,5 +1,6 @@
 import { getSettings } from "../api/store";
 import { formatPrice } from "./format";
+import type { Settings } from "../types";
 
 export interface Accessory {
   name: string;
@@ -44,7 +45,7 @@ const PREV_ALL_PICTURED_ACCESSORIES = [
   "Keyboard protector|100|/images/accessories/keyboard-protector.jpg",
   "Cleaning gel|100|/images/accessories/cleaning-gel.jpg",
 ].join("\n");
-const NEW_DEFAULT_ACCESSORIES = [
+const PREV_GEL_ACCESSORIES = [
   "Noor Computer customized bag|1499|/images/accessories/bag.jpg",
   "Original adapter with power cable|1999|/images/accessories/adapter.jpg",
   "Laptop stand|1299|/images/accessories/laptop-stand.jpg",
@@ -52,6 +53,15 @@ const NEW_DEFAULT_ACCESSORIES = [
   "Mouse pad|399|/images/accessories/mouse-pad.jpg",
   "Keyboard protector|499|/images/accessories/keyboard-protector.jpg",
   "Cleaning gel|499|/images/accessories/cleaning-gel.jpg",
+].join("\n");
+const NEW_DEFAULT_ACCESSORIES = [
+  "Noor Computer customized bag|1499|/images/accessories/bag.jpg",
+  "Original adapter with power cable|1999|/images/accessories/adapter.jpg",
+  "Laptop stand|1299|/images/accessories/laptop-stand.jpg",
+  "Mouse|899|/images/accessories/mouse.jpg",
+  "Mouse pad|399|/images/accessories/mouse-pad.jpg",
+  "Keyboard protector|499|/images/accessories/keyboard-protector.jpg",
+  "Cleaning kit|499|/images/accessories/cleaning-gel.jpg",
 ].join("\n");
 
 export type OfferStyle = 1 | 2 | 3;
@@ -94,10 +104,21 @@ const num = (v: unknown, max = 100000) =>
  * settings keep working.
  */
 export function getOfferInfo(): OfferInfo {
-  const s = getSettings();
+  return getOfferInfoFromSettings(getSettings());
+}
+
+/**
+ * Same offer info from any settings object. Admin > Offers uses this
+ * with a forced style so its preview is the exact public popup card,
+ * updating live while the owner edits (before saving).
+ */
+export function getOfferInfoFromSettings(
+  s: Settings,
+  forcedStyle?: OfferStyle
+): OfferInfo {
   // Browsers that saved the old 6-item default get the client's 7-item list.
   const rawList =
-    [OLD_DEFAULT_ACCESSORIES, PREV_DEFAULT_ACCESSORIES, PREV_PICTURED_ACCESSORIES, PREV_ALL_PICTURED_ACCESSORIES].includes((s.accessoriesList ?? "").trim())
+    [OLD_DEFAULT_ACCESSORIES, PREV_DEFAULT_ACCESSORIES, PREV_PICTURED_ACCESSORIES, PREV_ALL_PICTURED_ACCESSORIES, PREV_GEL_ACCESSORIES].includes((s.accessoriesList ?? "").trim())
       ? NEW_DEFAULT_ACCESSORIES
       : (s.accessoriesList ?? "");
   const accessories = rawList
@@ -112,13 +133,9 @@ export function getOfferInfo(): OfferInfo {
 
   // Style 1 defaults to Yes for settings saved before styles existed.
   const style1On = s.offerStyle1Enabled ?? s.offerEnabled !== false;
-  const style: OfferStyle | null = style1On
-    ? 1
-    : s.offerStyle2Enabled
-      ? 2
-      : s.offerStyle3Enabled
-        ? 3
-        : null;
+  const style: OfferStyle | null =
+    forcedStyle ??
+    (style1On ? 1 : s.offerStyle2Enabled ? 2 : s.offerStyle3Enabled ? 3 : null);
 
   const discount =
     style === 2 ? num(s.offerStyle2Discount) : num(s.offerDiscount);
