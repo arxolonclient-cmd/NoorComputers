@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, Scale, ShoppingCart, Star } from "lucide-react";
+import { BadgeCheck, Heart, Scale, ShoppingCart, Star } from "lucide-react";
 import type { Product } from "../types";
 import { formatPrice, salePriceOf } from "../lib/format";
 import { useCart } from "../store/cart";
@@ -102,6 +102,9 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
           )}
           <span className="rounded bg-[#EEF2F7] px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-ink/70">
             PREOWNED
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-ink px-2 py-0.5 text-[10.5px] font-extrabold text-white">
+            <BadgeCheck size={12} className="text-accent-light" /> 25-point check
           </span>
         </div>
         {product.specs.warranty && (

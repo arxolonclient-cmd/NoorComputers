@@ -68,7 +68,7 @@ export function CartDrawer() {
                 <div className="flex-1 overflow-y-auto px-5 py-4">
                   <ul className="space-y-4">
                     {items.map((item) => (
-                      <li key={item.productId} className="flex gap-3.5">
+                      <li key={item.itemKey} className="flex gap-3.5">
                         <Link
                           to={`/product/${item.productId}`}
                           onClick={() => setOpen(false)}
@@ -89,13 +89,16 @@ export function CartDrawer() {
                           >
                             {item.name}
                           </Link>
-                          <p className="mt-1 text-[15px] font-extrabold text-ink">
+                          {item.configLabel && (
+                        <p className="mt-0.5 text-[12px] font-bold text-ink/55">{item.configLabel}</p>
+                      )}
+                      <p className="mt-1 text-[15px] font-extrabold text-ink">
                             {formatPrice(item.salePrice)}
                           </p>
                           <div className="mt-2 flex items-center justify-between">
                             <div className="nc-qty">
                               <button
-                                onClick={() => setQty(item.productId, item.qty - 1)}
+                                onClick={() => setQty(item.itemKey, item.qty - 1)}
                                 className=""
                                 aria-label="Decrease quantity"
                               >
@@ -105,7 +108,7 @@ export function CartDrawer() {
                                 {item.qty}
                               </span>
                               <button
-                                onClick={() => setQty(item.productId, item.qty + 1)}
+                                onClick={() => setQty(item.itemKey, item.qty + 1)}
                                 className=""
                                 aria-label="Increase quantity"
                               >
@@ -113,7 +116,7 @@ export function CartDrawer() {
                               </button>
                             </div>
                             <button
-                              onClick={() => remove(item.productId)}
+                              onClick={() => remove(item.itemKey)}
                               className="grid h-11 w-11 place-items-center rounded-xl text-ink/45 hover:bg-[#EEF2F7] hover:text-ink"
                               aria-label="Remove item"
                             >
@@ -133,7 +136,7 @@ export function CartDrawer() {
                       {formatPrice(subtotal)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-ink/50">Delivery &amp; payment will be confirmed by the shop on WhatsApp.</p>
+                  <p className="mt-1 text-xs text-ink/50">25-point checked · Book for ₹890 on COD, or pay in full.</p>
                   <button
                     onClick={() => {
                       setOpen(false);

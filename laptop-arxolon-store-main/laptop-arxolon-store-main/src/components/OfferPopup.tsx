@@ -3,6 +3,7 @@ import { Gift, Laptop, Percent, X } from "lucide-react";
 import { getOfferInfo, INSTAGRAM_URL, type OfferInfo } from "../lib/offers";
 import { formatPrice } from "../lib/format";
 import { InstagramLogo, WhatsAppLogo } from "./SocialLogos";
+import { HeroArt } from "./HeroArt";
 
 const SESSION_KEY = "noorcomputers:offer-popup-shown";
 const WHATSAPP_URL = "https://wa.me/918454804048";
@@ -117,9 +118,9 @@ function Style1({ offer, close }: { offer: OfferInfo; close: () => void }) {
         <span className="nc-sparkle right-[16%] top-8" style={{ animationDelay: "0.5s" }} aria-hidden />
         <span className="nc-sparkle left-[24%] bottom-4" style={{ animationDelay: "1s" }} aria-hidden />
         <span className="nc-sparkle right-[10%] bottom-6" style={{ animationDelay: "1.4s" }} aria-hidden />
-        <span className="nc-gift-bob mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent text-ink">
-          <Gift size={32} />
-        </span>
+        <div className="nc-hero-art mx-auto -mb-2 w-[240px] max-w-full">
+          <HeroArt kind="gift" />
+        </div>
         <p className="mt-4 text-[13px] font-extrabold uppercase tracking-[0.18em] text-accent-light">
           {offer.title}
         </p>
@@ -135,6 +136,17 @@ function Style1({ offer, close }: { offer: OfferInfo; close: () => void }) {
           <p className="text-[15px] font-semibold leading-relaxed text-ink/75">{offer.condition}</p>
         )}
         <AccessoriesLine offer={offer} />
+        <p className="nc-coupon-chip-dark mx-auto mt-3 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] font-extrabold tracking-widest text-ink">
+          <Gift size={16} className="text-accent-dark" /> NOOR1000
+        </p>
+        {offer.accessoriesEnabled && offer.accessories.some((a) => a.image) && (
+          <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+            {offer.accessories.filter((a) => a.image).slice(0, 7).map((a) => (
+              <img key={a.name} src={a.image} alt="" loading="lazy"
+                className="h-11 w-11 rounded-lg border border-ink/10 bg-white object-cover" />
+            ))}
+          </div>
+        )}
         <a
           href={INSTAGRAM_URL}
           target="_blank"
