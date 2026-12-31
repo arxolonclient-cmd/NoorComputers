@@ -556,7 +556,7 @@ export function Home() {
               ["Do you deliver outside Mumbai?", "Yes, we ship anywhere in India in 6 to 7 days. Delivery is free on full payment; on cash on delivery the ₹890 delivery charge is paid in advance."],
               ["I paid by UPI — why does the site not show it?", "UPI apps cannot tell a website a payment went through, so we check it by hand. Send the payment screenshot on WhatsApp and we confirm your order during shop hours."],
               ["How do I order?", "Tap Buy now and send your name and phone number. We confirm stock, delivery and payment with you on WhatsApp: +91 84548 04048."],
-              ["Is GST included in the price?", "No. As stated in our terms, 18% GST is charged extra on laptop prices and is included in the final checkout total."],
+              ["Is GST included in the price?", "If you need a GST bill, 18% GST is charged extra on the laptop price. Please tell us before ordering so we can make your GST bill."],
               ["How does cash on delivery work?", "Book for ₹890: only the ₹890 delivery charge is paid in advance, and the balance shown at checkout is paid at home on delivery. You can also choose full payment."],
               ["Can I see the laptop before paying?", "Yes. Ask for a WhatsApp video call and we show you the exact laptop live — screen, keyboard, ports and battery — or visit our Kurla shop."],
               ["Where is the shop?", "UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai. Rated 4.9 on Google from 91 reviews."],

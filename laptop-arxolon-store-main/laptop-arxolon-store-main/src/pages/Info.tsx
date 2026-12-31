@@ -157,11 +157,11 @@ const FAQS: Array<[string, string]> = [
   ],
   [
     "Is GST included in laptop prices?",
-    "No. Under our terms, 18% GST is charged extra on laptop prices and is included in the final checkout total. Rental prices are also + GST.",
+    "If you need a GST bill, 18% GST is charged extra on the laptop price. Please tell us before ordering so we can make your GST bill. Rental prices are also + GST.",
   ],
   [
     "How do I pay?",
-    "Under our terms, 18% GST is charged extra on laptop prices and included in the final checkout total. Cash on delivery: pay only the ₹890 delivery charge in advance and the checkout balance at your door. Full payment in advance: delivery is free. UPI screenshot on WhatsApp confirms payment.",
+    "If you need a GST bill, 18% GST is charged extra on the laptop price — please tell us before ordering. Cash on delivery: pay only the ₹890 delivery charge in advance and the checkout balance at your door. Full payment in advance: delivery is free. UPI screenshot on WhatsApp confirms payment.",
   ],
 ];
 
@@ -258,7 +258,7 @@ export function WarrantyPage() {
       <section id="delivery-payment" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">Delivery & payment</h2>
         <P>
-          Taxes: laptop prices do not include GST. 18% GST is charged extra under these terms and is included in the final checkout total; any coupon discount is deducted first, then GST is charged on the balance. On COD, the ₹890 delivery advance is separate and the checkout balance is paid to the courier. We deliver anywhere in India in 6 to 7 days. Delivery is free on full payment and ₹890 on cash on delivery; you can also collect from the shop. If it has not arrived within 15 days of confirmation you may cancel for a full refund including ₹890. Check the parcel on arrival — if torn/wet/opened, photograph it and contact us at once; wrong or damaged laptops must be reported within 48 hours.
+          Taxes: if you need a GST bill, 18% GST is charged extra on the laptop price. Please tell us before ordering so we can make your GST bill; any coupon discount is deducted first, then GST is charged on the balance. On COD, the ₹890 delivery advance is separate and the checkout balance is paid to the courier. We deliver anywhere in India in 6 to 7 days. Delivery is free on full payment and ₹890 on cash on delivery; you can also collect from the shop. If it has not arrived within 15 days of confirmation you may cancel for a full refund including ₹890. Check the parcel on arrival — if torn/wet/opened, photograph it and contact us at once; wrong or damaged laptops must be reported within 48 hours.
         </P>
       </section>
 
@@ -303,10 +303,10 @@ export function TermsPage() {
         </P>
         <h2 className="mt-6 text-[19px] font-extrabold text-ink">Prices</h2>
         <P>
-          Laptop prices are shown in ₹ on the website and do not include
-          GST. 18% GST is charged extra and is included in the final
-          checkout total. Confirm the final price and stock with the shop
-          on WhatsApp.
+          Laptop prices are shown in ₹ on the website. If you need a GST
+          bill, 18% GST is charged extra on the laptop price — please tell
+          us before ordering so we can make your GST bill. Confirm the
+          final price and stock with the shop on WhatsApp.
         </P>
         <h2 className="mt-6 text-[19px] font-extrabold text-ink">Warranty</h2>
         <P>
