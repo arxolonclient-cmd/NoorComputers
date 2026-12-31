@@ -10,12 +10,14 @@ import {
 } from "lucide-react";
 import { getSettings, listProducts } from "../api/store";
 import { formatPrice } from "../lib/format";
-import { matchesUse, priceOf } from "../lib/publicFilters";
+import { priceOf } from "../lib/publicFilters";
 import { useRecent } from "../store/wishlist";
 import { useUI } from "../store/ui";
 import ProductCard from "../components/ProductCard";
 import AccessoriesBand from "../components/AccessoriesBand";
-import { getOfferInfo, INSTAGRAM_URL } from "../lib/offers";
+import { getOfferInfo } from "../lib/offers";
+import { HeroArt, type HeroArtKind } from "../components/HeroArt";
+import { configPrices } from "../lib/config";
 
 /**
  * Shopping-first home (sample structure, Noor data, simple words):
@@ -65,6 +67,20 @@ export function Home() {
     Math.max(BUDGET_MIN + 5000, getSettings().budgetMax ?? 90000)
   );
   const [budget, setBudget] = useState(() => Math.min(35000, budgetMax));
+  const [budgetTouched, setBudgetTouched] = useState(false);
+  // Animated budget slider: moves on its own until the visitor touches it.
+  useEffect(() => {
+    if (budgetTouched) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const values = [20000, 25000, 30000, 35000, 45000, 55000, 40000, 30000]
+      .filter((v) => v <= budgetMax);
+    let i = 0;
+    const timer = window.setInterval(() => {
+      i = (i + 1) % values.length;
+      setBudget(values[i]);
+    }, 1600);
+    return () => window.clearInterval(timer);
+  }, [budgetTouched, budgetMax]);
   const inBudget = useMemo(
     () => products.filter((p) => priceOf(p) <= budget).sort((a, b) => priceOf(b) - priceOf(a)),
     [products, budget]
@@ -79,40 +95,44 @@ export function Home() {
     [products, recentIds]
   );
 
-  /* Hero carousel — Noor laptops only */
+  /* Hero carousel — flat illustration slides, sample order/feel, Noor data */
+  const codFee = configPrices().codFee;
   const slides = useMemo(() => {
     const byPrice = [...products].sort((a, b) => priceOf(a) - priceOf(b));
-    const pick = (list: typeof products) => list[0];
-    const defs = [
+    const lowest = byPrice.length ? formatPrice(priceOf(byPrice[0])) : "";
+    type Slide = {
+      kind: HeroArtKind; eyebrow: string; head: string; sub: string;
+      btn: string; to: string; coupon?: string;
+    };
+    const defs: Slide[] = [
       ...(offer.enabled
         ? [{
+            kind: "gift" as HeroArtKind,
             eyebrow: offer.title,
-            head:
-              offer.style === 3
-                ? offer.percent + "% OFF on\nselected laptops"
-                : offer.style === 2
-                  ? offer.headline.replace(" ", "\n")
-                  : offer.discountText + " off on\nany laptop you choose",
-            btn: offer.style === 1 ? "Follow on Instagram" : "See laptops",
-            to: offer.style === 1 ? INSTAGRAM_URL : "/shop",
-            p: pick([...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))),
+            head: offer.style === 3
+              ? `${offer.percent}% OFF on\nselected laptops`
+              : `${offer.discountText} off on\nany laptop you choose`,
+            sub: offer.condition || "Follow @noorcomputers on Instagram to claim.",
+            btn: "Shop now",
+            to: "/shop",
+            coupon: offer.style === 1 ? "NOOR1000" : undefined,
           }]
         : []),
-      { eyebrow: "Noor Computers · Kurla, Mumbai", head: "Good laptops.\nHonest prices.", btn: "Shop now", to: "/shop", p: pick([...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))) },
-      { eyebrow: "For students", head: "Study laptops\nfrom " + formatPrice(priceOf(byPrice[0])), btn: "Student laptops", to: "/shop?use=student", p: pick(products.filter((x) => matchesUse(x, "student"))) },
-      { eyebrow: "For office work", head: "Fast office\nlaptops", btn: "Office laptops", to: "/shop?use=office", p: pick(products.filter((x) => matchesUse(x, "office"))) },
-      { eyebrow: "For coding", head: "Strong laptops\nfor coding", btn: "See laptops", to: "/shop?use=coding", p: pick(products.filter((x) => matchesUse(x, "coding"))) },
-      { eyebrow: "Not sure?", head: "We will help\nyou choose", btn: "Choose a laptop", to: "/shop", p: byPrice[byPrice.length - 1] },
+      { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: `Study laptops from ${lowest}`, btn: "Student laptops", to: "/shop?use=student" },
+      { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "Screen, keyboard, ports, battery — checked before sale", btn: "See checked laptops", to: "/shop" },
+      { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: `Office laptops from ${lowest}`, btn: "Office laptops", to: "/shop?use=office" },
+      { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Only the delivery charge is paid in advance", btn: "Book your laptop", to: "/shop" },
+      { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "Strong laptops for coding and daily work", btn: "Coding laptops", to: "/shop?use=coding" },
     ];
-    return defs.filter((d) => d.p);
-  }, [products, offer.enabled, offer.title, offer.discountText, offer.style, offer.percent, offer.headline]);
+    return defs;
+  }, [products, offer.enabled, offer.title, offer.discountText, offer.style, offer.percent, offer.condition, codFee]);
   const [slide, setSlide] = useState(0);
   const touchX = useRef<number | null>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || slides.length < 2) return;
-    const t = window.setInterval(() => setSlide((v) => (v + 1) % slides.length), 4500);
+    const t = window.setInterval(() => setSlide((v) => (v + 1) % slides.length), 3600);
     return () => window.clearInterval(t);
   }, [slides.length]);
 
@@ -153,9 +173,9 @@ export function Home() {
   return (
     <div className="bg-[#F6F7FA]">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* 1. Hero carousel (sample order: offer slide first) */}
+        {/* 1. Hero carousel — illustration slides, crossfade, snow in blue zone */}
         <section
-          className="relative mt-4 overflow-hidden rounded-2xl bg-ink text-white"
+          className="nc-hero relative mt-4 overflow-hidden rounded-2xl text-white"
           aria-label="Featured laptops"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
@@ -169,52 +189,64 @@ export function Home() {
             touchX.current = null;
           }}
         >
-          <div
-            className="flex transition-transform duration-500"
-            style={{ transform: `translateX(-${slide * 100}%)` }}
-          >
+          <div className="nc-hero-snow" aria-hidden>
+            {Array.from({ length: 26 }).map((_, i) => (
+              <span
+                key={i}
+                className="nc-snowflake"
+                style={{
+                  left: `${(i * 37) % 100}%`,
+                  width: 3 + (i % 3),
+                  height: 3 + (i % 3),
+                  opacity: 0.55,
+                  animationDuration: `${5 + (i % 5)}s`,
+                  animationDelay: `${(i % 7) * 0.7}s`,
+                  ["--nc-snow-drift" as string]: `${(i % 5) - 2}0px`,
+                }}
+              />
+            ))}
+          </div>
+          <div className="relative min-h-[610px] sm:min-h-[380px]">
             {slides.map((s, i) => (
-              <div key={i} className="w-full shrink-0 px-5 pb-12 pt-6 sm:px-8 sm:py-10">
-                <div className="grid items-center gap-4 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
+              <div
+                key={s.kind + i}
+                aria-hidden={i !== slide}
+                className={`absolute inset-0 px-5 pb-14 pt-6 transition-opacity duration-700 sm:px-8 sm:py-9 ${
+                  i === slide ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
+              >
+                <div className="grid h-full items-center gap-2 sm:grid-cols-2">
+                  <div className={i === slide ? "nc-hero-text" : ""}>
+                    <p className="inline-flex rounded-full bg-accent px-3.5 py-1.5 text-[12px] font-extrabold uppercase tracking-widest text-ink">
                       {s.eyebrow}
                     </p>
-                    <p className="mt-2 whitespace-pre-line text-[32px] font-extrabold leading-[1.1] sm:text-[42px]">
+                    <p className="mt-3 whitespace-pre-line text-[34px] font-extrabold leading-[1.08] sm:text-[44px]">
                       {s.head}
                     </p>
-                    <p className="mt-3 line-clamp-1 text-[14px] text-white/75">{s.p.name}</p>
-                    <p className="text-[20px] font-extrabold">{formatPrice(priceOf(s.p))}</p>
-                    {s.to.startsWith("http") ? (
-                      <a
-                        href={s.to}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-4 inline-flex h-[52px] min-w-[170px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-bold text-white hover:bg-accent-dark"
-                      >
-                        {s.btn}
-                      </a>
-                    ) : (
+                    <p className="mt-2.5 max-w-[420px] text-[14.5px] leading-relaxed text-white/80">{s.sub}</p>
+                    <div className="mt-4 flex flex-wrap items-center gap-2.5">
                       <Link
                         to={s.to}
-                        className="mt-4 inline-flex h-[52px] min-w-[170px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-bold text-white hover:bg-accent-dark"
+                        tabIndex={i === slide ? 0 : -1}
+                        className="inline-flex h-[52px] min-w-[160px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-extrabold text-ink hover:bg-accent-dark"
                       >
                         {s.btn}
                       </Link>
-                    )}
+                      {s.coupon && (
+                        <span className="nc-coupon-chip inline-flex h-[52px] items-center rounded-xl px-4 text-[14px] font-extrabold tracking-widest text-accent-light">
+                          {s.coupon}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <Link to={`/product/${s.p.id}`} aria-label={`See ${s.p.name}`} className="order-first sm:order-none">
-                    <img
-                      src={s.p.image}
-                      alt={s.p.name}
-                      className="mx-auto h-[190px] w-full max-w-[420px] rounded-2xl bg-white object-contain p-3 sm:h-[260px]"
-                    />
-                  </Link>
+                  <div className={`mx-auto w-full max-w-[300px] sm:max-w-[380px] ${i === slide ? "nc-hero-art" : ""}`}>
+                    <HeroArt kind={s.kind} />
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
+          <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
             {slides.map((_, i) => (
               <button
                 key={i}
@@ -222,17 +254,20 @@ export function Home() {
                 aria-label={`Slide ${i + 1}`}
                 aria-current={i === slide}
                 onClick={() => setSlide(i)}
-                className={`h-2 rounded-full transition-all ${i === slide ? "w-6 bg-accent" : "w-2 bg-white/40"}`}
+                className={`h-2.5 rounded-full transition-all ${i === slide ? "w-8 bg-accent" : "w-2.5 bg-white/40"}`}
               />
             ))}
           </div>
+          <div className="nc-hero-fade" aria-hidden />
         </section>
 
         {/* 2. Budget finder */}
         <section className="mt-4 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Budget finder">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-[22px] font-extrabold text-ink">What is your budget?</h1>
-            <p className="text-[20px] font-extrabold text-accent-dark">{formatPrice(budget)}</p>
+            <p className="text-[20px] font-extrabold text-accent-dark">
+              Up to {formatPrice(budget)}
+            </p>
           </div>
           <input
             type="range"
@@ -240,9 +275,10 @@ export function Home() {
             max={budgetMax}
             step={1000}
             value={budget}
-            onChange={(e) => setBudget(Number(e.target.value))}
+            onChange={(e) => { setBudgetTouched(true); setBudget(Number(e.target.value)); }}
+            onPointerDown={() => setBudgetTouched(true)}
             aria-label="Your budget"
-            className="nc-range mt-4"
+            className={`nc-range mt-4 ${budgetTouched ? "" : "nc-range-animated"}`}
           />
           <div className="mt-1.5 flex justify-between text-[12px] font-semibold text-ink/50">
             <span>{formatPrice(BUDGET_MIN)}</span>
@@ -324,10 +360,10 @@ export function Home() {
         {/* 5. Trust strip */}
         <section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Why trust us">
           {[
-            { Icon: BadgeCheck, t: "Quality checked", s: "Every laptop is checked before sale" },
+            { Icon: BadgeCheck, t: "25-point check", s: "25 checks on every laptop before sale" },
             { Icon: ShieldCheck, t: "Testing guarantee", s: "30-day testing guarantee on laptops" },
             { Icon: MapPin, t: "Shop in Kurla", s: "Phoenix Paragon Plaza, Mumbai" },
-            { Icon: MessageCircle, t: "Order on WhatsApp", s: "+91 84548 04048" },
+            { Icon: MessageCircle, t: "Book for ₹890", s: "COD: ₹890 advance, rest at home" },
           ].map(({ Icon, t, s }) => (
             <div key={t} className="rounded-2xl border border-ink/10 bg-white p-4">
               <Icon size={24} className="text-accent-dark" />
@@ -468,10 +504,10 @@ export function Home() {
           <SectionHead title="Why buy from Noor Computers?" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["Quality checked", "Every laptop is quality-tested before it is sold."],
+              ["25-point check", "Every laptop passes 25 checks — screen, keyboard, ports, battery — before it is sold."],
               ["Honest prices", "One clear price on every laptop. No confusion."],
-              ["Real shop in Mumbai", "Visit us in Kurla, or order on WhatsApp."],
-              ["Easy to buy", "Tap Buy now. We confirm everything on WhatsApp."],
+              ["See it on video call", "Ask on WhatsApp and we show you the exact laptop live before you buy."],
+              ["Book for ₹890", "Cash on delivery: only ₹890 delivery charge in advance, laptop price at home. Or pay in full."],
               ["Warranty support", "30-day testing guarantee, explained in simple words."],
               ["Customers trust us", "Rated 4.9★ on Google from 91 reviews."],
             ].map(([t, s]) => (
@@ -490,11 +526,13 @@ export function Home() {
           <SectionHead title="Frequently Asked Questions" />
           <div className="divide-y divide-ink/8">
             {[
-              ["What does \u201cpreowned\u201d mean here?", "Every laptop had a previous owner and is quality-checked at our Kurla shop before it is listed for sale."],
+              ["What does \u201cpreowned\u201d mean here?", "Every laptop had a previous owner and passes a 25-point check at our Kurla shop before it is listed for sale."],
               ["Is there a warranty?", "Laptops come with a 30-day testing guarantee and warranty support. Confirm the exact duration for your model with the shop — we explain it in simple words."],
               ...(offer.enabled ? [[`How do I get the ${offer.title} offer?`, offer.condition || `Ask us on WhatsApp: +91 84548 04048.`]] : []),
               ...(offer.accessoriesEnabled ? [["Do I really get free accessories?", `Yes — ${offer.accessories.map((a) => a.name.toLowerCase()).join(", ")} come free with every laptop.`]] : []),
               ["How do I order?", "Tap Buy now and send your name and phone number. We confirm stock, delivery and payment with you on WhatsApp: +91 84548 04048."],
+              ["How does cash on delivery work?", "Book for ₹890: only the ₹890 delivery charge is paid in advance, and the laptop price is paid at home on delivery. You can also choose full payment at checkout."],
+              ["Can I see the laptop before paying?", "Yes. Ask for a WhatsApp video call and we show you the exact laptop live — screen, keyboard, ports and battery — or visit our Kurla shop."],
               ["Where is the shop?", "UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai. Rated 4.9 on Google from 91 reviews."],
             ].map(([q, a]) => (
               <details key={q} className="nc-faq group py-1">

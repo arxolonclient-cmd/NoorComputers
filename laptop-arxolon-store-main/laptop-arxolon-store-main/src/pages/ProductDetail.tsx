@@ -7,8 +7,12 @@ import {
   MessageCircle,
   Minus,
   Plus,
+  BadgeCheck,
+  Banknote,
   Scale,
   ShieldCheck,
+  Truck,
+  Video,
   ShoppingCart,
   Star,
 } from "lucide-react";
@@ -21,6 +25,15 @@ import { useCompare, useRecent, useWishlist } from "../store/wishlist";
 import ProductCard from "../components/ProductCard";
 import AccessoriesBand from "../components/AccessoriesBand";
 import { getOfferInfo, INSTAGRAM_URL } from "../lib/offers";
+import {
+  baseConfig,
+  configPrices,
+  makeConfig,
+  ramDelta,
+  ramOptions,
+  storageDelta,
+  storageOptions,
+} from "../lib/config";
 import { InstagramLogo, WhatsAppLogo } from "../components/SocialLogos";
 
 /**
@@ -42,6 +55,9 @@ export function ProductDetail() {
   const offer = getOfferInfo();
 
   const [qty, setQty] = useState(1);
+  const [ram, setRam] = useState<number | null>(null);
+  const [storage, setStorage] = useState<number | null>(null);
+  const [payChoice, setPayChoice] = useState<"cod" | "full">("cod");
   const [imgIdx, setImgIdx] = useState(0);
   // Only images that actually load are shown. The angle photos exist
   // locally but are not on the live site yet, so probing each file
@@ -53,6 +69,8 @@ export function ProductDetail() {
   useEffect(() => {
     if (product) pushRecent(product.id);
     setQty(1);
+    setRam(null);
+    setStorage(null);
     setImgIdx(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -122,7 +140,12 @@ export function ProductDetail() {
     );
   }
 
-  const price = salePriceOf(product.price, product.discount);
+  const base = baseConfig(product);
+  const chosenRam = ram ?? base.ram;
+  const chosenStorage = storage ?? base.storage;
+  const config = makeConfig(product, chosenRam, chosenStorage);
+  const codFee = configPrices().codFee;
+  const price = salePriceOf(product.price, product.discount) + config.extra;
   const showOld =
     product.showCompare === "no" &&
     typeof product.compareAtPrice === "number" &&
@@ -132,24 +155,24 @@ export function ProductDetail() {
   const compared = compareIds.includes(product.id);
 
   const buyNow = () => {
-    const result = add(product, qty);
+    const result = add(product, qty, config);
     if (!result.ok) {
       pushToast(result.message, "error");
       return;
     }
-    navigate("/checkout");
+    navigate(`/checkout?pay=${payChoice}`);
   };
 
   const addToCart = () => {
-    const result = add(product, qty);
+    const result = add(product, qty, config);
     pushToast(result.message, result.ok ? "success" : "error");
     if (result.ok) setCartOpen(true);
   };
 
   const specRows: Array<[string, string | undefined]> = [
     ["Processor", product.specs.cpu],
-    ["RAM", product.specs.ram],
-    ["Storage", product.specs.storage],
+    ["RAM", `${chosenRam}GB RAM`],
+    ["Storage", `${chosenStorage}GB SSD`],
     ["Screen", product.specs.display],
     ["Graphics", product.specs.gpu],
     ["Windows / OS", product.specs.os],
@@ -273,6 +296,9 @@ export function ProductDetail() {
               </span>
               <span className="text-[13px] font-semibold text-ink/55">{product.category}</span>
             </div>
+            <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[13px] font-extrabold text-white">
+              <BadgeCheck size={16} className="text-accent-light" /> 25-point check on this laptop
+            </p>
             {product.specs.warranty && (
               <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-ink/70">
                 <ShieldCheck size={16} className="text-accent-dark" />
@@ -288,6 +314,12 @@ export function ProductDetail() {
               )}
               <p className="text-[32px] font-extrabold leading-tight text-ink">
                 {formatPrice(price)}
+              </p>
+              <p className="mt-1 text-[13.5px] font-semibold text-ink/70">
+                {config.label}
+                {config.extra !== 0 && (
+                  <> · {config.extra > 0 ? "+" : "−"}{formatPrice(Math.abs(config.extra))} for your chosen size</>
+                )}
               </p>
               <p className="mt-1 text-[13.5px] text-ink/60">
                 {outOfStock
@@ -323,6 +355,105 @@ export function ProductDetail() {
                 <ChevronRight size={20} className="ml-auto shrink-0 text-accent-light" />
               </a>
             )}
+
+            {/* Build to your size: RAM + storage, price changes at once */}
+            <div className="mt-5 rounded-2xl border border-ink/10 bg-[#F6F7FA] p-4">
+              <p className="text-[15px] font-extrabold text-ink">Choose your RAM</p>
+              <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="RAM">
+                {ramOptions(product).map((gb) => {
+                  const d = ramDelta(product, gb);
+                  const active = chosenRam === gb;
+                  return (
+                    <button key={gb} type="button" role="radio" aria-checked={active}
+                      onClick={() => setRam(gb)}
+                      className={`min-h-[56px] rounded-xl border-2 px-3 py-2 text-left ${active ? "border-accent bg-white" : "border-ink/12 bg-white/60"}`}>
+                      <span className="block text-[16px] font-extrabold text-ink">{gb}GB RAM</span>
+                      <span className="block text-[12.5px] font-semibold text-ink/55">
+                        {d === 0 ? "Included in price" : d > 0 ? `+${formatPrice(d)}` : `−${formatPrice(Math.abs(d))}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-4 text-[15px] font-extrabold text-ink">Choose your storage (SSD)</p>
+              <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Storage">
+                {storageOptions(product).map((gb) => {
+                  const d = storageDelta(product, gb);
+                  const active = chosenStorage === gb;
+                  return (
+                    <button key={gb} type="button" role="radio" aria-checked={active}
+                      onClick={() => setStorage(gb)}
+                      className={`min-h-[56px] rounded-xl border-2 px-2 py-2 text-left ${active ? "border-accent bg-white" : "border-ink/12 bg-white/60"}`}>
+                      <span className="block text-[15px] font-extrabold text-ink">{gb}GB</span>
+                      <span className="block text-[12px] font-semibold text-ink/55">
+                        {d === 0 ? "Included" : d > 0 ? `+${formatPrice(d)}` : `−${formatPrice(Math.abs(d))}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-[13px] leading-relaxed text-ink/60">
+                We fit exactly this RAM and SSD before your laptop is sent.
+                Price above changes as soon as you tap an option.
+              </p>
+            </div>
+
+            {/* Book for ₹890 + choose how to pay */}
+            <div className="mt-4 rounded-2xl bg-ink p-4 text-white">
+              <p className="flex items-center gap-2 text-[19px] font-extrabold">
+                <Truck size={21} className="text-accent-light" /> Book for {formatPrice(codFee)}
+              </p>
+              <p className="mt-1 text-[13.5px] leading-relaxed text-white/75">
+                Cash on delivery par sirf {formatPrice(codFee)} delivery charge
+                pehle advance dena hoga. Laptop ki price ghar par delivery ke
+                waqt dein.
+              </p>
+              <p className="mt-3 text-[13px] font-extrabold uppercase tracking-widest text-accent-light">
+                Choose how to pay
+              </p>
+              <div className="mt-2 grid gap-2" role="radiogroup" aria-label="Choose how to pay">
+                <button type="button" role="radio" aria-checked={payChoice === "cod"}
+                  onClick={() => setPayChoice("cod")}
+                  className={`flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left ${payChoice === "cod" ? "border-accent bg-white text-ink" : "border-white/25 bg-white/5 text-white"}`}>
+                  <Truck size={20} className="shrink-0" />
+                  <span>
+                    <span className="block text-[15px] font-extrabold">Cash on delivery</span>
+                    <span className={`block text-[12.5px] ${payChoice === "cod" ? "text-ink/60" : "text-white/65"}`}>
+                      {formatPrice(codFee)} advance now · {formatPrice(price)} at home
+                    </span>
+                  </span>
+                </button>
+                <button type="button" role="radio" aria-checked={payChoice === "full"}
+                  onClick={() => setPayChoice("full")}
+                  className={`flex min-h-[56px] items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left ${payChoice === "full" ? "border-accent bg-white text-ink" : "border-white/25 bg-white/5 text-white"}`}>
+                  <Banknote size={20} className="shrink-0" />
+                  <span>
+                    <span className="block text-[15px] font-extrabold">Full payment</span>
+                    <span className={`block text-[12.5px] ${payChoice === "full" ? "text-ink/60" : "text-white/65"}`}>
+                      Pay {formatPrice(price)} in full — shop confirms on WhatsApp
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* See it live before buying */}
+            <a
+              href={`https://wa.me/918454804048?text=${encodeURIComponent(
+                `Hello Noor Computers, I want to see ${product.name} (${config.label}, ${formatPrice(price)}) on a video call before buying. Please tell me a good time.`
+              )}`}
+              target="_blank" rel="noreferrer"
+              className="mt-4 flex min-h-[56px] items-center gap-3 rounded-2xl border-2 border-[#1eb85a]/50 bg-[#eafaf0] px-4 py-3 text-ink"
+            >
+              <Video size={24} className="shrink-0 text-[#128c4a]" />
+              <span>
+                <span className="block text-[15.5px] font-extrabold">See on video call before buying</span>
+                <span className="block text-[13px] text-ink/60">
+                  We show you this exact laptop live on WhatsApp — screen, keyboard, ports, battery.
+                </span>
+              </span>
+              <ChevronRight size={20} className="ml-auto shrink-0 text-[#128c4a]" />
+            </a>
 
             {/* Quantity + actions */}
             <div className="mt-5 flex items-center gap-3">
@@ -371,7 +502,7 @@ export function ProductDetail() {
             <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               <a
                 href={`https://wa.me/918454804048?text=${encodeURIComponent(
-                  `Hello Noor Computers, I want to ask about ${product.name} (${formatPrice(price)}).`
+                  `Hello Noor Computers, I want to ask about ${product.name} (${config.label}, ${formatPrice(price)}).`
                 )}`}
                 target="_blank"
                 rel="noreferrer"
@@ -395,9 +526,18 @@ export function ProductDetail() {
             </div>
 
             {product.description && (
-              <p className="mt-5 text-[14.5px] leading-relaxed text-ink/70">
-                {product.description}
-              </p>
+              <div className="mt-5 border-t border-ink/8 pt-4">
+                <h2 className="text-[17px] font-extrabold text-ink">About this laptop</h2>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink/70">
+                  {product.description}
+                </p>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink/70">
+                  Your chosen size: <strong className="text-ink">{config.label}</strong> at{" "}
+                  <strong className="text-ink">{formatPrice(price)}</strong>. Every laptop
+                  passes our <strong className="text-ink">25-point check</strong> — screen,
+                  keyboard, ports, hinge, speakers, battery and more — before it is sold.
+                </p>
+              </div>
             )}
           </div>
         </div>
@@ -426,6 +566,39 @@ export function ProductDetail() {
           </p>
         </section>
 
+        {/* Warranty — what is covered */}
+        <section className="mt-6 rounded-2xl bg-ink p-5 text-white" aria-label="Warranty, what is covered">
+          <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
+            Warranty &amp; support
+          </p>
+          <h2 className="mt-1.5 text-[22px] font-extrabold">What is covered</h2>
+          <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-white/75">
+            This laptop comes with a 30-day testing guarantee and warranty
+            support. Confirm the exact warranty duration for this model with
+            the shop on WhatsApp: +91 84548 04048.
+          </p>
+          <ul className="mt-4 grid gap-2.5 text-[14.5px] sm:grid-cols-2">
+            {[
+              "25-point check passed before sale",
+              "Testing-guarantee faults fixed by the shop",
+              "Help on call and WhatsApp in simple words",
+              "Checked again before it comes back to you",
+            ].map((line) => (
+              <li key={line} className="flex items-start gap-2 rounded-xl bg-white/8 px-3.5 py-3">
+                <BadgeCheck size={18} className="mt-0.5 shrink-0 text-accent-light" /> {line}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-white/65">
+            Not covered: physical damage (drops, dents, cracked screen or
+            body), liquid damage, damage from repair done somewhere else, and
+            gradual loss of battery backup with use.
+          </p>
+          <Link to="/warranty" className="mt-4 inline-flex h-12 items-center rounded-xl bg-white px-5 text-[15px] font-bold text-ink">
+            Read warranty &amp; support
+          </Link>
+        </section>
+
         {/* Simple questions */}
         <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-5" aria-label="Questions">
           <h2 className="text-[20px] font-extrabold text-ink">Questions people ask</h2>
@@ -437,7 +610,15 @@ export function ProductDetail() {
               ],
               [
                 "Is this laptop checked?",
-                "Yes. Every laptop is quality-checked before it is sold, and it comes with a 30-day testing guarantee.",
+                "Yes. Every laptop passes a 25-point check before it is sold, and it comes with a 30-day testing guarantee.",
+              ],
+              [
+                "Can I see it on a video call first?",
+                "Yes. Tap the video call button above and we will show you this exact laptop live on WhatsApp before you buy.",
+              ],
+              [
+                `How does Book for ${formatPrice(codFee)} work?`,
+                `On cash on delivery, only the ${formatPrice(codFee)} delivery charge is paid in advance. The laptop price is paid at home when it is delivered. Or choose full payment if you prefer.`,
               ],
               [
                 "Can I see the laptop first?",

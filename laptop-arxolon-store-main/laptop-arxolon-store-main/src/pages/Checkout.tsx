@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, MessageCircle, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Banknote, ChevronLeft, MessageCircle, Minus, Plus, ShoppingBag, Truck } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
 import { placeOrder } from "../api/store";
 import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
 import { formatPrice } from "../lib/format";
+import { configPrices } from "../lib/config";
 
 
 interface Errors {
@@ -28,11 +29,27 @@ export function Checkout() {
     city: "",
     notes: "",
   });
+  const [searchParams] = useSearchParams();
+  const [payChoice, setPayChoice] = useState<"cod" | "full">(
+    searchParams.get("pay") === "full" ? "full" : "cod"
+  );
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
 
   const subtotal = cartSubtotal(items);
-  const total = subtotal;
+  const codFee = configPrices().codFee;
+  const total = payChoice === "cod" ? subtotal + codFee : subtotal;
+  const waOrderText = [
+    "Hello Noor Computers, I want to order:",
+    ...items.map(
+      (i) => `• ${i.name}${i.configLabel ? ` (${i.configLabel})` : ""} x${i.qty} — ${formatPrice(i.salePrice * i.qty)}`
+    ),
+    payChoice === "cod"
+      ? `Payment: Cash on delivery. Book for ${formatPrice(codFee)} advance (delivery charge), ${formatPrice(subtotal)} at home. Total ${formatPrice(total)}.`
+      : `Payment: Full payment ${formatPrice(total)}.`,
+    form.name.trim() ? `Name: ${form.name.trim()}` : "",
+    form.city.trim() ? `City: ${form.city.trim()}` : "",
+  ].filter(Boolean).join("\n");
 
   const set = (key: keyof typeof form) => (value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -74,6 +91,7 @@ export function Checkout() {
         price: i.price,
         salePrice: i.salePrice,
         qty: i.qty,
+        configLabel: i.configLabel,
       })),
       customer: {
         name: form.name.trim(),
@@ -82,8 +100,13 @@ export function Checkout() {
         address: form.address.trim(),
         city: form.city.trim(),
       },
-      paymentMethod: "whatsapp",
-      notes: form.notes.trim() || undefined,
+      paymentMethod: payChoice,
+      notes: [
+        payChoice === "cod"
+          ? `COD: ${formatPrice(codFee)} advance, ${formatPrice(subtotal)} at home`
+          : `Full payment ${formatPrice(total)}`,
+        form.notes.trim(),
+      ].filter(Boolean).join(" · "),
     });
     setSubmitting(false);
 
@@ -206,15 +229,43 @@ export function Checkout() {
           </section>
 
           <section className="nc-card nc-card-pad">
-            <h2 className="text-[18px] font-extrabold text-ink">Confirm on WhatsApp</h2>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-ink/60">
-              No online payment needed here. Send this enquiry and the shop will
-              confirm stock, delivery and payment with you on WhatsApp
-              (+91 84548 04048), or visit us in Kurla, Mumbai.
-            </p>
-            <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="nc-btn-outline mt-4 w-full sm:w-auto">
-              <MessageCircle size={15} /> Chat on WhatsApp
+            <h2 className="text-[18px] font-extrabold text-ink">Choose how to pay</h2>
+            <div className="mt-3 grid gap-2.5" role="radiogroup" aria-label="Choose how to pay">
+              <button type="button" role="radio" aria-checked={payChoice === "cod"}
+                onClick={() => setPayChoice("cod")}
+                className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left ${payChoice === "cod" ? "border-accent bg-[#FFF6E8]" : "border-ink/12 bg-white"}`}>
+                <Truck size={24} className="shrink-0 text-accent-dark" />
+                <span>
+                  <span className="block text-[16px] font-extrabold text-ink">Cash on delivery — Book for {formatPrice(codFee)}</span>
+                  <span className="block text-[13.5px] leading-relaxed text-ink/60">
+                    COD par sirf {formatPrice(codFee)} delivery charge pehle advance
+                    dena hoga. Laptop ki price {formatPrice(subtotal)} ghar par dein.
+                  </span>
+                </span>
+              </button>
+              <button type="button" role="radio" aria-checked={payChoice === "full"}
+                onClick={() => setPayChoice("full")}
+                className={`flex min-h-[64px] items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left ${payChoice === "full" ? "border-accent bg-[#FFF6E8]" : "border-ink/12 bg-white"}`}>
+                <Banknote size={24} className="shrink-0 text-accent-dark" />
+                <span>
+                  <span className="block text-[16px] font-extrabold text-ink">Full payment</span>
+                  <span className="block text-[13.5px] leading-relaxed text-ink/60">
+                    Pay {formatPrice(subtotal)} in full. The shop confirms payment
+                    details with you on WhatsApp — no payment details are taken here.
+                  </span>
+                </span>
+              </button>
+            </div>
+            <a
+              href={`https://wa.me/918454804048?text=${encodeURIComponent(waOrderText)}`}
+              target="_blank" rel="noreferrer"
+              className="nc-btn-outline mt-4 w-full sm:w-auto"
+            >
+              <MessageCircle size={15} /> Send this order on WhatsApp
             </a>
+            <p className="mt-2 text-[13px] text-ink/55">
+              Your laptop, chosen RAM/SSD, price and payment choice go with the message.
+            </p>
           </section>
         </div>
 
@@ -225,7 +276,7 @@ export function Checkout() {
 
             <ul className="mt-4 max-h-64 space-y-3 overflow-y-auto pr-1">
               {items.map((i) => (
-                <li key={i.productId} className="flex gap-3">
+                <li key={i.itemKey} className="flex gap-3">
                   <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-ink/8 bg-[#EEF2F7]">
                     <img src={i.image} alt={i.name} className="h-full w-full object-cover" />
                     <span className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center bg-ink px-1 text-[10px] font-bold text-white">
@@ -234,13 +285,14 @@ export function Checkout() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-[13.5px] font-bold leading-snug text-ink">{i.name}</p>
+                    {i.configLabel && <p className="text-[12px] font-bold text-ink/55">{i.configLabel} · 25-point checked</p>}
                     <p className="mt-0.5 text-[13px] font-semibold text-ink/55">
                       {formatPrice(i.salePrice * i.qty)}
                     </p>
                     <div className="nc-qty mt-2" aria-label={`Quantity for ${i.name}`}>
-                      <button type="button" onClick={() => setQty(i.productId, i.qty - 1)} aria-label="Decrease quantity"><Minus size={15} /></button>
+                      <button type="button" onClick={() => setQty(i.itemKey, i.qty - 1)} aria-label="Decrease quantity"><Minus size={15} /></button>
                       <span className="w-8 text-center text-[14px] font-extrabold">{i.qty}</span>
-                      <button type="button" onClick={() => setQty(i.productId, i.qty + 1)} aria-label="Increase quantity"><Plus size={15} /></button>
+                      <button type="button" onClick={() => setQty(i.itemKey, i.qty + 1)} aria-label="Increase quantity"><Plus size={15} /></button>
                     </div>
                   </div>
                 </li>
@@ -249,9 +301,21 @@ export function Checkout() {
 
             <dl className="mt-4 space-y-2.5 border-t border-ink/8 pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-ink/55">Subtotal</dt>
+                <dt className="text-ink/55">Laptops</dt>
                 <dd className="font-bold">{formatPrice(subtotal)}</dd>
               </div>
+              {payChoice === "cod" && (
+                <>
+                  <div className="flex justify-between">
+                    <dt className="text-ink/55">Book now (advance)</dt>
+                    <dd className="font-bold">{formatPrice(codFee)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-ink/55">Pay at home</dt>
+                    <dd className="font-bold">{formatPrice(subtotal)}</dd>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between border-t border-ink/8 pt-3">
                 <dt className="font-extrabold text-ink">Total</dt>
                 <dd className="text-[20px] font-extrabold text-ink">{formatPrice(total)}</dd>

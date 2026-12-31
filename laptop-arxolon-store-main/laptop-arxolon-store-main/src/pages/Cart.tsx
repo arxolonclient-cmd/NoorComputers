@@ -42,7 +42,7 @@ export function Cart() {
           <div className="mt-6 grid items-start gap-5 lg:grid-cols-[1fr_360px]">
             <div className="grid gap-3">
               {items.map((item) => (
-                <article key={item.productId} className="nc-card flex gap-4 p-4">
+                <article key={item.itemKey} className="nc-card flex gap-4 p-4">
                   <Link
                     to={`/product/${item.productId}`}
                     className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-ink/8 bg-[#EEF2F7] sm:h-28 sm:w-28"
@@ -56,8 +56,11 @@ export function Cart() {
                     >
                       {item.name}
                     </Link>
+                    {item.configLabel && (
+                      <p className="mt-1 text-[13px] font-bold text-ink/70">{item.configLabel}</p>
+                    )}
                     <p className="mt-1 text-[13px] leading-relaxed text-ink/55">
-                      The shop will confirm stock, delivery and payment on WhatsApp.
+                      25-point checked · Book for ₹890 on COD, or pay in full at checkout.
                     </p>
                     <p className="mt-2 text-[18px] font-extrabold text-ink">
                       {formatPrice(item.salePrice * item.qty)}
@@ -66,7 +69,7 @@ export function Cart() {
                       <div className="nc-qty" aria-label={`Quantity for ${item.name}`}>
                         <button
                           type="button"
-                          onClick={() => setQty(item.productId, item.qty - 1)}
+                          onClick={() => setQty(item.itemKey, item.qty - 1)}
                           aria-label="Decrease quantity"
                         >
                           <Minus size={16} />
@@ -79,7 +82,7 @@ export function Cart() {
                               pushToast(`Only ${item.stock} unit(s) in stock.`, "error");
                               return;
                             }
-                            setQty(item.productId, item.qty + 1);
+                            setQty(item.itemKey, item.qty + 1);
                           }}
                           aria-label="Increase quantity"
                         >
@@ -89,7 +92,7 @@ export function Cart() {
                       <button
                         type="button"
                         onClick={() => {
-                          remove(item.productId);
+                          remove(item.itemKey);
                           pushToast(`Removed "${item.name}".`, "info");
                         }}
                         className="grid h-11 w-11 place-items-center rounded-xl text-ink/45 hover:bg-[#EEF2F7] hover:text-ink"

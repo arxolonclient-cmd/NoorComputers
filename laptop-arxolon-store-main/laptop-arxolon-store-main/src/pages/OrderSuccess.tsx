@@ -6,6 +6,8 @@ import type { PaymentMethod } from "../types";
 
 const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   whatsapp: "Confirm on WhatsApp",
+  cod: "Cash on delivery",
+  full: "Full payment",
 };
 
 export function OrderSuccess() {
@@ -66,7 +68,7 @@ export function OrderSuccess() {
             </h2>
             <ul className="mt-4 grid gap-3">
               {order.items.map((i) => (
-                <li key={i.productId} className="flex items-center gap-3">
+                <li key={i.productId + (i.configLabel ?? "")} className="flex items-center gap-3">
                   <img
                     src={i.image}
                     alt={i.name}
@@ -74,6 +76,7 @@ export function OrderSuccess() {
                   />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-[14px] font-bold leading-snug text-ink">{i.name}</p>
+                    {i.configLabel && <p className="text-[12.5px] font-bold text-ink/60">{i.configLabel}</p>}
                     <p className="mt-0.5 text-[13px] text-ink/55">
                       {i.qty} × {formatPrice(i.salePrice)}
                     </p>
@@ -86,6 +89,18 @@ export function OrderSuccess() {
                 <dt className="text-ink/55">Payment</dt>
                 <dd className="text-right font-bold text-ink">{PAYMENT_LABEL[order.paymentMethod]}</dd>
               </div>
+              {order.paymentMethod === "cod" && (
+                <>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-ink/55">Advance to pay now</dt>
+                    <dd className="font-bold text-ink">{formatPrice(order.advanceDue ?? order.deliveryFee)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-ink/55">Pay at home</dt>
+                    <dd className="font-bold text-ink">{formatPrice(order.balanceDue ?? order.subtotal)}</dd>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between gap-3">
                 <dt className="font-extrabold text-ink">Total</dt>
                 <dd className="text-[19px] font-extrabold text-ink">{formatPrice(order.total)}</dd>
