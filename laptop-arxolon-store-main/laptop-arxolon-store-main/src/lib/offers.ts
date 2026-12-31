@@ -27,15 +27,15 @@ const PREV_DEFAULT_ACCESSORIES = [
   "Cleaning gel|100",
 ].join("\n");
 const PREV_PICTURED_ACCESSORIES = [
-  "Noor Computer customized bag|500|/images/accessories/bag.jpg",
+  "Noor Computer customized bag|1499|/images/accessories/bag.jpg",
   "Original adapter with power cable|500",
   "Laptop stand|300",
-  "Mouse|200|/images/accessories/mouse.jpg",
-  "Mouse pad|50|/images/accessories/mouse-pad.jpg",
-  "Keyboard protector|100|/images/accessories/keyboard-protector.jpg",
+  "Mouse|899|/images/accessories/mouse.jpg",
+  "Mouse pad|399|/images/accessories/mouse-pad.jpg",
+  "Keyboard protector|499|/images/accessories/keyboard-protector.jpg",
   "Cleaning gel|100",
 ].join("\n");
-const NEW_DEFAULT_ACCESSORIES = [
+const PREV_ALL_PICTURED_ACCESSORIES = [
   "Noor Computer customized bag|500|/images/accessories/bag.jpg",
   "Original adapter with power cable|500|/images/accessories/adapter.jpg",
   "Laptop stand|300|/images/accessories/laptop-stand.jpg",
@@ -43,6 +43,15 @@ const NEW_DEFAULT_ACCESSORIES = [
   "Mouse pad|50|/images/accessories/mouse-pad.jpg",
   "Keyboard protector|100|/images/accessories/keyboard-protector.jpg",
   "Cleaning gel|100|/images/accessories/cleaning-gel.jpg",
+].join("\n");
+const NEW_DEFAULT_ACCESSORIES = [
+  "Noor Computer customized bag|1499|/images/accessories/bag.jpg",
+  "Original adapter with power cable|1999|/images/accessories/adapter.jpg",
+  "Laptop stand|1299|/images/accessories/laptop-stand.jpg",
+  "Mouse|899|/images/accessories/mouse.jpg",
+  "Mouse pad|399|/images/accessories/mouse-pad.jpg",
+  "Keyboard protector|499|/images/accessories/keyboard-protector.jpg",
+  "Cleaning gel|499|/images/accessories/cleaning-gel.jpg",
 ].join("\n");
 
 export type OfferStyle = 1 | 2 | 3;
@@ -88,7 +97,7 @@ export function getOfferInfo(): OfferInfo {
   const s = getSettings();
   // Browsers that saved the old 6-item default get the client's 7-item list.
   const rawList =
-    [OLD_DEFAULT_ACCESSORIES, PREV_DEFAULT_ACCESSORIES, PREV_PICTURED_ACCESSORIES].includes((s.accessoriesList ?? "").trim())
+    [OLD_DEFAULT_ACCESSORIES, PREV_DEFAULT_ACCESSORIES, PREV_PICTURED_ACCESSORIES, PREV_ALL_PICTURED_ACCESSORIES].includes((s.accessoriesList ?? "").trim())
       ? NEW_DEFAULT_ACCESSORIES
       : (s.accessoriesList ?? "");
   const accessories = rawList
