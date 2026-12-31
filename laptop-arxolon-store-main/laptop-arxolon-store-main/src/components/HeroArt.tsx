@@ -114,8 +114,8 @@ function Books({ x, y }: { x: number; y: number }) {
 
 /** Detailed hero girl — sample composition, original artwork.
     Long straight hair, oval face, sweater body, arms to desk laptop. */
-function Girl({ top, sleeve, glasses=false, headphones=false, blazer=false, laptop }: {
-  top:string; sleeve:string; glasses?:boolean; headphones?:boolean; blazer?:boolean; laptop?:React.ReactNode;
+function Girl({ top, sleeve, glasses=false, headphones=false, blazer=false, tucked=false, laptop }: {
+  top:string; sleeve:string; glasses?:boolean; headphones?:boolean; blazer?:boolean; tucked?:boolean; laptop?:React.ReactNode;
 }) {
   const skin="#F0BE96", skinD="#D99A6C", hair="#33200F", hairL="#4A2E18";
   return (<g>
@@ -124,12 +124,25 @@ function Girl({ top, sleeve, glasses=false, headphones=false, blazer=false, lapt
     <path d="M160 60 Q156 150 162 240 M280 60 Q284 150 278 240" stroke={hairL} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.7}/>
     {/* neck + ears + face */}
     <path d="M206 132 h28 v34 q-14 10 -28 0Z" fill={skinD}/>
-    {/* ears hidden under hair, sample style — no sticking-out ears */}
-    <ellipse cx={220} cy={94} rx={45} ry={54} fill={skin}/>
+    {/* face; tucked = hair behind small neat ears, no hair over ears */}
+    <ellipse cx={220} cy={94} rx={43} ry={54} fill={skin}/>
+    {tucked && (<g fill={skin}>
+      <ellipse cx={176} cy={102} rx={7} ry={11}/><ellipse cx={264} cy={102} rx={7} ry={11}/>
+      <path d="M174 97 q5 5 0 10 M266 97 q-5 5 0 10" fill="none" stroke={skinD} strokeWidth={2.4} strokeLinecap="round"/>
+    </g>)}
     {/* centre-part hair framing face */}
     <path d="M220 38 Q176 40 172 96 Q186 58 220 52 Q254 58 268 96 Q264 40 220 38Z" fill={hair}/>
-    <path d="M172 84 Q168 160 176 232 L196 232 Q186 150 188 92Z" fill={hair}/>
-    <path d="M268 84 Q272 160 264 232 L244 232 Q254 150 252 92Z" fill={hair}/>
+    {tucked ? (<g fill={hair}>
+      <path d="M174 82 Q166 150 172 232 L192 232 Q182 150 186 90 Q178 88 174 82Z"/>
+      <path d="M266 82 Q274 150 268 232 L248 232 Q258 150 254 90 Q262 88 266 82Z"/>
+    </g>) : (<g fill={hair}>
+      <path d="M172 84 Q168 160 176 232 L196 232 Q186 150 188 92Z"/>
+      <path d="M268 84 Q272 160 264 232 L244 232 Q254 150 252 92Z"/>
+    </g>)}
+    {tucked && (<g fill={skin}>
+      <ellipse cx={175} cy={102} rx={7} ry={11}/><ellipse cx={265} cy={102} rx={7} ry={11}/>
+      <path d="M173 97 q5 5 0 10 M267 97 q-5 5 0 10" fill="none" stroke={skinD} strokeWidth={2.4} strokeLinecap="round"/>
+    </g>)}
     {/* brows / eyes / nose / lips / blush */}
     <path d="M188 86 Q199 80 211 85 M229 85 Q241 80 252 86" fill="none" stroke={hair} strokeWidth={3.6} strokeLinecap="round"/>
     <ellipse cx={200} cy={100} rx={8} ry={5.5} fill={WHITE}/><ellipse cx={240} cy={100} rx={8} ry={5.5} fill={WHITE}/>
@@ -226,7 +239,7 @@ export function HeroArt({ kind }: { kind: HeroArtKind }) {
         <g>
           <circle cx={220} cy={142} r={124} fill={PALE} opacity={0.34} />
           <circle cx={220} cy={142} r={98} fill={WHITE} opacity={0.14} />
-          <Girl top={ORANGE} sleeve={ORANGE_D} glasses />
+          <Girl top={ORANGE} sleeve={ORANGE_D} glasses tucked />
           <DeskRow />
           <g><rect x={48} y={242} width={66} height={16} rx={4} fill="#2A9D8F"/><rect x={54} y={226} width={58} height={16} rx={4} fill={WHITE}/><rect x={60} y={210} width={50} height={16} rx={4} fill={ORANGE_D}/><rect x={68} y={216} width={28} height={5} rx={2.5} fill={WHITE} opacity={0.9}/></g>
           <g><path d="M344 198 q6 -10 0 -20 M358 198 q6 -10 0 -20" stroke={SKY} strokeWidth={5} fill="none" strokeLinecap="round" className="nc-hero-steam"/><rect x={332} y={218} width={38} height={40} rx={7} fill={WHITE}/><path d="M370 228 q22 6 0 22" fill="none" stroke={WHITE} strokeWidth={7}/><rect x={332} y={218} width={38} height={9} rx={4} fill={CREAM}/></g>
