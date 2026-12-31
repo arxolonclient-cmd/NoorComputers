@@ -547,3 +547,11 @@ input.nc-range { transition: none; }
 }
 .nc-hero-fade { height:64px; background:linear-gradient(180deg, transparent 0%, rgba(246,247,250,.55) 62%, #f6f7fa 100%); }
 .nc-header-blue { background:linear-gradient(180deg,#062a52 0%,#0a3a6b 45%,#14507f 100%); }
+
+/* Desktop hero: keep illustration, actions and dots fully clear of fade */
+@media (min-width:640px) {
+  .nc-hero-slide { height:100%; }
+  .nc-hero-slide-art { max-height:100%; }
+  .nc-hero-slide-art svg { display:block; width:100%; height:auto; max-height:340px; }
+  .nc-hero-fade { height:36px; }
+}
