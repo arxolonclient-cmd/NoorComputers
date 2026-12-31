@@ -49,6 +49,25 @@ function StoreShell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/shop" element={<Shop />} />
+          <Route path="/laptops" element={<Navigate to="/shop" replace />} />
+          <Route path="/laptops-for-students" element={<Navigate to="/shop?use=student" replace />} />
+          <Route path="/laptops-for-office" element={<Navigate to="/shop?use=office" replace />} />
+          <Route path="/laptops-for-coding" element={<Navigate to="/shop?use=coding" replace />} />
+          <Route path="/laptops-for-design" element={<Navigate to="/shop?use=coding" replace />} />
+          <Route path="/laptops-for-gaming" element={<Navigate to="/shop?use=coding" replace />} />
+          <Route path="/laptops-for-everyday-use" element={<Navigate to="/shop?use=office" replace />} />
+          <Route path="/dell-laptops" element={<Navigate to="/shop?brand=Dell" replace />} />
+          <Route path="/hp-laptops" element={<Navigate to="/shop?brand=HP" replace />} />
+          <Route path="/lenovo-laptops" element={<Navigate to="/shop?brand=Lenovo" replace />} />
+          <Route path="/laptops-under-20000" element={<Navigate to="/shop?max=20000" replace />} />
+          <Route path="/laptops-under-25000" element={<Navigate to="/shop?max=25000" replace />} />
+          <Route path="/laptops-under-30000" element={<Navigate to="/shop?max=30000" replace />} />
+          <Route path="/laptops-under-40000" element={<Navigate to="/shop?max=40000" replace />} />
+          <Route path="/touchscreen-laptops" element={<Navigate to="/shop?q=touch" replace />} />
+          <Route path="/core-i5-laptops" element={<Navigate to="/shop?cpu=Core%20i5" replace />} />
+          <Route path="/core-i7-laptops" element={<Navigate to="/shop?cpu=Core%20i7" replace />} />
+          <Route path="/12th-gen-laptops" element={<Navigate to="/shop?q=12th" replace />} />
+          <Route path="/16gb-ram-laptops" element={<Navigate to="/shop?ram=16GB%20RAM" replace />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/compare" element={<Compare />} />

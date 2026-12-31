@@ -348,7 +348,7 @@ input.nc-range::-moz-range-thumb {
 .nc-public .nc-chip-active { border-color:var(--nc-orange); background:var(--nc-orange); color:var(--nc-navy); }
 .nc-public details.nc-faq summary { list-style:none; }
 .nc-public details.nc-faq summary::-webkit-details-marker { display:none; }
-.nc-public details.nc-faq[open ] .nc-faq-chevron { transform:rotate(180deg); }
+.nc-public details.nc-faq[open ] .nc-faq-chevron { transform:rotate(90deg); }
 .nc-public .nc-faq-chevron { transition:transform .15s ease; }
 
 /* ---- Final round: offer popup, accessories, trees, entrance motion ---- */
@@ -516,3 +516,6 @@ input.nc-range { transition: none; }
   .nc-hero-scan,.nc-hero-route,.nc-hero-cursor,.nc-hero-steam { animation:none; }
   .nc-hero-snow { display:none; }
 }
+
+.nc-header-blue{background:linear-gradient(180deg,#062a52 0%,#0a3a6b 55%,#14507f 100%)}
+.nc-hero{background:linear-gradient(180deg,#14507f 0%,#1b639b 70%,#2b7cab 100%)}
