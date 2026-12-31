@@ -228,7 +228,7 @@ export function Header() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold text-ink">{p.name}</span>
                       <span className="block text-[13px] font-bold text-accent-dark">
-                        {formatPrice(salePriceOf(p.price, p.discount))}
+                        {formatPrice(salePriceOf(p.price, p.discount))} + 18% GST
                       </span>
                     </span>
                   </Link>
@@ -315,7 +315,7 @@ export function Header() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold text-ink">{p.name}</span>
                       <span className="block text-[13px] font-bold text-accent-dark">
-                        {formatPrice(salePriceOf(p.price, p.discount))}
+                        {formatPrice(salePriceOf(p.price, p.discount))} + 18% GST
                       </span>
                     </span>
                   </Link>
