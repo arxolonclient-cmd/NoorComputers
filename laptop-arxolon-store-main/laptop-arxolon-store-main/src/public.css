@@ -519,3 +519,12 @@ input.nc-range { transition: none; }
 
 .nc-header-blue{background:linear-gradient(180deg,#062a52 0%,#0a3a6b 55%,#14507f 100%)}
 .nc-hero{background:linear-gradient(180deg,#14507f 0%,#1b639b 70%,#2b7cab 100%)}
+
+/* Corporate rental popup / minimum badge */
+@keyframes nc-rental-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.nc-rental-bob { animation: nc-rental-bob 2.2s ease-in-out infinite; }
+@keyframes nc-rental-min-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+.nc-rental-min { animation: nc-rental-min-pulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nc-rental-bob, .nc-rental-min { animation: none; }
+}
