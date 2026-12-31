@@ -128,7 +128,6 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
             {formatPrice(price)}
           </p>
           <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-ink/40">
-            + GST as applicable
           </p>
 
           {/* Big Buy now + outlined cart beside it — easy to touch on mobile */}
