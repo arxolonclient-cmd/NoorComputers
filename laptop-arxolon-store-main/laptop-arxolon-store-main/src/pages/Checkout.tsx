@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Banknote, ChevronLeft, MessageCircle, Minus, Plus, ShoppingBag, Truck } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
@@ -40,6 +40,7 @@ export function Checkout() {
   const [coupon, setCoupon] = useState("");
   const [couponApplied, setCouponApplied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const placedRef = useRef(false);
 
   const rawSubtotal = cartSubtotal(items);
   const offer = getOfferInfo();
@@ -85,6 +86,7 @@ export function Checkout() {
 
   const handleSubmit = (ev: FormEvent) => {
     ev.preventDefault();
+    if (placedRef.current) return;
     if (!items.length) {
       pushToast("Your cart is empty.", "error");
       navigate("/shop");
@@ -125,6 +127,7 @@ export function Checkout() {
     setSubmitting(false);
 
     if (result.ok) {
+      placedRef.current = true;
       clearCart();
       pushToast(`Order ${result.order.id} placed successfully!`, "success");
       navigate(`/order-success/${result.order.id}`);
