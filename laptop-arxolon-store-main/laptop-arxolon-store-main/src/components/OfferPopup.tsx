@@ -62,26 +62,44 @@ export function OfferPopup() {
       aria-label={`${offer.title} offer`}
       onClick={close}
     >
-      <div
-        className="nc-offer-pop relative w-full max-w-[400px] overflow-hidden rounded-3xl bg-white shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+      <OfferPopupCard offer={offer} close={close} />
+    </div>
+  );
+}
+
+/**
+ * The exact popup card shown on the public site. Admin > Offers
+ * renders this same component as its live preview, so what the
+ * owner sees in Admin is exactly what visitors get.
+ */
+export function OfferPopupCard({
+  offer,
+  close = () => {},
+}: {
+  offer: OfferInfo;
+  close?: () => void;
+}) {
+  if (!offer.style) return null;
+  return (
+    <div
+      className="nc-offer-pop relative mx-auto w-full max-w-[400px] overflow-hidden rounded-3xl bg-white text-left shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {offer.style === 1 && <Style1 offer={offer} close={close} />}
+      {offer.style === 2 && <Style2 offer={offer} close={close} />}
+      {offer.style === 3 && <Style3 offer={offer} close={close} />}
+      <button
+        type="button"
+        onClick={close}
+        aria-label="Close offer"
+        className={`absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full transition ${
+          offer.style === 3
+            ? "bg-ink/8 text-ink hover:bg-ink/15"
+            : "bg-white/15 text-white hover:bg-white/30"
+        }`}
       >
-        {offer.style === 1 && <Style1 offer={offer} close={close} />}
-        {offer.style === 2 && <Style2 offer={offer} close={close} />}
-        {offer.style === 3 && <Style3 offer={offer} close={close} />}
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close offer"
-          className={`absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full transition ${
-            offer.style === 3
-              ? "bg-ink/8 text-ink hover:bg-ink/15"
-              : "bg-white/15 text-white hover:bg-white/30"
-          }`}
-        >
-          <X size={19} />
-        </button>
-      </div>
+        <X size={19} />
+      </button>
     </div>
   );
 }
