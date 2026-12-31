@@ -3,7 +3,7 @@
  * matching the sample hero composition: illustration fills the right side,
  * people at desks, gift box, check laptop, route, coder — no photos.
  */
-export type HeroArtKind = "gift" | "student" | "checks" | "office" | "cod" | "code";
+export type HeroArtKind = "gift" | "student" | "checks" | "office" | "cod" | "code" | "rental";
 
 const NAVY = "#08214A";
 const INK = "#0B1B33";
@@ -329,6 +329,47 @@ export function HeroArt({ kind }: { kind: HeroArtKind }) {
             <path d="M372 40 q20 2 18 18 q-8 -10 -18 -8z" />
           </g>
           <Sparkle x={84} y={66} s={0.85} />
+        </g>
+      )}
+
+      {kind === "rental" && (
+        <g>
+          <Firework x={56} y={48} c={WHITE} s={0.8} />
+          <Sparkle x={392} y={60} />
+          <Sparkle x={356} y={128} s={0.7} c={WHITE} />
+          {/* corporate building */}
+          <g className="nc-hero-bob">
+            <rect x={150} y={38} width={140} height={196} rx={10} fill={PALE} />
+            <rect x={150} y={38} width={140} height={26} rx={10} fill={ORANGE} />
+            {[0,1,2,3].map((r) => [0,1,2].map((c) => (
+              <rect key={`${r}-${c}`} x={168 + c*40} y={80 + r*34} width={24} height={20} rx={4}
+                fill={(r + c) % 2 ? SKY : ORANGE} opacity={(r + c) % 2 ? 1 : 0.85} />
+            )))}
+            <rect x={202} y={196} width={36} height={38} rx={5} fill={NAVY} />
+          </g>
+          {/* laptop left, desktop right */}
+          <g className="nc-hero-rise">
+            <Laptop x={36} y={196} w={128}>
+              <rect x={58} y={218} width={84} height={10} rx={5} fill={ORANGE} />
+              <rect x={70} y={238} width={60} height={8} rx={4} fill={SKY} />
+            </Laptop>
+          </g>
+          <g className="nc-hero-rise">
+            <rect x={300} y={188} width={112} height={76} rx={9} fill={SILVER_D} />
+            <rect x={308} y={196} width={96} height={60} rx={6} fill={WHITE} />
+            <rect x={322} y={210} width={68} height={10} rx={5} fill={ORANGE} />
+            <rect x={334} y={230} width={44} height={8} rx={4} fill={SKY} />
+            <rect x={348} y={264} width={16} height={16} fill={SILVER_D} />
+            <rect x={326} y={280} width={60} height={8} rx={4} fill={SILVER} />
+          </g>
+          {/* minimum 5 badge */}
+          <g className="nc-hero-bob">
+            <circle cx={330} cy={92} r={40} fill={ORANGE} />
+            <circle cx={330} cy={92} r={40} fill="none" stroke={WHITE} strokeWidth={4} strokeDasharray="7 6" />
+            <text x={330} y={90} textAnchor="middle" fontSize={17} fontWeight={800} fill={NAVY}>MIN</text>
+            <text x={330} y={116} textAnchor="middle" fontSize={26} fontWeight={800} fill={NAVY}>5</text>
+          </g>
+          <TickBadge x={104} y={120} r={25} />
         </g>
       )}
     </svg>

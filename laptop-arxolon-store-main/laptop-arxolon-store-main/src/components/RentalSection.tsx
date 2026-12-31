@@ -10,7 +10,7 @@ const PLANS = [
     config: "Laptop configurations start from i5 processor",
     setup: ["Laptop", "Charger", "Mouse", "Carry bag"],
     Icon: Laptop,
-    message: "Assalamualaikum, mujhe laptop rental ki details chahiye. Rental ₹1,150 + GST per laptop se start hai, please plans bata dein.",
+    message: "Assalamualaikum, humari company ko corporate laptop rental chahiye (minimum 5 laptops). Rental ₹1,150 + GST per laptop se start hai, please plans aur total bata dein.",
   },
   {
     kind: "PC rental",
@@ -19,7 +19,7 @@ const PLANS = [
     config: "PC configurations start from i5 processor",
     setup: ["CPU (PC)", "Monitor", "Keyboard", "Mouse", "Power cable"],
     Icon: Monitor,
-    message: "Assalamualaikum, mujhe PC rental ki details chahiye. Rental ₹850 + GST per PC se start hai, please plans bata dein.",
+    message: "Assalamualaikum, humari company ko corporate desktop/PC rental chahiye (minimum 5 PCs). Rental ₹850 + GST per PC se start hai, please plans aur total bata dein.",
   },
 ];
 
@@ -36,13 +36,17 @@ export function RentalSection({ showPoster = false }: { showPoster?: boolean }) 
       <div className="overflow-hidden rounded-2xl bg-ink text-white">
         <div className="p-5 sm:p-7">
           <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
-            Work smart, rent smart
+            Corporate rental · Sales, service &amp; rental
           </p>
           <h2 className="mt-2 text-[26px] font-extrabold leading-tight sm:text-[32px]">
             Laptop &amp; PC rental
           </h2>
           <p className="mt-1 text-[14.5px] text-white/75">
-            For business, office &amp; professionals — complete setup ke saath.
+            Laptops &amp; desktops on rent for corporate companies — minimum quantity 5,
+            complete setup ke saath. Individual rental nahi, sirf companies ke liye.
+          </p>
+          <p className="nc-rental-min mt-3 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-[13.5px] font-extrabold text-ink">
+            Minimum 5 laptops / PCs per company
           </p>
 
           <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -78,7 +82,7 @@ export function RentalSection({ showPoster = false }: { showPoster?: boolean }) 
                   rel="noreferrer"
                   className="mt-5 flex h-[52px] items-center justify-center rounded-xl bg-[#25D366] text-[15px] font-extrabold text-[#07351A]"
                 >
-                  WhatsApp par rental poochhein
+                  WhatsApp par corporate rental poochhein
                 </a>
               </article>
             ))}

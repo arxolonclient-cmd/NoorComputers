@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Gift, Laptop, Percent, X } from "lucide-react";
+import { Building2, Gift, Laptop, Monitor, Percent, Wrench, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { getOfferInfo, INSTAGRAM_URL, type OfferInfo } from "../lib/offers";
 import { formatPrice } from "../lib/format";
 import { InstagramLogo, WhatsAppLogo } from "./SocialLogos";
@@ -45,6 +46,7 @@ export function OfferPopup() {
 
   const close = () => {
     setOpen(false);
+    window.dispatchEvent(new Event("noor:offer-closed"));
     try {
       sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
@@ -268,6 +270,147 @@ function Style3({ offer, close }: { offer: OfferInfo; close: () => void }) {
           Get this discount
         </a>
         <SeeLaptops close={close} />
+      </div>
+    </div>
+  );
+}
+
+const RENTAL_SESSION_KEY = "noorcomputers:rental-popup-shown";
+const CORPORATE_WA =
+  "https://wa.me/918454804048?text=" +
+  encodeURIComponent(
+    "Assalamualaikum, humari company ko corporate laptop/desktop rental chahiye (minimum 5). Please plans aur total bata dein."
+  );
+
+/**
+ * Corporate rental popup (client voice note): laptops & desktops on
+ * rent for corporate companies, minimum quantity 5 — sales, service
+ * & rental. Shows once per session, after the gift offer popup is
+ * closed (or on its own when no offer popup will show), so the two
+ * popups never stack. Animated card, close button, Escape/backdrop.
+ */
+export function RentalPopup() {
+  const [open, setOpen] = useState(false);
+  const offer = getOfferInfo();
+
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(RENTAL_SESSION_KEY)) return;
+    } catch { /* still show once */ }
+    let timer: number | undefined;
+    const showSoon = (delay: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setOpen(true), delay);
+    };
+    let giftWillShow = false;
+    if (offer.enabled && offer.popupEnabled) {
+      try { giftWillShow = !sessionStorage.getItem(SESSION_KEY); } catch { giftWillShow = true; }
+    }
+    if (giftWillShow) {
+      const onClosed = () => showSoon(1200);
+      window.addEventListener("noor:offer-closed", onClosed, { once: true });
+      return () => { window.removeEventListener("noor:offer-closed", onClosed); window.clearTimeout(timer); };
+    }
+    showSoon(5200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const close = () => {
+    setOpen(false);
+    try { sessionStorage.setItem(RENTAL_SESSION_KEY, "1"); } catch { /* ignore */ }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[90] grid place-items-center bg-ink/60 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Corporate laptop and desktop rental"
+      onClick={close}
+    >
+      <div
+        className="nc-offer-pop relative mx-auto w-full max-w-[400px] overflow-hidden rounded-3xl bg-white text-left shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative overflow-hidden bg-ink px-6 pb-6 pt-8 text-center text-white">
+          <span className="nc-sparkle left-[12%] top-4" aria-hidden />
+          <span className="nc-sparkle right-[16%] top-8" style={{ animationDelay: "0.5s" }} aria-hidden />
+          <span className="nc-sparkle left-[22%] bottom-4" style={{ animationDelay: "1s" }} aria-hidden />
+          <div className="relative mx-auto flex w-fit items-end gap-3" aria-hidden>
+            <span className="nc-rental-bob grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-accent-light">
+              <Laptop size={36} />
+            </span>
+            <span className="nc-rental-bob grid h-20 w-20 place-items-center rounded-2xl bg-accent text-ink" style={{ animationDelay: "0.35s" }}>
+              <Building2 size={44} />
+            </span>
+            <span className="nc-rental-bob grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-accent-light" style={{ animationDelay: "0.7s" }}>
+              <Monitor size={36} />
+            </span>
+          </div>
+          <p className="mt-4 text-[13px] font-extrabold uppercase tracking-[0.18em] text-accent-light">
+            Corporate Rental
+          </p>
+          <p className="mt-1.5 text-[27px] font-extrabold leading-tight">
+            Laptops &amp; desktops on rent
+            <span className="block text-[18px] font-bold text-white/85">for corporate companies</span>
+          </p>
+          <p className="nc-rental-min relative mx-auto mt-3 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-[14.5px] font-extrabold text-ink">
+            Minimum quantity: 5 laptops / PCs
+          </p>
+        </div>
+        <div className="px-6 py-5 text-center">
+          <div className="grid grid-cols-2 gap-3 text-left">
+            <div className="rounded-2xl bg-[#EEF2F7] p-3.5">
+              <p className="text-[12px] font-extrabold uppercase tracking-wide text-ink/55">Laptop rental</p>
+              <p className="mt-1 text-[20px] font-extrabold leading-none">₹1,150 <span className="text-[12.5px] font-bold text-accent-dark">+ GST</span></p>
+              <p className="mt-1 text-[12.5px] font-semibold text-ink/60">per laptop · complete setup</p>
+            </div>
+            <div className="rounded-2xl bg-[#EEF2F7] p-3.5">
+              <p className="text-[12px] font-extrabold uppercase tracking-wide text-ink/55">PC rental</p>
+              <p className="mt-1 text-[20px] font-extrabold leading-none">₹850 <span className="text-[12.5px] font-bold text-accent-dark">+ GST</span></p>
+              <p className="mt-1 text-[12.5px] font-semibold text-ink/60">per PC · complete setup</p>
+            </div>
+          </div>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-ink/70">
+            <Wrench size={15} className="text-accent-dark" />
+            Sales, service &amp; rental — ek hi jagah
+          </p>
+          <a
+            href={CORPORATE_WA}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#25D366] text-[16px] font-extrabold text-[#07351A] transition hover:brightness-95"
+          >
+            <WhatsAppLogo className="h-6 w-6" />
+            Company rental WhatsApp karein
+          </a>
+          <Link
+            to="/rental"
+            onClick={close}
+            className="mt-2.5 flex h-11 w-full items-center justify-center rounded-xl text-[14.5px] font-bold text-ink/60 transition hover:bg-[#EEF2F7] hover:text-ink"
+          >
+            See rental plans
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close rental offer"
+          className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/30"
+        >
+          <X size={19} />
+        </button>
       </div>
     </div>
   );
