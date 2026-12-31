@@ -24,6 +24,7 @@ import Compare from "./pages/Compare";
 import Profile from "./pages/Profile";
 import { AboutPage, ContactPage, FaqPage, TermsPage, WarrantyPage } from "./pages/Info";
 import Admin from "./pages/admin/Admin";
+import { RentalPage } from "./pages/Rental";
 import NotFound from "./pages/NotFound";
 import "./public.css";
 
@@ -65,6 +66,7 @@ function StoreShell() {
           <Route path="/policies" element={<WarrantyPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/rental" element={<RentalPage />} />
           {/* Old extra public pages are removed from the site (sample has
               no Sell/Repair/Store). Old links land on the laptops page.
               Admin data/tabs/storage for enquiries are untouched. */}
