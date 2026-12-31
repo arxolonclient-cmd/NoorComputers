@@ -70,6 +70,8 @@ export interface OrderItem {
   price: number;
   salePrice: number;
   qty: number;
+  /** Chosen build-to-size config, e.g. "16GB RAM · 512GB SSD" */
+  configLabel?: string;
 }
 
 export interface CustomerInfo {
@@ -80,7 +82,7 @@ export interface CustomerInfo {
   city: string;
 }
 
-export type PaymentMethod = "whatsapp";
+export type PaymentMethod = "whatsapp" | "cod" | "full";
 
 export interface Order {
   id: string;
@@ -90,6 +92,10 @@ export interface Order {
   total: number;
   customer: CustomerInfo;
   paymentMethod: PaymentMethod;
+  /** COD: booking/delivery amount to pay in advance (₹890) */
+  advanceDue?: number;
+  /** COD: amount to pay at home on delivery */
+  balanceDue?: number;
   status: OrderStatus;
   notes?: string;
   createdAt: number;
@@ -176,6 +182,14 @@ export interface Settings {
   accessoriesTitle?: string;
   /** One accessory per line: Name|old price (price optional) */
   accessoriesList?: string;
+  /** Extra ₹ for 16GB RAM over 8GB (product page config) */
+  ram16UpgradePrice?: number;
+  /** Extra ₹ for 256GB SSD over 128GB */
+  storage256UpgradePrice?: number;
+  /** Extra ₹ for 512GB SSD over 256GB */
+  storage512UpgradePrice?: number;
+  /** COD booking / delivery charge paid in advance (₹890) */
+  codBookingFee?: number;
 }
 
 export type EnquiryKind = "sell" | "repair";
