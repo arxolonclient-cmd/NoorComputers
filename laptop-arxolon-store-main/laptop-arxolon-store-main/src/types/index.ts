@@ -143,6 +143,39 @@ export interface Settings {
   budgetMax?: number;
   /** Stock at or below this number counts as low stock in Admin */
   lowStockThreshold?: number;
+  /** Special offer master switch (Admin > Offers) */
+  offerEnabled?: boolean;
+  /** Show the special-offer popup when the site opens */
+  offerPopupEnabled?: boolean;
+  /** Popup / hero offer heading, e.g. "New Year gift" */
+  offerTitle?: string;
+  /** Discount amount in ₹ shown in the offer */
+  offerDiscount?: number;
+  /** Offer condition line, e.g. Instagram-follow condition */
+  offerCondition?: string;
+  /** Offer Style 1 (New Year / Instagram style) Yes/No — legacy offer* fields hold its details */
+  offerStyle1Enabled?: boolean;
+  /** Offer Style 2 (laptop special-offer design) Yes/No */
+  offerStyle2Enabled?: boolean;
+  offerStyle2Title?: string;
+  offerStyle2Headline?: string;
+  /** Style 2 discount amount in ₹ (0 = headline only) */
+  offerStyle2Discount?: number;
+  offerStyle2Condition?: string;
+  /** Offer Style 3 (Big discount / percent style) Yes/No */
+  offerStyle3Enabled?: boolean;
+  offerStyle3Title?: string;
+  /** Style 3 percent off, e.g. 20 = 20% OFF */
+  offerStyle3Percent?: number;
+  /** Style 3 example original price in ₹ shown crossed (0 = hide) */
+  offerStyle3OriginalPrice?: number;
+  offerStyle3Condition?: string;
+  /** Free-accessories band switch */
+  accessoriesEnabled?: boolean;
+  /** Free-accessories heading */
+  accessoriesTitle?: string;
+  /** One accessory per line: Name|old price (price optional) */
+  accessoriesList?: string;
 }
 
 export type EnquiryKind = "sell" | "repair";
