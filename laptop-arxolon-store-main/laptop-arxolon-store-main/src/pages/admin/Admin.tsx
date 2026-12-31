@@ -79,7 +79,7 @@ const STATUS_BADGE: Record<OrderStatus, string> = {
   Cancelled: "bg-deal/12 text-deal",
 };
 
-const PAYMENT_LABEL: Record<string, string> = { whatsapp: "WhatsApp enquiry" };
+const PAYMENT_LABEL: Record<string, string> = { whatsapp: "WhatsApp enquiry", cod: "Cash on delivery (₹890 advance)", full: "Full payment" };
 
 /* Main Admin sections, in header order. Low Stock is always last.
    The old Sell / Repair enquiry sections are removed from the panel;
@@ -1298,6 +1298,10 @@ function SettingsTab({ bump }: { bump: () => void }) {
         Math.max(0, Math.round(Number(form.lowStockThreshold) || 0))
       ),
       tickerText: (form.tickerText ?? "").trim(),
+      ram16UpgradePrice: Math.max(0, Math.round(Number(form.ram16UpgradePrice) || 4000)),
+      storage256UpgradePrice: Math.max(0, Math.round(Number(form.storage256UpgradePrice) || 2500)),
+      storage512UpgradePrice: Math.max(0, Math.round(Number(form.storage512UpgradePrice) || 3500)),
+      codBookingFee: Math.max(0, Math.round(Number(form.codBookingFee) || 890)),
     });
     setForm(getSettings());
     setSaved(true);
@@ -1429,6 +1433,34 @@ function SettingsTab({ bump }: { bump: () => void }) {
             <p className="mt-1 text-xs text-ink/45">
               Stock is number ya is se kam ho to laptop Low Stock mein aayega.
             </p>
+          </div>
+          <div className="min-w-0">
+            <label className="label">16GB RAM extra price (₹)</label>
+            <input type="number" min={0} step={100} className="input w-full min-w-0"
+              value={form.ram16UpgradePrice ?? 4000}
+              onChange={(e) => setField("ram16UpgradePrice", Number(e.target.value))} />
+            <p className="mt-1 text-xs text-ink/45">8GB se 16GB karne par itna extra lagega.</p>
+          </div>
+          <div className="min-w-0">
+            <label className="label">256GB SSD extra price (₹)</label>
+            <input type="number" min={0} step={100} className="input w-full min-w-0"
+              value={form.storage256UpgradePrice ?? 2500}
+              onChange={(e) => setField("storage256UpgradePrice", Number(e.target.value))} />
+            <p className="mt-1 text-xs text-ink/45">128GB se 256GB karne par itna extra lagega.</p>
+          </div>
+          <div className="min-w-0">
+            <label className="label">512GB SSD extra price (₹)</label>
+            <input type="number" min={0} step={100} className="input w-full min-w-0"
+              value={form.storage512UpgradePrice ?? 3500}
+              onChange={(e) => setField("storage512UpgradePrice", Number(e.target.value))} />
+            <p className="mt-1 text-xs text-ink/45">256GB se 512GB karne par itna extra lagega.</p>
+          </div>
+          <div className="min-w-0">
+            <label className="label">COD booking charge (₹)</label>
+            <input type="number" min={0} step={10} className="input w-full min-w-0"
+              value={form.codBookingFee ?? 890}
+              onChange={(e) => setField("codBookingFee", Number(e.target.value))} />
+            <p className="mt-1 text-xs text-ink/45">Cash on delivery par ye delivery charge pehle advance hoga.</p>
           </div>
           <div className="sm:col-span-2 min-w-0">
             <label className="label">Address</label>
