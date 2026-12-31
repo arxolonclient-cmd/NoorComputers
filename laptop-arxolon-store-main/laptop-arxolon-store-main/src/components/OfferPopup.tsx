@@ -84,7 +84,7 @@ export function OfferPopupCard({
   if (!offer.style) return null;
   return (
     <div
-      className="nc-offer-pop relative mx-auto w-full max-w-[400px] overflow-hidden rounded-3xl bg-white text-left shadow-2xl"
+      className="nc-offer-pop nc-pop-card relative mx-auto max-h-[92dvh] w-full max-w-[392px] overflow-y-auto overflow-x-hidden rounded-[28px] bg-white text-left shadow-2xl ring-1 ring-white/40"
       onClick={(e) => e.stopPropagation()}
     >
       {offer.style === 1 && <Style1 offer={offer} close={close} />}
@@ -133,17 +133,15 @@ function SeeLaptops({ close, light = false }: { close: () => void; light?: boole
 function Style1({ offer, close }: { offer: OfferInfo; close: () => void }) {
   return (
     <>
-      <div className="relative overflow-hidden bg-ink px-6 pb-7 pt-8 text-center text-white">
+      <div className="nc-pop-head relative overflow-hidden px-6 pb-6 pt-6 text-center text-white">
         <span className="nc-sparkle left-[12%] top-4" aria-hidden />
         <span className="nc-sparkle right-[16%] top-8" style={{ animationDelay: "0.5s" }} aria-hidden />
         <span className="nc-sparkle left-[24%] bottom-4" style={{ animationDelay: "1s" }} aria-hidden />
         <span className="nc-sparkle right-[10%] bottom-6" style={{ animationDelay: "1.4s" }} aria-hidden />
-        <div className="nc-hero-art mx-auto -mb-2 w-[240px] max-w-full">
+        <div className="nc-hero-art mx-auto -mb-3 w-[205px] max-w-full">
           <HeroArt kind="gift" />
         </div>
-        <p className="mt-4 text-[13px] font-extrabold uppercase tracking-[0.18em] text-accent-light">
-          {offer.title}
-        </p>
+        <p className="mx-auto mt-3 w-fit rounded-full bg-white/12 px-3.5 py-1 text-[12px] font-extrabold uppercase tracking-[0.18em] text-accent-light ring-1 ring-white/20">{offer.title}</p>
         <p className="mt-1.5 text-[30px] font-extrabold leading-tight">
           {offer.discountText} off
           <span className="block text-[19px] font-bold text-white/85">
@@ -171,7 +169,7 @@ function Style1({ offer, close }: { offer: OfferInfo; close: () => void }) {
           href={INSTAGRAM_URL}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-accent text-[16px] font-extrabold text-ink transition hover:bg-accent-dark"
+          className="nc-pop-cta mt-5 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl text-[16px] font-extrabold text-ink transition hover:brightness-105 active:scale-[0.99]"
         >
           <InstagramLogo className="h-6 w-6" />
           Follow @noorcomputers
@@ -264,7 +262,7 @@ function Style3({ offer, close }: { offer: OfferInfo; close: () => void }) {
           href={WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-accent text-[16px] font-extrabold text-ink transition hover:bg-accent-dark"
+          className="nc-pop-cta mt-5 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl text-[16px] font-extrabold text-ink transition hover:brightness-105 active:scale-[0.99]"
         >
           <WhatsAppLogo className="h-6 w-6" />
           Get this discount
@@ -340,28 +338,15 @@ export function RentalPopup() {
       onClick={close}
     >
       <div
-        className="nc-offer-pop relative mx-auto w-full max-w-[400px] overflow-hidden rounded-3xl bg-white text-left shadow-2xl"
+        className="nc-offer-pop nc-pop-card relative mx-auto max-h-[92dvh] w-full max-w-[392px] overflow-y-auto overflow-x-hidden rounded-[28px] bg-white text-left shadow-2xl ring-1 ring-white/40"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative overflow-hidden bg-ink px-6 pb-6 pt-8 text-center text-white">
+        <div className="nc-pop-head relative overflow-hidden px-6 pb-6 pt-5 text-center text-white">
           <span className="nc-sparkle left-[12%] top-4" aria-hidden />
           <span className="nc-sparkle right-[16%] top-8" style={{ animationDelay: "0.5s" }} aria-hidden />
-          <span className="nc-sparkle left-[22%] bottom-4" style={{ animationDelay: "1s" }} aria-hidden />
-          <div className="relative mx-auto flex w-fit items-end gap-3" aria-hidden>
-            <span className="nc-rental-bob grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-accent-light">
-              <Laptop size={36} />
-            </span>
-            <span className="nc-rental-bob grid h-20 w-20 place-items-center rounded-2xl bg-accent text-ink" style={{ animationDelay: "0.35s" }}>
-              <Building2 size={44} />
-            </span>
-            <span className="nc-rental-bob grid h-16 w-16 place-items-center rounded-2xl bg-white/10 text-accent-light" style={{ animationDelay: "0.7s" }}>
-              <Monitor size={36} />
-            </span>
-          </div>
-          <p className="mt-4 text-[13px] font-extrabold uppercase tracking-[0.18em] text-accent-light">
-            Corporate Rental
-          </p>
-          <p className="mt-1.5 text-[27px] font-extrabold leading-tight">
+          <div className="nc-hero-art mx-auto -mb-2 w-[228px] max-w-full" aria-hidden><HeroArt kind="rental" /></div>
+          <p className="mx-auto mt-2 w-fit rounded-full bg-white/12 px-3.5 py-1 text-[12px] font-extrabold uppercase tracking-[0.18em] text-accent-light ring-1 ring-white/20">Corporate Rental</p>
+          <p className="mt-2.5 text-[26px] font-extrabold leading-[1.12]">
             Laptops &amp; desktops on rent
             <span className="block text-[18px] font-bold text-white/85">for corporate companies</span>
           </p>
@@ -371,13 +356,13 @@ export function RentalPopup() {
         </div>
         <div className="px-6 py-5 text-center">
           <div className="grid grid-cols-2 gap-3 text-left">
-            <div className="rounded-2xl bg-[#EEF2F7] p-3.5">
-              <p className="text-[12px] font-extrabold uppercase tracking-wide text-ink/55">Laptop rental</p>
+            <div className="nc-pop-price rounded-2xl p-3.5">
+              <p className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-ink/55"><Laptop size={15} className="text-accent-dark"/> Laptop rental</p>
               <p className="mt-1 text-[20px] font-extrabold leading-none">₹1,150 <span className="text-[12.5px] font-bold text-accent-dark">+ GST</span></p>
               <p className="mt-1 text-[12.5px] font-semibold text-ink/60">per laptop · complete setup</p>
             </div>
-            <div className="rounded-2xl bg-[#EEF2F7] p-3.5">
-              <p className="text-[12px] font-extrabold uppercase tracking-wide text-ink/55">PC rental</p>
+            <div className="nc-pop-price rounded-2xl p-3.5">
+              <p className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-wide text-ink/55"><Monitor size={15} className="text-accent-dark"/> PC rental</p>
               <p className="mt-1 text-[20px] font-extrabold leading-none">₹850 <span className="text-[12.5px] font-bold text-accent-dark">+ GST</span></p>
               <p className="mt-1 text-[12.5px] font-semibold text-ink/60">per PC · complete setup</p>
             </div>
@@ -390,7 +375,7 @@ export function RentalPopup() {
             href={CORPORATE_WA}
             target="_blank"
             rel="noreferrer"
-            className="mt-4 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#25D366] text-[16px] font-extrabold text-[#07351A] transition hover:brightness-95"
+            className="mt-4 flex h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#25D366] text-[15.5px] font-extrabold text-[#07351A] shadow-[0_10px_24px_rgba(37,211,102,0.35)] transition hover:brightness-105 active:scale-[0.99]"
           >
             <WhatsAppLogo className="h-6 w-6" />
             Company rental WhatsApp karein

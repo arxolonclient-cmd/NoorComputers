@@ -49,3 +49,12 @@ export function WhatsAppLogo({ className = "h-10 w-10" }: { className?: string }
     </svg>
   );
 }
+
+export function YouTubeLogo({ className = "h-10 w-10" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <rect x="1" y="4" width="22" height="16" rx="4.5" fill="#FF0000" />
+      <path d="M10 8.8v6.4L15.6 12z" fill="#fff" />
+    </svg>
+  );
+}

@@ -30,7 +30,11 @@ import { getOfferInfo, offerShortLine } from "../lib/offers";
 
 const DEFAULT_TICKER = [
   "1-year warranty on all hardware parts",
-  "25-point check on every laptop",
+  "100% tested & certified · like-new laptops from ₹12,500",
+  "Sales · AMC · Rentals · Services",
+  "Dell · HP · Lenovo · Apple MacBook",
+  "Trusted by 10,000+ customers in Mumbai",
+  "Inquiry: +91 93245 59118",
   "Cash on delivery across India",
   "Free pick and drop if it needs repair",
   "Rated 4.9★ by customers on Google",

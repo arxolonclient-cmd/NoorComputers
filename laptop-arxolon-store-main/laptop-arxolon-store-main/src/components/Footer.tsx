@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { MapPin, Phone } from "lucide-react";
-import { FacebookLogo, InstagramLogo, WhatsAppLogo } from "./SocialLogos";
+import { FacebookLogo, InstagramLogo, WhatsAppLogo, YouTubeLogo } from "./SocialLogos";
 import { getSettings } from "../api/store";
 
 const SOCIAL_LINKS = [
   { Logo: InstagramLogo, short: "Instagram", label: "Instagram — @noorcomputers", href: "https://www.instagram.com/noorcomputers" },
   { Logo: FacebookLogo, short: "Facebook", label: "Facebook — Noor Computers", href: "https://www.facebook.com/share/1AADx6Vepx/" },
   { Logo: WhatsAppLogo, short: "WhatsApp", label: "WhatsApp — +91 84548 04048", href: "https://wa.me/918454804048" },
+  { Logo: YouTubeLogo, short: "YouTube", label: "YouTube — @noor_computers", href: "https://youtube.com/@noor_computers" },
 ] as const;
 
 const SHOP_LINKS: Array<[string, string]> = [
@@ -84,7 +85,7 @@ export function Footer() {
               <img src="/images/noor-logo.png" alt="Noor Computers" className="h-10 w-auto max-w-[150px] object-contain" />
             </span>
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed">
-              Noor Computers, Kurla, Mumbai — 25-point checked laptops, 1-year warranty, cash on delivery across India.
+              Sales · AMC · Rentals · Services. Dell, HP, Lenovo & Apple MacBook — 100% tested & certified, like-new laptops starting ₹12,500 with free accessories & gifts. Trusted by 10,000+ customers in Mumbai.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               {SOCIAL_LINKS.map(({ Logo, label, href, short }) => (
@@ -141,6 +142,10 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex gap-2.5">
+                <MapPin size={16} className="mt-0.5 shrink-0 text-accent-light" />
+                <span><strong className="text-white">Mulund store:</strong> Sant Jalaram Bappa Market, Mulund West, Mumbai</span>
+              </li>
+              <li className="flex gap-2.5">
                 <Phone size={16} className="mt-0.5 shrink-0 text-accent-light" />
                 <a href={`tel:${settings.phone.replace(/\s/g, "")}`} className="hover:text-white">
                   {settings.phone}
@@ -151,6 +156,14 @@ export function Footer() {
                 <a href="https://wa.me/918454804048" target="_blank" rel="noreferrer" className="hover:text-white">
                   WhatsApp us
                 </a>
+              </li>
+              <li className="flex gap-2.5">
+                <Phone size={16} className="mt-0.5 shrink-0 text-accent-light" />
+                <a href="tel:+919324559118" className="hover:text-white">Inquiry: +91 93245 59118</a>
+              </li>
+              <li className="flex gap-2.5">
+                <YouTubeLogo className="h-5 w-5 shrink-0" />
+                <a href="https://youtube.com/@noor_computers" target="_blank" rel="noreferrer" className="hover:text-white">YouTube @noor_computers</a>
               </li>
               <li className="font-semibold text-white/85">Open 11:00 am – 9:00 pm · All days</li>
             </ul>

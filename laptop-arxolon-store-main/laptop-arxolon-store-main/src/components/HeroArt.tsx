@@ -111,6 +111,73 @@ function Books({ x, y }: { x: number; y: number }) {
   );
 }
 
+
+/** Detailed hero girl — sample composition, original artwork.
+    Long straight hair, oval face, sweater body, arms to desk laptop. */
+function Girl({ top, sleeve, glasses=false, headphones=false, blazer=false, laptop }: {
+  top:string; sleeve:string; glasses?:boolean; headphones?:boolean; blazer?:boolean; laptop?:React.ReactNode;
+}) {
+  const skin="#F0BE96", skinD="#D99A6C", hair="#33200F", hairL="#4A2E18";
+  return (<g>
+    {/* hair behind body */}
+    <path d="M142 258 L148 104 Q150 24 220 20 Q290 24 292 104 L298 258 Q268 270 258 244 L182 244 Q172 270 142 258Z" fill={hair}/>
+    <path d="M160 60 Q156 150 162 240 M280 60 Q284 150 278 240" stroke={hairL} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.7}/>
+    {/* neck + ears + face */}
+    <path d="M206 132 h28 v34 q-14 10 -28 0Z" fill={skinD}/>
+    <ellipse cx={176} cy={98} rx={9} ry={13} fill={skin}/>
+    <ellipse cx={264} cy={98} rx={9} ry={13} fill={skin}/>
+    <ellipse cx={220} cy={94} rx={45} ry={54} fill={skin}/>
+    {/* centre-part hair framing face */}
+    <path d="M220 38 Q176 40 172 96 Q186 58 220 52 Q254 58 268 96 Q264 40 220 38Z" fill={hair}/>
+    <path d="M172 84 Q168 160 176 232 L196 232 Q186 150 188 92Z" fill={hair}/>
+    <path d="M268 84 Q272 160 264 232 L244 232 Q254 150 252 92Z" fill={hair}/>
+    {/* brows / eyes / nose / lips / blush */}
+    <path d="M188 86 Q199 80 211 85 M229 85 Q241 80 252 86" fill="none" stroke={hair} strokeWidth={3.6} strokeLinecap="round"/>
+    <ellipse cx={200} cy={100} rx={8} ry={5.5} fill={WHITE}/><ellipse cx={240} cy={100} rx={8} ry={5.5} fill={WHITE}/>
+    <circle cx={200} cy={100} r={3.6} fill="#241407"/><circle cx={240} cy={100} r={3.6} fill="#241407"/>
+    <circle cx={201.4} cy={98.6} r={1.2} fill={WHITE}/><circle cx={241.4} cy={98.6} r={1.2} fill={WHITE}/>
+    <path d="M192 97 Q200 92 208 97 M232 97 Q240 92 248 97" fill="none" stroke="#241407" strokeWidth={2.6} strokeLinecap="round"/>
+    <path d="M221 104 Q225 114 219 119 Q216 121 213 119" fill="none" stroke={skinD} strokeWidth={3} strokeLinecap="round"/>
+    <path d="M206 131 Q220 141 234 131 Q227 138 220 138 Q213 138 206 131Z" fill="#B85C48"/>
+    <ellipse cx={188} cy={121} rx={10} ry={5.5} fill="#EE9B7A" opacity={0.55}/>
+    <ellipse cx={252} cy={121} rx={10} ry={5.5} fill="#EE9B7A" opacity={0.55}/>
+    {glasses && (<g fill="none" stroke="#1D2733" strokeWidth={3.4}>
+      <circle cx={200} cy={100} r={17}/><circle cx={240} cy={100} r={17}/>
+      <path d="M217 97 Q220 94 223 97 M183 96 L172 90 M257 96 L268 90" strokeLinecap="round"/></g>)}
+    {headphones && (<g>
+      <path d="M174 96 Q178 34 220 32 Q262 34 266 96" fill="none" stroke={ORANGE_D} strokeWidth={11} strokeLinecap="round"/>
+      <rect x={162} y={86} width={24} height={46} rx={12} fill={ORANGE}/>
+      <rect x={254} y={86} width={24} height={46} rx={12} fill={ORANGE}/>
+      <rect x={169} y={96} width={10} height={26} rx={5} fill={ORANGE_D}/>
+      <rect x={261} y={96} width={10} height={26} rx={5} fill={ORANGE_D}/></g>)}
+    {/* body / sweater */}
+    <path d="M118 262 Q124 196 172 176 Q196 190 220 190 Q244 190 268 176 Q316 196 322 262Z" fill={top}/>
+    {blazer ? (<g>
+      <path d="M188 180 L220 238 L252 180 L238 174 L220 202 L202 174Z" fill={WHITE}/>
+      <path d="M206 184 L220 224 L234 184 L226 182 L220 196 L214 182Z" fill={ORANGE}/>
+      <path d="M172 176 L202 174 L220 238 L196 262 L150 262 Q142 210 172 176Z" fill={top} opacity={0.92}/>
+      <path d="M268 176 L238 174 L220 238 L244 262 L290 262 Q298 210 268 176Z" fill={top} opacity={0.92}/>
+    </g>) : (<g>
+      <path d="M190 174 Q220 196 250 174 L244 192 Q220 206 196 192Z" fill={WHITE}/>
+      <path d="M198 186 Q220 198 242 186" fill="none" stroke={sleeve} strokeWidth={4} strokeLinecap="round"/>
+    </g>)}
+    {/* arms down to desk, hands beside laptop */}
+    <path d="M132 206 Q104 232 102 258 L146 258 Q148 230 162 212Z" fill={sleeve}/>
+    <path d="M308 206 Q336 232 338 258 L294 258 Q292 230 278 212Z" fill={sleeve}/>
+    <ellipse cx={150} cy={256} rx={17} ry={8} fill={skin}/>
+    <ellipse cx={290} cy={256} rx={17} ry={8} fill={skin}/>
+    {/* laptop centre */}
+    <g>
+      <rect x={158} y={176} width={124} height={82} rx={10} fill="#AEBBCB"/>
+      <rect x={165} y={183} width={110} height={68} rx={7} fill="#D9E1EC"/>
+      {laptop ?? (<g><circle cx={220} cy={217} r={10} fill="#AEBBCB"/><circle cx={220} cy={217} r={4.5} fill={WHITE}/></g>)}
+      <path d="M142 272 L298 272 L284 258 L156 258Z" fill="#C4CFDD"/>
+      <rect x={198} y={262} width={44} height={5} rx={2.5} fill="#AEBBCB"/>
+    </g>
+  </g>);
+}
+function DeskRow(){return(<g><rect x={30} y={258} width={380} height={14} rx={7} fill={INK}/><rect x={56} y={272} width={14} height={32} fill={INK} opacity={0.85}/><rect x={370} y={272} width={14} height={32} fill={INK} opacity={0.85}/></g>);}
+
 export function HeroArt({ kind }: { kind: HeroArtKind }) {
   return (
     <svg viewBox="0 0 440 310" className="h-auto w-full" role="img" aria-hidden="true">
@@ -158,84 +225,15 @@ export function HeroArt({ kind }: { kind: HeroArtKind }) {
 
       {kind === "student" && (
         <g>
-          {/* halo */}
-          <circle cx={220} cy={140} r={120} fill={PALE} opacity={0.34} />
-          <circle cx={220} cy={140} r={94} fill={WHITE} opacity={0.14} />
-          {/* long dark hair behind shoulders, both sides */}
-          <path d="M220 22 q74 0 76 78 l4 128 q0 22 -24 20 l-112 0 q-24 2 -24 -20 l4 -128 q2 -78 76 -78z" fill="#2B1B12" />
-          {/* neck */}
-          <rect x={205} y={136} width={30} height={40} rx={12} fill="#C68642" />
-          <path d="M205 142 q15 14 30 0 l0 16 q-15 10 -30 0z" fill="#A96F35" opacity={0.55} />
-          {/* ears + face */}
-          <circle cx={173} cy={104} r={11} fill="#D99A5B" />
-          <circle cx={267} cy={104} r={11} fill="#D99A5B" />
-          <ellipse cx={220} cy={100} rx={48} ry={54} fill="#E3A869" />
-          {/* hair top + side strands framing face */}
-          <path d="M170 96 q-4 -62 50 -64 q54 2 50 64 q-8 -34 -26 -44 q-24 -12 -48 0 q-18 10 -26 44z" fill="#2B1B12" />
-          <path d="M168 78 q-14 70 -6 150 l26 0 q-12 -82 -6 -142z" fill="#2B1B12" />
-          <path d="M272 78 q14 70 6 150 l-26 0 q12 -82 6 -142z" fill="#2B1B12" />
-          {/* brows, eyes, nose, smile, cheeks */}
-          <path d="M188 88 q11 -6 22 -2 M230 86 q11 -4 22 2" fill="none" stroke="#2B1B12" strokeWidth={4} strokeLinecap="round" />
-          <circle cx={199} cy={104} r={4.2} fill={INK} />
-          <circle cx={241} cy={104} r={4.2} fill={INK} />
-          <circle cx={200.5} cy={102.5} r={1.3} fill={WHITE} />
-          <circle cx={242.5} cy={102.5} r={1.3} fill={WHITE} />
-          <path d="M221 106 q5 10 -2 15 q-3 2 -7 0" fill="none" stroke="#A96F35" strokeWidth={3.4} strokeLinecap="round" />
-          <path d="M204 132 q16 13 32 0" fill="none" stroke="#7A3E1D" strokeWidth={4.4} strokeLinecap="round" />
-          <ellipse cx={186} cy={124} rx={10} ry={6} fill="#E8836B" opacity={0.55} />
-          <ellipse cx={254} cy={124} rx={10} ry={6} fill="#E8836B" opacity={0.55} />
-          {/* round glasses */}
-          <g fill="none" stroke={INK} strokeWidth={4.4}>
-            <circle cx={199} cy={104} r={20} />
-            <circle cx={241} cy={104} r={20} />
-            <path d="M219 100 q1 -4 2 0 M179 100 l-12 -6 M261 100 l12 -6" strokeLinecap="round" />
-          </g>
-          {/* orange top, white collar */}
-          <path d="M128 256 q4 -66 52 -84 q40 20 80 0 q48 18 52 84z" fill={ORANGE} />
-          <path d="M184 168 q36 24 72 0 l-8 20 q-28 15 -56 0z" fill={WHITE} />
-          <path d="M196 174 q24 14 48 0" fill="none" stroke={ORANGE_D} strokeWidth={5} strokeLinecap="round" />
-          {/* sleeves, forearms, hands on desk */}
-          <path d="M140 206 q-26 22 -28 48 l34 6 q4 -30 16 -44z" fill={ORANGE_D} />
-          <path d="M300 206 q26 22 28 48 l-34 6 q-4 -30 -16 -44z" fill={ORANGE_D} />
-          <path d="M118 248 q22 8 44 4 M322 248 q-22 8 -44 4" fill="none" stroke="#D99A5B" strokeWidth={17} strokeLinecap="round" />
-          <ellipse cx={166} cy={252} rx={15} ry={8} fill="#E3A869" />
-          <ellipse cx={274} cy={252} rx={15} ry={8} fill="#E3A869" />
-          {/* black desk */}
-          <rect x={38} y={256} width={364} height={15} rx={7} fill={INK} />
-          <rect x={64} y={271} width={14} height={34} fill={INK} opacity={0.85} />
-          <rect x={362} y={271} width={14} height={34} fill={INK} opacity={0.85} />
-          {/* books left: teal, white, orange */}
-          <g>
-            <rect x={56} y={240} width={64} height={16} rx={4} fill="#2A9D8F" />
-            <rect x={62} y={224} width={56} height={16} rx={4} fill={WHITE} />
-            <rect x={68} y={208} width={48} height={16} rx={4} fill={ORANGE_D} />
-            <rect x={76} y={214} width={28} height={5} rx={2.5} fill={WHITE} opacity={0.85} />
-          </g>
-          {/* grey laptop centre, back lid + logo dot */}
-          <g>
-            <rect x={162} y={176} width={116} height={80} rx={11} fill={SILVER_D} />
-            <rect x={170} y={184} width={100} height={64} rx={8} fill={SILVER} />
-            <circle cx={220} cy={216} r={9} fill={SILVER_D} />
-            <circle cx={220} cy={216} r={4} fill={WHITE} opacity={0.8} />
-            <path d="M146 270 L294 270 L280 256 L160 256z" fill={SILVER} />
-            <rect x={198} y={260} width={44} height={5} rx={2.5} fill={SILVER_D} />
-          </g>
-          {/* mug right with steam */}
-          <g>
-            <path d="M348 196 q6 -10 0 -20 M362 196 q6 -10 0 -20" stroke={SKY} strokeWidth={5} fill="none" strokeLinecap="round" className="nc-hero-steam" />
-            <rect x={336} y={216} width={36} height={40} rx={7} fill={WHITE} />
-            <path d="M372 226 q22 6 0 22" fill="none" stroke={WHITE} strokeWidth={7} />
-            <rect x={336} y={216} width={36} height={9} rx={4} fill={CREAM} />
-          </g>
-          {/* chat badge left, tick badge right */}
-          <g className="nc-hero-bob">
-            <rect x={24} y={104} width={74} height={56} rx={15} fill={INK} />
-            <rect x={40} y={121} width={42} height={9} rx={4.5} fill={ORANGE} />
-            <rect x={40} y={138} width={28} height={9} rx={4.5} fill={SKY} />
-          </g>
-          <TickBadge x={380} y={110} r={27} />
-          <Sparkle x={336} y={42} s={0.8} />
-          <Sparkle x={96} y={52} s={0.65} c={WHITE} />
+          <circle cx={220} cy={142} r={124} fill={PALE} opacity={0.34} />
+          <circle cx={220} cy={142} r={98} fill={WHITE} opacity={0.14} />
+          <Girl top={ORANGE} sleeve={ORANGE_D} glasses />
+          <DeskRow />
+          <g><rect x={48} y={242} width={66} height={16} rx={4} fill="#2A9D8F"/><rect x={54} y={226} width={58} height={16} rx={4} fill={WHITE}/><rect x={60} y={210} width={50} height={16} rx={4} fill={ORANGE_D}/><rect x={68} y={216} width={28} height={5} rx={2.5} fill={WHITE} opacity={0.9}/></g>
+          <g><path d="M344 198 q6 -10 0 -20 M358 198 q6 -10 0 -20" stroke={SKY} strokeWidth={5} fill="none" strokeLinecap="round" className="nc-hero-steam"/><rect x={332} y={218} width={38} height={40} rx={7} fill={WHITE}/><path d="M370 228 q22 6 0 22" fill="none" stroke={WHITE} strokeWidth={7}/><rect x={332} y={218} width={38} height={9} rx={4} fill={CREAM}/></g>
+          <g className="nc-hero-bob"><rect x={20} y={102} width={76} height={56} rx={15} fill={INK}/><rect x={36} y={119} width={44} height={9} rx={4.5} fill={ORANGE}/><rect x={36} y={136} width={30} height={9} rx={4.5} fill={SKY}/></g>
+          <TickBadge x={384} y={108} r={27} />
+          <Sparkle x={340} y={40} s={0.8} /><Sparkle x={92} y={48} s={0.65} c={WHITE} />
         </g>
       )}
 
@@ -265,70 +263,14 @@ export function HeroArt({ kind }: { kind: HeroArtKind }) {
 
       {kind === "office" && (
         <g>
-          <circle cx={150} cy={138} r={118} fill={PALE} opacity={0.3} />
-          <g>
-            <rect x={258} y={24} width={158} height={146} rx={16} fill={PALE} opacity={0.5} />
-            <path d="M337 24 v146 M258 97 h158" stroke={WHITE} strokeWidth={7} opacity={0.75} />
-            <circle cx={376} cy={58} r={16} fill={ORANGE} opacity={0.95} />
-            <path d="M276 150 q24 -26 48 -8 q22 -20 44 -4" fill="none" stroke={WHITE} strokeWidth={7} strokeLinecap="round" opacity={0.8} />
-          </g>
-          <path d="M150 30 q62 0 64 66 l3 108 q0 20 -20 18 l-94 0 q-20 2 -20 -18 l3 -108 q2 -66 64 -66z" fill="#241A12" />
-          <rect x={137} y={128} width={26} height={34} rx={11} fill="#B97A45" />
-          <circle cx={110} cy={96} r={10} fill="#B97A45" />
-          <circle cx={190} cy={96} r={10} fill="#B97A45" />
-          <ellipse cx={150} cy={92} rx={41} ry={47} fill="#B97A45" />
-          <path d="M107 88 q-3 -54 43 -56 q46 2 43 56 q-7 -30 -22 -38 q-21 -10 -42 0 q-15 8 -22 38z" fill="#241A12" />
-          <path d="M105 70 q-12 62 -5 132 l22 0 q-10 -72 -5 -124z" fill="#241A12" />
-          <path d="M195 70 q12 62 5 132 l-22 0 q10 -72 5 -124z" fill="#241A12" />
-          <path d="M123 80 q9 -5 19 -2 M158 78 q10 -3 19 2" fill="none" stroke="#241A12" strokeWidth={3.6} strokeLinecap="round" />
-          <circle cx={132} cy={95} r={3.8} fill={INK} />
-          <circle cx={168} cy={95} r={3.8} fill={INK} />
-          <circle cx={134} cy={93} r={1.2} fill={WHITE} />
-          <circle cx={170} cy={93} r={1.2} fill={WHITE} />
-          <path d="M151 97 q4 9 -2 13 q-3 2 -6 0" fill="none" stroke="#8A5A2B" strokeWidth={3} strokeLinecap="round" />
-          <path d="M136 120 q14 11 28 0" fill="none" stroke="#7A3E1D" strokeWidth={4} strokeLinecap="round" />
-          <ellipse cx={121} cy={113} rx={9} ry={5} fill="#E8836B" opacity={0.5} />
-          <ellipse cx={179} cy={113} rx={9} ry={5} fill="#E8836B" opacity={0.5} />
-          <path d="M72 256 q4 -58 44 -74 q34 17 68 0 q40 16 44 74z" fill={NAVY} />
-          <path d="M119 178 q31 20 62 0 l-7 17 q-24 13 -48 0z" fill={WHITE} />
-          <path d="M136 182 L150 224 L164 182 L156 180 L150 194 L144 180z" fill={ORANGE} />
-          <path d="M84 208 q-22 20 -24 46 l30 5 q4 -27 14 -40z" fill={NAVY} />
-          <path d="M212 204 q34 14 52 42" fill="none" stroke="#B97A45" strokeWidth={17} strokeLinecap="round" />
-          <path d="M66 250 q20 7 40 3" fill="none" stroke="#B97A45" strokeWidth={16} strokeLinecap="round" />
-          <ellipse cx={110} cy={253} rx={14} ry={8} fill="#C98A52" />
-          <ellipse cx={268} cy={250} rx={14} ry={8} fill="#C98A52" />
-          <rect x={34} y={256} width={372} height={15} rx={7} fill={INK} />
-          <rect x={58} y={271} width={14} height={34} fill={INK} opacity={0.85} />
-          <rect x={368} y={271} width={14} height={34} fill={INK} opacity={0.85} />
-          <g>
-            <rect x={46} y={240} width={58} height={16} rx={4} fill="#2A9D8F" />
-            <rect x={52} y={224} width={50} height={16} rx={4} fill={WHITE} />
-            <rect x={58} y={208} width={42} height={16} rx={4} fill={ORANGE_D} />
-          </g>
-          <g>
-            <rect x={222} y={172} width={122} height={84} rx={11} fill={SILVER_D} />
-            <rect x={230} y={180} width={106} height={68} rx={8} fill={WHITE} />
-            <rect x={244} y={210} width={17} height={30} rx={4} fill={SKY} />
-            <rect x={268} y={194} width={17} height={46} rx={4} fill={ORANGE} />
-            <rect x={292} y={218} width={17} height={22} rx={4} fill={NAVY} opacity={0.7} />
-            <rect x={312} y={202} width={15} height={38} rx={4} fill="#2A9D8F" />
-            <path d="M206 270 L360 270 L346 256 L220 256z" fill={SILVER} />
-          </g>
-          <g>
-            <path d="M372 256 l5 -30 h32 l5 30z" fill={ORANGE_D} />
-            <path d="M393 226 q-24 -8 -28 -36 q24 4 28 36 M393 226 q2 -32 22 -44 q6 26 -22 44 M393 226 q-4 -28 -20 -38" fill="none" stroke="#3E9B6B" strokeWidth={9} strokeLinecap="round" />
-          </g>
-          <g className="nc-hero-bob">
-            <rect x={22} y={40} width={64} height={58} rx={15} fill={INK} />
-            <rect x={37} y={70} width={10} height={17} rx={3} fill={SKY} />
-            <rect x={51} y={59} width={10} height={28} rx={3} fill={ORANGE} />
-            <rect x={65} y={50} width={10} height={37} rx={3} fill={WHITE} />
-          </g>
-          <g className="nc-hero-bob" style={{ animationDelay: "0.7s" }}>
-            <circle cx={402} cy={196} r={26} fill={WHITE} />
-            <rect x={386} y={186} width={32} height={21} rx={4} fill="none" stroke={NAVY} strokeWidth={3.4} />
-            <path d="M387 188 l15 11 l15 -11" fill="none" stroke={ORANGE_D} strokeWidth={3.4} strokeLinecap="round" />
-          </g>
+          <circle cx={220} cy={142} r={124} fill={PALE} opacity={0.3} />
+          <g><rect x={292} y={22} width={132} height={128} rx={16} fill={PALE} opacity={0.45}/><path d="M358 22 v128 M292 86 h132" stroke={WHITE} strokeWidth={7} opacity={0.7}/><circle cx={392} cy={52} r={15} fill={ORANGE}/><path d="M306 132 q22 -24 44 -8 q20 -18 40 -4" fill="none" stroke={WHITE} strokeWidth={7} strokeLinecap="round" opacity={0.8}/></g>
+          <Girl top={NAVY} sleeve={NAVY} blazer laptop={<g><rect x={182} y={214} width={16} height={28} rx={4} fill={SKY}/><rect x={204} y={198} width={16} height={44} rx={4} fill={ORANGE}/><rect x={226} y={222} width={16} height={20} rx={4} fill={NAVY} opacity={0.7}/><rect x={248} y={206} width={15} height={36} rx={4} fill="#2A9D8F"/></g>} />
+          <DeskRow />
+          <g><rect x={48} y={242} width={60} height={16} rx={4} fill="#2A9D8F"/><rect x={54} y={226} width={52} height={16} rx={4} fill={WHITE}/><rect x={60} y={210} width={44} height={16} rx={4} fill={ORANGE_D}/></g>
+          <g><path d="M356 258 l5 -30 h34 l5 30z" fill={ORANGE_D}/><path d="M378 228 q-24 -8 -28 -36 q24 4 28 36 M378 228 q2 -32 22 -44 q6 26 -22 44" fill="none" stroke="#3E9B6B" strokeWidth={9} strokeLinecap="round"/></g>
+          <g className="nc-hero-bob"><rect x={20} y={42} width={66} height={58} rx={15} fill={INK}/><rect x={35} y={72} width={10} height={17} rx={3} fill={SKY}/><rect x={49} y={61} width={10} height={28} rx={3} fill={ORANGE}/><rect x={63} y={52} width={10} height={37} rx={3} fill={WHITE}/></g>
+          <g className="nc-hero-bob" style={{animationDelay:"0.7s"}}><circle cx={398} cy={182} r={25} fill={WHITE}/><rect x={383} y={173} width={30} height={19} rx={4} fill="none" stroke={NAVY} strokeWidth={3.4}/><path d="M384 175 l14 10 l14 -10" fill="none" stroke={ORANGE_D} strokeWidth={3.4} strokeLinecap="round"/></g>
         </g>
       )}
 
@@ -370,61 +312,15 @@ export function HeroArt({ kind }: { kind: HeroArtKind }) {
 
       {kind === "code" && (
         <g>
-          <path d="M104 306 L104 150 a116 116 0 0 1 232 0 L336 306z" fill={INK} opacity={0.55} />
-          <path d="M128 306 L128 162 a92 92 0 0 1 184 0 L312 306z" fill={SKY} opacity={0.28} />
-          <ellipse cx={220} cy={284} rx={122} ry={24} fill={ORANGE} opacity={0.92} />
-          <path d="M220 30 q62 0 64 66 l3 108 q0 20 -20 18 l-94 0 q-20 2 -20 -18 l3 -108 q2 -66 64 -66z" fill="#241A12" />
-          <rect x={207} y={128} width={26} height={34} rx={11} fill="#E3A869" />
-          <circle cx={180} cy={96} r={10} fill="#E3A869" />
-          <circle cx={260} cy={96} r={10} fill="#E3A869" />
-          <ellipse cx={220} cy={92} rx={41} ry={47} fill="#E3A869" />
-          <path d="M177 88 q-3 -54 43 -56 q46 2 43 56 q-7 -30 -22 -38 q-21 -10 -42 0 q-15 8 -22 38z" fill="#241A12" />
-          <path d="M175 70 q-12 62 -5 132 l22 0 q-10 -72 -5 -124z" fill="#241A12" />
-          <path d="M265 70 q12 62 5 132 l-22 0 q10 -72 5 -124z" fill="#241A12" />
-          <path d="M193 80 q9 -5 19 -2 M228 78 q10 -3 19 2" fill="none" stroke="#241A12" strokeWidth={3.6} strokeLinecap="round" />
-          <circle cx={202} cy={95} r={3.8} fill={INK} />
-          <circle cx={238} cy={95} r={3.8} fill={INK} />
-          <circle cx={204} cy={93} r={1.2} fill={WHITE} />
-          <circle cx={240} cy={93} r={1.2} fill={WHITE} />
-          <path d="M221 97 q4 9 -2 13 q-3 2 -6 0" fill="none" stroke="#8A5A2B" strokeWidth={3} strokeLinecap="round" />
-          <path d="M206 120 q14 11 28 0" fill="none" stroke="#7A3E1D" strokeWidth={4} strokeLinecap="round" />
-          <ellipse cx={191} cy={113} rx={9} ry={5} fill="#E8836B" opacity={0.5} />
-          <ellipse cx={249} cy={113} rx={9} ry={5} fill="#E8836B" opacity={0.5} />
-          <path d="M176 92 a46 46 0 0 1 88 0" fill="none" stroke={ORANGE} strokeWidth={12} strokeLinecap="round" />
-          <rect x={164} y={84} width={22} height={44} rx={11} fill={ORANGE_D} />
-          <rect x={254} y={84} width={22} height={44} rx={11} fill={ORANGE_D} />
-          <path d="M142 256 q4 -58 44 -74 q34 17 68 0 q40 16 44 74z" fill={WHITE} />
-          <path d="M189 178 q31 20 62 0 l-7 17 q-24 13 -48 0z" fill={ORANGE} />
-          <path d="M148 262 q6 -72 44 -88 q28 16 56 0 q38 16 44 88z" fill={WHITE} />
-          <path d="M192 170 q28 18 56 0 l-6 16 q-22 12 -44 0z" fill={ORANGE} />
-          <path d="M150 208 q-26 20 -28 46 l32 6 q4 -28 16 -42z" fill={ORANGE} />
-          <path d="M290 208 q26 20 28 46 l-32 6 q-4 -28 -16 -42z" fill={ORANGE} />
-          <path d="M128 252 q22 8 44 4 M312 252 q-22 8 -44 4" fill="none" stroke="#D99A5B" strokeWidth={16} strokeLinecap="round" />
-          <ellipse cx={174} cy={256} rx={14} ry={8} fill="#E3A869" />
-          <ellipse cx={266} cy={256} rx={14} ry={8} fill="#E3A869" />
-          <path d="M136 296 q84 -36 168 0 q-14 20 -46 14 l-76 0 q-32 6 -46 -14z" fill={NAVY} />
-          <g>
-            <rect x={164} y={190} width={112} height={72} rx={11} fill={SILVER_D} />
-            <rect x={172} y={198} width={96} height={56} rx={8} fill={WHITE} />
-            <text x={220} y={232} textAnchor="middle" fontSize={27} fontWeight={800} fill={NAVY}>{"</>"}</text>
-            <rect x={190} y={240} width={60} height={8} rx={4} fill={ORANGE} />
-            <path d="M150 274 L290 274 L278 262 L162 262z" fill={SILVER} />
-          </g>
-          <g className="nc-hero-bob">
-            <rect x={28} y={122} width={76} height={52} rx={14} fill={WHITE} />
-            <text x={66} y={157} textAnchor="middle" fontSize={23} fontWeight={800} fill={NAVY}>{"</>"}</text>
-          </g>
-          <g className="nc-hero-bob" style={{ animationDelay: "0.7s" }}>
-            <rect x={336} y={118} width={70} height={56} rx={14} fill={ORANGE} />
-            <circle cx={355} cy={135} r={6} fill={NAVY} />
-            <path d="M345 162 l17 -17 l11 11 l8 -8 l16 14z" fill={NAVY} />
-          </g>
-          <g fill={ORANGE} className="nc-hero-bob" style={{ animationDelay: "1.1s" }}>
-            <circle cx={368} cy={78} r={9} />
-            <rect x={374} y={42} width={6} height={38} rx={3} />
-            <path d="M374 42 q20 2 18 18 q-8 -10 -18 -8z" />
-          </g>
-          <Sparkle x={82} y={64} s={0.85} />
+          <path d="M96 306 L96 152 a124 124 0 0 1 248 0 L344 306z" fill={INK} opacity={0.5} />
+          <path d="M122 306 L122 164 a98 98 0 0 1 196 0 L318 306z" fill={SKY} opacity={0.26} />
+          <ellipse cx={220} cy={288} rx={128} ry={22} fill={ORANGE} opacity={0.92} />
+          <Girl top={WHITE} sleeve={ORANGE} headphones laptop={<g><text x={220} y={226} textAnchor="middle" fontSize={28} fontWeight={800} fill={NAVY}>{"</>"}</text><rect x={192} y={236} width={56} height={8} rx={4} fill={ORANGE}/></g>} />
+          <path d="M132 300 q88 -34 176 0 q-16 18 -48 12 l-80 0 q-32 6 -48 -12z" fill={NAVY} />
+          <g className="nc-hero-bob"><rect x={24} y={122} width={78} height={52} rx={14} fill={WHITE}/><text x={63} y={157} textAnchor="middle" fontSize={23} fontWeight={800} fill={NAVY}>{"</>"}</text></g>
+          <g className="nc-hero-bob" style={{animationDelay:"0.7s"}}><rect x={338} y={118} width={72} height={56} rx={14} fill={ORANGE}/><circle cx={357} cy={135} r={6} fill={NAVY}/><path d="M347 162 l17 -17 l11 11 l8 -8 l16 14z" fill={NAVY}/></g>
+          <g fill={ORANGE} className="nc-hero-bob" style={{animationDelay:"1.1s"}}><circle cx={372} cy={80} r={9}/><rect x={378} y={44} width={6} height={38} rx={3}/><path d="M378 44 q20 2 18 18 q-8 -10 -18 -8z"/></g>
+          <Sparkle x={78} y={62} s={0.85} />
         </g>
       )}
 
