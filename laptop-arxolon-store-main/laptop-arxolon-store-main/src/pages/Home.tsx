@@ -207,12 +207,12 @@ export function Home() {
               />
             ))}
           </div>
-          <div className="relative mx-auto min-h-[585px] w-full max-w-7xl sm:min-h-[430px]">
+          <div className="relative mx-auto min-h-[585px] w-full max-w-7xl sm:min-h-[540px] lg:min-h-[560px]">
             {slides.map((s, i) => (
               <div
                 key={s.kind + i}
                 aria-hidden={i !== slide}
-                className={`absolute inset-0 px-5 pb-16 pt-5 transition-opacity duration-700 sm:px-8 sm:py-10 ${
+                className={`absolute inset-0 px-5 pb-16 pt-5 transition-opacity duration-700 sm:px-8 sm:pb-20 sm:pt-8 ${
                   i === slide ? "opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
@@ -230,7 +230,7 @@ export function Home() {
                     to={s.to}
                     tabIndex={i === slide ? 0 : -1}
                     aria-label={s.btn}
-                    className={`nc-hero-slide-art mx-auto block w-full max-w-[345px] sm:max-w-[480px] ${i === slide ? "nc-hero-art" : ""}`}
+                    className={`nc-hero-slide-art mx-auto block w-full max-w-[345px] sm:max-w-[460px] ${i === slide ? "nc-hero-art" : ""}`}
                   >
                     <HeroArt kind={s.kind} />
                   </Link>
@@ -260,7 +260,7 @@ export function Home() {
               </div>
             ))}
           </div>
-          <div className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 gap-1.5">
+          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
             {slides.map((_, i) => (
               <button
                 key={i}
