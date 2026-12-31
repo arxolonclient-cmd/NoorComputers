@@ -33,11 +33,15 @@ export function BottomNav() {
               key={label}
               to={to}
               aria-current={active ? "page" : undefined}
-              className={`relative flex flex-col items-center justify-center gap-0.5 text-[12px] font-semibold ${
-                active ? "text-accent-dark" : "text-ink/60"
+              className={`relative flex flex-col items-center justify-center gap-0.5 text-[12px] ${
+                active ? "font-bold text-ink" : "font-semibold text-ink/60"
               }`}
             >
-              <span className="relative">
+              <span
+                className={`relative grid place-items-center rounded-full px-5 py-1 ${
+                  active ? "bg-accent" : ""
+                }`}
+              >
                 <Icon size={23} />
                 {label === "Wishlist" && wishCount > 0 && (
                   <span className="absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">

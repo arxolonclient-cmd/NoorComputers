@@ -17,6 +17,7 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  Truck,
   X,
 } from "lucide-react";
 import { cartCount, useCart } from "../store/cart";
@@ -140,7 +141,7 @@ export function Header() {
 
   return (
     <>
-      <header className="nc-header-blue relative z-40 text-white">
+      <header className="nc-header-blue relative z-40 pb-3 text-white sm:pb-0">
         {/* Navy announcement ticker — snow falls only inside this strip */}
         <div className="nc-ticker-strip relative flex h-9 items-center overflow-hidden">
           <span className="nc-ticker-snow" aria-hidden="true">
@@ -180,13 +181,14 @@ export function Header() {
           </div>
         </div>
 
-        {/* Main row */}
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+        {/* Main row — white rounded pill on mobile (sample), blue bar on desktop */}
+        <div className="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-6 sm:pt-0 lg:px-8">
+        <div className="flex h-[60px] items-center gap-0.5 rounded-full bg-white px-2 text-ink shadow-[0_6px_24px_rgba(3,24,53,0.25)] sm:h-16 sm:gap-2 sm:rounded-none sm:bg-transparent sm:px-0 sm:text-white sm:shadow-none">
           <button
             type="button"
             aria-label="Open menu"
             onClick={() => setMenuOpen(true)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white hover:bg-white/15"
+            className="grid h-11 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/5 sm:w-11 sm:rounded-xl sm:text-white sm:hover:bg-white/15"
           >
             <Menu size={24} />
           </button>
@@ -194,37 +196,70 @@ export function Header() {
             <img
               src="/images/noor-logo.png"
               alt="Noor Computers"
-              className="h-10 w-auto max-w-[128px] rounded-lg bg-white object-contain px-1.5 py-1 sm:h-11 sm:max-w-[150px]"
+              className="h-9 w-auto max-w-[72px] rounded-lg bg-white object-contain sm:h-11 sm:max-w-[150px] sm:px-1.5 sm:py-1"
             />
           </Link>
+          <span className="mx-1 h-8 w-px shrink-0 bg-ink/15 sm:hidden" aria-hidden />
+          {/* Search inside the pill (mobile, sample style) */}
+          <form onSubmit={submitSearch} className="relative min-w-0 flex-1 sm:hidden">
+            <Search size={19} className="pointer-events-none absolute left-1 top-1/2 -translate-y-1/2 text-ink/70" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={() => setSearchFocus(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocus(false), 150)}
+              placeholder="Search"
+              aria-label="Search laptops"
+              className="h-11 w-full min-w-0 bg-transparent pl-7 pr-1 text-[16px] font-semibold text-ink outline-none placeholder:text-ink/70"
+            />
+            {searchFocus && suggestions.length > 0 && (
+              <div className="absolute -left-16 right-0 top-[54px] z-50 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-xl">
+                {suggestions.map((p) => (
+                  <Link
+                    key={p.id}
+                    to={`/product/${p.id}`}
+                    className="flex items-center gap-3 border-b border-ink/5 px-3 py-2.5 last:border-0 hover:bg-[#F6F7FA]"
+                  >
+                    <img src={p.image} alt="" className="h-11 w-14 shrink-0 rounded-lg bg-[#EEF2F7] object-contain p-1" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-semibold text-ink">{p.name}</span>
+                      <span className="block text-[13px] font-bold text-accent-dark">
+                        {formatPrice(salePriceOf(p.price, p.discount))}
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </form>
 
           <nav className="mx-4 hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Main">
             {[["All laptops","/shop"],["Dell","/shop?brand=Dell"],["HP","/shop?brand=HP"],["Under ₹25,000","/shop?max=25000"],["Under ₹30,000","/shop?max=30000"],["Core i7","/shop?cpu=Core%20i7"],["12th Gen","/shop?q=12th"],["Touchscreen","/shop?q=touch"],["Students","/shop?use=student"],["Rental","/rental"],["Warranty","/warranty"],["Contact","/contact"]].map(([label, to]) => (
               <Link
                 key={label}
                 to={to}
-                className="whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-semibold text-white/90 hover:bg-white/15 hover:text-white"
+                className="whitespace-nowrap rounded-lg px-1.5 py-2 text-[12.5px] font-semibold text-white/90 hover:bg-white/15 hover:text-white"
               >
                 {label}
               </Link>
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-1"><Link to="/orders" className="hidden px-2 text-[13px] font-semibold text-white/90 lg:block">Your orders</Link><Link to="/profile" className="hidden px-2 text-[13px] font-semibold text-white/90 lg:block">Profile</Link>
+          <div className="ml-auto flex shrink-0 items-center gap-1"><Link to="/orders" className="hidden whitespace-nowrap px-2 text-[13px] font-semibold text-white/90 xl:block">Your orders</Link><Link to="/profile" className="hidden px-2 text-[13px] font-semibold text-white/90 xl:block">Profile</Link>
             <button
               type="button"
               aria-label="Track your order"
               onClick={() => setTrackOpen(true)}
-              className="grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"
+              className="grid h-11 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/5 sm:w-11 sm:rounded-xl sm:text-white sm:hover:bg-white/15"
             >
-              <PackageSearch size={22} />
+              <Truck size={23} />
             </button>
             <Link
               to="/wishlist"
               aria-label="Wishlist"
-              className="relative grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"
+              className="relative grid h-11 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/5 sm:w-11 sm:rounded-xl sm:text-white sm:hover:bg-white/15"
             >
-              <Heart size={22} />
+              <Heart size={23} />
               {wishCount > 0 && (
                 <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
                   {wishCount}
@@ -235,9 +270,9 @@ export function Header() {
               type="button"
               aria-label="Open cart"
               onClick={() => setCartOpen(true)}
-              className="relative grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-white/15"
+              className="relative grid h-11 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/5 sm:w-11 sm:rounded-xl sm:text-white sm:hover:bg-white/15"
             >
-              <ShoppingCart size={22} />
+              <ShoppingCart size={23} />
               {count > 0 && (
                 <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-white">
                   {count}
@@ -246,9 +281,10 @@ export function Header() {
             </button>
           </div>
         </div>
+        </div>
 
-        {/* Search row */}
-        <div className="mx-auto w-full max-w-7xl px-4 pb-3 sm:px-6 lg:px-8">
+        {/* Search row (desktop; mobile search lives in the pill) */}
+        <div className="mx-auto hidden w-full max-w-7xl px-4 pb-3 sm:block sm:px-6 lg:px-8">
           <form onSubmit={submitSearch} className="relative">
             <Search
               size={19}

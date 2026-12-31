@@ -156,35 +156,36 @@ export function HeroArt({ kind }: { kind: HeroArtKind }) {
 
       {kind === "student" && (
         <g>
-          <circle cx={212} cy={128} r={112} fill={PALE} opacity={0.32} />
-          {/* long hair behind */}
-          <rect x={128} y={52} width={76} height={140} rx={36} fill="#3A2718" />
-          <Face x={166} y={88} skin="#C68642" hair="#3A2718" glasses />
-          {/* torso + arms to laptop */}
-          <path d="M118 238 q2 -88 48 -88 q46 0 48 88 z" fill={ORANGE} />
-          <path d="M196 182 q44 18 62 44" fill="none" stroke="#C68642" strokeWidth={17} strokeLinecap="round" />
-          <path d="M140 188 q-16 26 -12 44" fill="none" stroke="#C68642" strokeWidth={16} strokeLinecap="round" />
-          <Desk x={52} y={238} w={336} />
-          <Books x={62} y={222} />
-          <Laptop x={212} y={146} w={138}>
-            <rect x={230} y={164} width={76} height={11} rx={5.5} fill={SKY} />
-            <rect x={230} y={186} width={100} height={11} rx={5.5} fill={CREAM} />
-            <rect x={230} y={208} width={56} height={11} rx={5.5} fill={ORANGE} />
+          <circle cx={220} cy={132} r={114} fill={PALE} opacity={0.32} />
+          {/* long hair behind, girl centred like the sample */}
+          <rect x={158} y={36} width={124} height={182} rx={58} fill="#3A2718" />
+          <g transform="translate(-70 -30) scale(1.32)"><Face x={220} y={92} skin="#C68642" hair="#3A2718" glasses /></g>
+          {/* torso + arms to the laptop in front of her */}
+          <path d="M136 242 q6 -96 84 -96 q78 0 84 96 z" fill={ORANGE} />
+          <path d="M196 150 q24 16 48 0 l-6 22 q-18 10 -36 0 z" fill={WHITE} />
+          <path d="M156 196 q-16 26 -12 44 M284 196 q16 26 12 44" fill="none" stroke="#C68642" strokeWidth={18} strokeLinecap="round" />
+          <Desk x={52} y={242} w={336} />
+          <Books x={62} y={226} />
+          {/* laptop centred in front, clearly visible */}
+          <Laptop x={148} y={152} w={144}>
+            <rect x={168} y={172} width={80} height={11} rx={5.5} fill={SKY} />
+            <rect x={168} y={194} width={104} height={11} rx={5.5} fill={CREAM} />
+            <rect x={168} y={216} width={58} height={11} rx={5.5} fill={ORANGE} />
           </Laptop>
           {/* mug */}
           <g>
-            <rect x={368} y={204} width={30} height={34} rx={6} fill={WHITE} />
-            <path d="M398 212 q19 5 0 19" fill="none" stroke={WHITE} strokeWidth={6} />
-            <path d="M377 190 q5 -9 0 -17 M389 190 q5 -9 0 -17" stroke={SKY} strokeWidth={4.5} fill="none" strokeLinecap="round" className="nc-hero-steam" />
+            <rect x={354} y={208} width={30} height={34} rx={6} fill={WHITE} />
+            <path d="M384 216 q19 5 0 19" fill="none" stroke={WHITE} strokeWidth={6} />
+            <path d="M363 194 q5 -9 0 -17 M375 194 q5 -9 0 -17" stroke={SKY} strokeWidth={4.5} fill="none" strokeLinecap="round" className="nc-hero-steam" />
           </g>
           {/* badges: chat card + tick */}
           <g className="nc-hero-bob">
-            <rect x={30} y={52} width={66} height={50} rx={13} fill={INK} />
-            <rect x={44} y={67} width={38} height={8} rx={4} fill={ORANGE} />
-            <rect x={44} y={82} width={26} height={8} rx={4} fill={SKY} />
+            <rect x={30} y={96} width={66} height={50} rx={13} fill={INK} />
+            <rect x={44} y={111} width={38} height={8} rx={4} fill={ORANGE} />
+            <rect x={44} y={126} width={26} height={8} rx={4} fill={SKY} />
           </g>
-          <TickBadge x={372} y={66} />
-          <Sparkle x={322} y={34} s={0.8} />
+          <TickBadge x={366} y={104} />
+          <Sparkle x={330} y={40} s={0.8} />
         </g>
       )}
 
