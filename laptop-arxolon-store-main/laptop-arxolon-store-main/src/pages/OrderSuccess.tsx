@@ -90,6 +90,8 @@ export function OrderSuccess() {
                 <dt className="text-ink/55">Payment</dt>
                 <dd className="text-right font-bold text-ink">{PAYMENT_LABEL[order.paymentMethod]}</dd>
               </div>
+              {!!order.discount && (<div className="flex justify-between gap-3"><dt className="text-ink/55">Coupon discount</dt><dd className="font-bold text-ink">−{formatPrice(order.discount)}</dd></div>)}
+              {typeof order.gstAmount === "number" && (<><div className="flex justify-between gap-3"><dt className="text-ink/55">Laptops before GST</dt><dd className="font-bold text-ink">{formatPrice(order.subtotal - (order.discount ?? 0))}</dd></div><div className="flex justify-between gap-3"><dt className="text-ink/55">GST 18% extra</dt><dd className="font-bold text-ink">{formatPrice(order.gstAmount)}</dd></div></>)}
               {order.paymentMethod === "cod" && (
                 <>
                   <div className="flex justify-between gap-3">
@@ -97,7 +99,7 @@ export function OrderSuccess() {
                     <dd className="font-bold text-ink">{formatPrice(order.advanceDue ?? order.deliveryFee)}</dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-ink/55">Pay at home</dt>
+                    <dt className="text-ink/55">Pay at home (laptop + GST)</dt>
                     <dd className="font-bold text-ink">{formatPrice(order.balanceDue ?? order.subtotal)}</dd>
                   </div>
                 </>

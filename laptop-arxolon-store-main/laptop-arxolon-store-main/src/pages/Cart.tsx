@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { cartSubtotal, useCart } from "../store/cart";
 import { useToast } from "../store/toast";
-import { formatPrice } from "../lib/format";
+import { formatPrice, gstAmountOf, priceWithGst } from "../lib/format";
 
 export function Cart() {
   const items = useCart((s) => s.items);
@@ -11,6 +11,8 @@ export function Cart() {
   const pushToast = useToast((s) => s.push);
   const navigate = useNavigate();
   const subtotal = cartSubtotal(items);
+  const gstAmount = gstAmountOf(subtotal);
+  const totalWithGst = priceWithGst(subtotal);
 
   return (
     <div className="nc-page">
@@ -63,8 +65,9 @@ export function Cart() {
                       25-point checked · Book for ₹890 on COD, or pay in full at checkout.
                     </p>
                     <p className="mt-2 text-[18px] font-extrabold text-ink">
-                      {formatPrice(item.salePrice * item.qty)}
+                      {formatPrice(item.salePrice * item.qty)} <span className="text-[12.5px] text-accent-dark">+ 18% GST</span>
                     </p>
+                    <p className="text-[12.5px] font-bold text-ink/55">Total with GST {formatPrice(priceWithGst(item.salePrice * item.qty))}</p>
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <div className="nc-qty" aria-label={`Quantity for ${item.name}`}>
                         <button
@@ -113,19 +116,23 @@ export function Cart() {
               <h2 className="text-[18px] font-extrabold text-ink">Order summary</h2>
               <dl className="mt-4 grid gap-3 text-[15px]">
                 <div className="flex justify-between">
-                  <dt className="text-ink/55">Subtotal</dt>
+                  <dt className="text-ink/55">Subtotal before GST</dt>
                   <dd className="font-bold text-ink">{formatPrice(subtotal)}</dd>
                 </div>
+                <div className="flex justify-between">
+                  <dt className="text-ink/55">GST 18% extra</dt>
+                  <dd className="font-bold text-ink">{formatPrice(gstAmount)}</dd>
+                </div>
                 <div className="flex justify-between border-t border-ink/8 pt-3">
-                  <dt className="font-extrabold text-ink">Total</dt>
-                  <dd className="text-[20px] font-extrabold text-ink">{formatPrice(subtotal)}</dd>
+                  <dt className="font-extrabold text-ink">Total with GST</dt>
+                  <dd className="text-[20px] font-extrabold text-ink">{formatPrice(totalWithGst)}</dd>
                 </div>
               </dl>
               <button type="button" onClick={() => navigate("/checkout")} className="nc-btn-primary mt-5 w-full">
                 Buy now
               </button>
               <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">
-                No online payment here. The shop will confirm everything on WhatsApp.
+                Prices par 18% GST extra hai. COD par ₹890 delivery advance alag hai. Shop WhatsApp par confirm karegi.
               </p>
             </aside>
           </div>

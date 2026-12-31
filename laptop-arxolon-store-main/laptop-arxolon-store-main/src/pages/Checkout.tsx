@@ -5,7 +5,7 @@ import { cartSubtotal, useCart } from "../store/cart";
 import { placeOrder } from "../api/store";
 import { useAuth } from "../store/auth";
 import { useToast } from "../store/toast";
-import { formatPrice } from "../lib/format";
+import { formatPrice, gstAmountOf } from "../lib/format";
 import { configPrices } from "../lib/config";
 import { getOfferInfo } from "../lib/offers";
 
@@ -45,17 +45,20 @@ export function Checkout() {
   const offer = getOfferInfo();
   const couponDiscount = couponApplied && offer.enabled ? Math.min(1000, rawSubtotal) : 0;
   const subtotal = rawSubtotal - couponDiscount;
+  const gstAmount = gstAmountOf(subtotal);
+  const payable = subtotal + gstAmount;
   const codFee = configPrices().codFee;
-  const total = payChoice === "cod" ? subtotal + codFee : subtotal;
+  const total = payChoice === "cod" ? payable + codFee : payable;
   const waOrderText = [
     "Hello Noor Computers, I want to order:",
     ...items.map(
       (i) => `• ${i.name}${i.configLabel ? ` (${i.configLabel})` : ""} x${i.qty} — ${formatPrice(i.salePrice * i.qty)}`
     ),
-    couponApplied ? `Coupon NOOR1000 applied: −${formatPrice(couponDiscount)}.` : "",
+    couponApplied ? `Coupon NOOR1000 applied: −${formatPrice(couponDiscount)} (GST coupon ke baad wali price par).` : "",
+    `Price before GST: ${formatPrice(subtotal)}. GST 18% extra: ${formatPrice(gstAmount)}. Total with GST: ${formatPrice(payable)}.`,
     payChoice === "cod"
-      ? `Payment: Cash on delivery. Book for ${formatPrice(codFee)} advance (delivery charge), ${formatPrice(subtotal)} at home. Total ${formatPrice(total)}.`
-      : `Payment: Full payment ${formatPrice(total)}.`,
+      ? `Payment: Cash on delivery. Book for ${formatPrice(codFee)} advance (delivery charge only), ${formatPrice(payable)} to courier at home (laptop + GST). Grand total ${formatPrice(total)}.`
+      : `Payment: Full payment ${formatPrice(total)} (laptop + 18% GST, delivery free).`,
     form.name.trim() ? `Name: ${form.name.trim()}` : "",
     form.city.trim() ? `City: ${form.city.trim()} ${form.pincode.trim()} ${form.state.trim()}` : "",
   ].filter(Boolean).join("\n");
@@ -111,10 +114,11 @@ export function Checkout() {
         city: form.city.trim(),
       },
       paymentMethod: payChoice,
+      discount: couponDiscount,
       notes: [
         payChoice === "cod"
-          ? `COD: ${formatPrice(codFee)} advance, ${formatPrice(subtotal)} at home`
-          : `Full payment ${formatPrice(total)}`,
+          ? `COD: ${formatPrice(codFee)} advance, ${formatPrice(payable)} at home (incl. GST ${formatPrice(gstAmount)})`
+          : `Full payment ${formatPrice(total)} (incl. GST ${formatPrice(gstAmount)})`,
         form.notes.trim(),
       ].filter(Boolean).join(" · "),
     });
@@ -251,11 +255,11 @@ export function Checkout() {
                   <span className="block text-[16px] font-extrabold text-ink">Cash on delivery <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold uppercase text-ink">Small advance</span></span>
                   <span className="block text-[13.5px] leading-relaxed text-ink/60">
                     Pay a small advance now, the rest to the courier on delivery.
-                    Advance now: {formatPrice(codFee)} · To courier on delivery: {formatPrice(subtotal)}
+                    Advance now: {formatPrice(codFee)} · To courier on delivery: {formatPrice(payable)} (laptop + 18% GST)
                   </span>
                   <span className="mt-1 block text-[13px] leading-relaxed text-ink/55">
                     The {formatPrice(codFee)} advance is the delivery charge — nothing more.
-                    Pay it by UPI to confirm and reserve your laptop; we dispatch it, and you pay the full laptop price to the courier at your door.
+                    Pay it by UPI to confirm and reserve your laptop; we dispatch it, and you pay the laptop price + 18% GST to the courier at your door.
                   </span>
                 </span>
               </button>
@@ -267,7 +271,7 @@ export function Checkout() {
                   <span className="block text-[16px] font-extrabold text-ink">Pay full online <span className="ml-1 rounded-full bg-ink px-2 py-0.5 text-[11px] font-extrabold uppercase text-accent-light">Fastest</span></span>
                   <span className="block text-[13.5px] leading-relaxed text-ink/60">
                     UPI, card or netbanking — and you save the {formatPrice(codFee)} delivery charge.
-                    Pay {formatPrice(subtotal)} in full.
+                    Pay {formatPrice(payable)} in full (laptop + 18% GST).
                   </span>
                 </span>
               </button>
@@ -303,7 +307,7 @@ export function Checkout() {
                     <p className="line-clamp-2 text-[13.5px] font-bold leading-snug text-ink">{i.name}</p>
                     {i.configLabel && <p className="text-[12px] font-bold text-ink/55">{i.configLabel} · 25-point checked</p>}
                     <p className="mt-0.5 text-[13px] font-semibold text-ink/55">
-                      {formatPrice(i.salePrice * i.qty)}
+                      {formatPrice(i.salePrice * i.qty)} <span className="font-bold text-accent-dark">+ 18% GST</span>
                     </p>
                     <div className="nc-qty mt-2" aria-label={`Quantity for ${i.name}`}>
                       <button type="button" onClick={() => setQty(i.itemKey, i.qty - 1)} aria-label="Decrease quantity"><Minus size={15} /></button>
@@ -325,8 +329,16 @@ export function Checkout() {
             </div>
             <dl className="mt-4 space-y-2.5 border-t border-ink/8 pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-ink/55">Laptops{couponApplied ? " (after NOOR1000)" : ""}</dt>
+                <dt className="text-ink/55">Laptops before GST{couponApplied ? " (after NOOR1000)" : ""}</dt>
                 <dd className="font-bold">{formatPrice(subtotal)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-ink/55">GST 18% extra</dt>
+                <dd className="font-bold">{formatPrice(gstAmount)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="font-bold text-ink">Total with GST</dt>
+                <dd className="font-extrabold">{formatPrice(payable)}</dd>
               </div>
               {payChoice === "cod" && (
                 <>
@@ -336,12 +348,12 @@ export function Checkout() {
                   </div>
                   <div className="flex justify-between">
                     <dt className="text-ink/55">To courier on delivery</dt>
-                    <dd className="font-bold">{formatPrice(subtotal)}</dd>
+                    <dd className="font-bold">{formatPrice(payable)}</dd>
                   </div>
                 </>
               )}
               <div className="flex justify-between border-t border-ink/8 pt-3">
-                <dt className="font-extrabold text-ink">Total</dt>
+                <dt className="font-extrabold text-ink">Grand total{payChoice === "cod" ? " (incl. ₹890 advance)" : ""}</dt>
                 <dd className="text-[20px] font-extrabold text-ink">{formatPrice(total)}</dd>
               </div>
             </dl>

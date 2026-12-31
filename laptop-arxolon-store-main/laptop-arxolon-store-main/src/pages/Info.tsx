@@ -156,8 +156,12 @@ const FAQS: Array<[string, string]> = [
     "No. You can buy as a guest. An account only helps you see your orders easily.",
   ],
   [
+    "Is GST included in laptop prices?",
+    "No. Prices shown are before GST. 18% GST is charged extra; every laptop, cart and checkout shows the GST amount and total with GST. Rental prices are also + GST.",
+  ],
+  [
     "How do I pay?",
-    "Cash on delivery: pay only the ₹890 delivery charge in advance, laptop price at your door. Full payment in advance: delivery is free. UPI screenshot on WhatsApp confirms payment.",
+    "Laptop prices are before GST — 18% GST is extra and the total with GST is shown in cart and checkout. Cash on delivery: pay only the ₹890 delivery charge in advance, laptop price + GST at your door. Full payment in advance: delivery is free. UPI screenshot on WhatsApp confirms payment.",
   ],
 ];
 
@@ -254,7 +258,7 @@ export function WarrantyPage() {
       <section id="delivery-payment" className="nc-card nc-card-pad mt-5 scroll-mt-5">
         <h2 className="text-[20px] font-extrabold text-ink">Delivery & payment</h2>
         <P>
-          We deliver anywhere in India in 6 to 7 days. Delivery is free on full payment and ₹890 on cash on delivery; you can also collect from the shop. If it has not arrived within 15 days of confirmation you may cancel for a full refund including ₹890. Check the parcel on arrival — if torn/wet/opened, photograph it and contact us at once; wrong or damaged laptops must be reported within 48 hours.
+          Laptop prices are before GST: 18% GST is extra, shown separately in cart and checkout with the total with GST. Coupon discount is deducted first, then GST is charged on the balance. On COD, ₹890 delivery advance is separate and laptop price + GST is paid to the courier. We deliver anywhere in India in 6 to 7 days. Delivery is free on full payment and ₹890 on cash on delivery; you can also collect from the shop. If it has not arrived within 15 days of confirmation you may cancel for a full refund including ₹890. Check the parcel on arrival — if torn/wet/opened, photograph it and contact us at once; wrong or damaged laptops must be reported within 48 hours.
         </P>
       </section>
 
