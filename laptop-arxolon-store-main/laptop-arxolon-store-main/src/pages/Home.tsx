@@ -14,6 +14,8 @@ import { matchesUse, priceOf } from "../lib/publicFilters";
 import { useRecent } from "../store/wishlist";
 import { useUI } from "../store/ui";
 import ProductCard from "../components/ProductCard";
+import AccessoriesBand from "../components/AccessoriesBand";
+import { getOfferInfo, INSTAGRAM_URL } from "../lib/offers";
 
 /**
  * Shopping-first home (sample structure, Noor data, simple words):
@@ -55,6 +57,7 @@ export function Home() {
   const setQuizOpen = useUI((s) => s.setQuizOpen);
   const recentIds = useRecent((s) => s.ids);
   const products = useMemo(() => listProducts(), []);
+  const offer = getOfferInfo();
 
   /* Budget finder — maximum range is set by Admin in Settings */
   const budgetMax = Math.min(
@@ -81,6 +84,20 @@ export function Home() {
     const byPrice = [...products].sort((a, b) => priceOf(a) - priceOf(b));
     const pick = (list: typeof products) => list[0];
     const defs = [
+      ...(offer.enabled
+        ? [{
+            eyebrow: offer.title,
+            head:
+              offer.style === 3
+                ? offer.percent + "% OFF on\nselected laptops"
+                : offer.style === 2
+                  ? offer.headline.replace(" ", "\n")
+                  : offer.discountText + " off on\nany laptop you choose",
+            btn: offer.style === 1 ? "Follow on Instagram" : "See laptops",
+            to: offer.style === 1 ? INSTAGRAM_URL : "/shop",
+            p: pick([...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))),
+          }]
+        : []),
       { eyebrow: "Noor Computers · Kurla, Mumbai", head: "Good laptops.\nHonest prices.", btn: "Shop now", to: "/shop", p: pick([...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))) },
       { eyebrow: "For students", head: "Study laptops\nfrom " + formatPrice(priceOf(byPrice[0])), btn: "Student laptops", to: "/shop?use=student", p: pick(products.filter((x) => matchesUse(x, "student"))) },
       { eyebrow: "For office work", head: "Fast office\nlaptops", btn: "Office laptops", to: "/shop?use=office", p: pick(products.filter((x) => matchesUse(x, "office"))) },
@@ -88,7 +105,7 @@ export function Home() {
       { eyebrow: "Not sure?", head: "We will help\nyou choose", btn: "Choose a laptop", to: "/shop", p: byPrice[byPrice.length - 1] },
     ];
     return defs.filter((d) => d.p);
-  }, [products]);
+  }, [products, offer.enabled, offer.title, offer.discountText, offer.style, offer.percent, offer.headline]);
   const [slide, setSlide] = useState(0);
   const touchX = useRef<number | null>(null);
 
@@ -136,7 +153,82 @@ export function Home() {
   return (
     <div className="bg-[#F6F7FA]">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* 1. Budget finder */}
+        {/* 1. Hero carousel (sample order: offer slide first) */}
+        <section
+          className="relative mt-4 overflow-hidden rounded-2xl bg-ink text-white"
+          aria-label="Featured laptops"
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            if (Math.abs(dx) > 40) {
+              setSlide((v) =>
+                dx < 0 ? (v + 1) % slides.length : (v - 1 + slides.length) % slides.length
+              );
+            }
+            touchX.current = null;
+          }}
+        >
+          <div
+            className="flex transition-transform duration-500"
+            style={{ transform: `translateX(-${slide * 100}%)` }}
+          >
+            {slides.map((s, i) => (
+              <div key={i} className="w-full shrink-0 px-5 pb-12 pt-6 sm:px-8 sm:py-10">
+                <div className="grid items-center gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
+                      {s.eyebrow}
+                    </p>
+                    <p className="mt-2 whitespace-pre-line text-[32px] font-extrabold leading-[1.1] sm:text-[42px]">
+                      {s.head}
+                    </p>
+                    <p className="mt-3 line-clamp-1 text-[14px] text-white/75">{s.p.name}</p>
+                    <p className="text-[20px] font-extrabold">{formatPrice(priceOf(s.p))}</p>
+                    {s.to.startsWith("http") ? (
+                      <a
+                        href={s.to}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-4 inline-flex h-[52px] min-w-[170px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-bold text-white hover:bg-accent-dark"
+                      >
+                        {s.btn}
+                      </a>
+                    ) : (
+                      <Link
+                        to={s.to}
+                        className="mt-4 inline-flex h-[52px] min-w-[170px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-bold text-white hover:bg-accent-dark"
+                      >
+                        {s.btn}
+                      </Link>
+                    )}
+                  </div>
+                  <Link to={`/product/${s.p.id}`} aria-label={`See ${s.p.name}`} className="order-first sm:order-none">
+                    <img
+                      src={s.p.image}
+                      alt={s.p.name}
+                      className="mx-auto h-[190px] w-full max-w-[420px] rounded-2xl bg-white object-contain p-3 sm:h-[260px]"
+                    />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Slide ${i + 1}`}
+                aria-current={i === slide}
+                onClick={() => setSlide(i)}
+                className={`h-2 rounded-full transition-all ${i === slide ? "w-6 bg-accent" : "w-2 bg-white/40"}`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Budget finder */}
         <section className="mt-4 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Budget finder">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h1 className="text-[22px] font-extrabold text-ink">What is your budget?</h1>
@@ -190,7 +282,7 @@ export function Home() {
           </button>
         </section>
 
-        {/* 2. Continue looking */}
+        {/* 3. Continue looking */}
         {recent.length > 0 && (
           <section className="mt-6" aria-label="Continue looking">
             <SectionHead title="Continue looking" />
@@ -213,70 +305,6 @@ export function Home() {
             </div>
           </section>
         )}
-
-        {/* 3. Hero carousel */}
-        <section
-          className="relative mt-6 overflow-hidden rounded-2xl bg-ink text-white"
-          aria-label="Featured laptops"
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchX.current;
-            if (Math.abs(dx) > 40) {
-              setSlide((v) =>
-                dx < 0 ? (v + 1) % slides.length : (v - 1 + slides.length) % slides.length
-              );
-            }
-            touchX.current = null;
-          }}
-        >
-          <div
-            className="flex transition-transform duration-500"
-            style={{ transform: `translateX(-${slide * 100}%)` }}
-          >
-            {slides.map((s, i) => (
-              <div key={i} className="w-full shrink-0 px-5 pb-12 pt-6 sm:px-8 sm:py-10">
-                <div className="grid items-center gap-4 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
-                      {s.eyebrow}
-                    </p>
-                    <p className="mt-2 whitespace-pre-line text-[32px] font-extrabold leading-[1.1] sm:text-[42px]">
-                      {s.head}
-                    </p>
-                    <p className="mt-3 line-clamp-1 text-[14px] text-white/75">{s.p.name}</p>
-                    <p className="text-[20px] font-extrabold">{formatPrice(priceOf(s.p))}</p>
-                    <Link
-                      to={s.to}
-                      className="mt-4 inline-flex h-[52px] min-w-[170px] items-center justify-center rounded-xl bg-accent px-6 text-[16px] font-bold text-white hover:bg-accent-dark"
-                    >
-                      {s.btn}
-                    </Link>
-                  </div>
-                  <Link to={`/product/${s.p.id}`} aria-label={`See ${s.p.name}`} className="order-first sm:order-none">
-                    <img
-                      src={s.p.image}
-                      alt={s.p.name}
-                      className="mx-auto h-[190px] w-full max-w-[420px] rounded-2xl bg-white object-contain p-3 sm:h-[260px]"
-                    />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
-            {slides.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Slide ${i + 1}`}
-                aria-current={i === slide}
-                onClick={() => setSlide(i)}
-                className={`h-2 rounded-full transition-all ${i === slide ? "w-6 bg-accent" : "w-2 bg-white/40"}`}
-              />
-            ))}
-          </div>
-        </section>
 
         {/* 4. Quiz */}
         <section className="mt-6 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Help me choose">
@@ -369,6 +397,11 @@ export function Home() {
           </Link>
         </section>
 
+        {/* 7b. Free accessories (Admin > Offers) */}
+        <div className="mt-8">
+          <AccessoriesBand />
+        </div>
+
         {/* 8. Popular right now */}
         <section className="mt-8" aria-label="Popular right now">
           <SectionHead title="Popular right now" viewAllTo="/shop" />
@@ -391,22 +424,37 @@ export function Home() {
             Laptops come with warranty support. Confirm the exact duration for
             your model with the shop — we explain everything in simple words.
           </p>
-          <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <p className="mt-4 text-[14.5px] font-semibold text-white/85">
+            Something goes wrong? This is exactly what we do — in this order:
+          </p>
+          <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {[
-              "Choose your laptop",
-              "Confirm on WhatsApp",
-              "Test the laptop at home",
-              "Any problem? Call us",
-              "We help you at the shop",
-            ].map((step, i) => (
+              ["Tell us the problem", "Call or WhatsApp us. We listen first, in simple words."],
+              ["We check it with you", "On call or at our Kurla shop, we find the exact problem."],
+              ["We repair the fault", "Testing-guarantee problems are fixed by the shop."],
+              ["Still not right?", "We repair again or discuss the next step with you."],
+              ["You keep using it", "Take your laptop back, checked and ready to use."],
+            ].map(([step, desc], i) => (
               <li key={step} className="rounded-2xl bg-white/8 p-4">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-[15px] font-extrabold text-white">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-[15px] font-extrabold text-ink">
                   {i + 1}
                 </span>
-                <p className="mt-2.5 text-[14px] font-semibold leading-snug">{step}</p>
+                <p className="mt-2.5 text-[14.5px] font-bold leading-snug">{step}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-white/65">{desc}</p>
               </li>
             ))}
           </ol>
+          <div className="mt-4 rounded-2xl bg-white/8 p-4">
+            <p className="text-[13px] font-extrabold uppercase tracking-widest text-accent-light">
+              Not covered
+            </p>
+            <ul className="mt-2 grid gap-1.5 text-[13.5px] text-white/75 sm:grid-cols-2">
+              <li>• Physical damage — drops, dents, cracked screen or body</li>
+              <li>• Liquid damage</li>
+              <li>• Damage from repair carried out somewhere else</li>
+              <li>• Gradual loss of battery backup with use</li>
+            </ul>
+          </div>
           <Link
             to="/warranty"
             className="mt-5 inline-flex h-12 items-center rounded-xl bg-white px-5 text-[15px] font-bold text-ink"
@@ -433,6 +481,29 @@ export function Home() {
                 </p>
                 <p className="mt-1.5 text-[14px] leading-relaxed text-ink/65">{s}</p>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 10b. Questions people ask */}
+        <section className="nc-rise mt-8 rounded-2xl border border-ink/10 bg-white p-4 sm:p-5" aria-label="Frequently asked questions">
+          <SectionHead title="Frequently Asked Questions" />
+          <div className="divide-y divide-ink/8">
+            {[
+              ["What does \u201cpreowned\u201d mean here?", "Every laptop had a previous owner and is quality-checked at our Kurla shop before it is listed for sale."],
+              ["Is there a warranty?", "Laptops come with a 30-day testing guarantee and warranty support. Confirm the exact duration for your model with the shop — we explain it in simple words."],
+              ...(offer.enabled ? [[`How do I get the ${offer.title} offer?`, offer.condition || `Ask us on WhatsApp: +91 84548 04048.`]] : []),
+              ...(offer.accessoriesEnabled ? [["Do I really get free accessories?", `Yes — ${offer.accessories.map((a) => a.name.toLowerCase()).join(", ")} come free with every laptop.`]] : []),
+              ["How do I order?", "Tap Buy now and send your name and phone number. We confirm stock, delivery and payment with you on WhatsApp: +91 84548 04048."],
+              ["Where is the shop?", "UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai. Rated 4.9 on Google from 91 reviews."],
+            ].map(([q, a]) => (
+              <details key={q} className="nc-faq group py-1">
+                <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 text-[15.5px] font-bold text-ink">
+                  {q}
+                  <ChevronRight size={18} className="nc-faq-chevron shrink-0 text-accent-dark" />
+                </summary>
+                <p className="pb-4 text-[14.5px] leading-relaxed text-ink/65">{a}</p>
+              </details>
             ))}
           </div>
         </section>

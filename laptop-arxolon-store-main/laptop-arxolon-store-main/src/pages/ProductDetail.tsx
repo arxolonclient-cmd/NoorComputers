@@ -19,6 +19,9 @@ import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
 import { useCompare, useRecent, useWishlist } from "../store/wishlist";
 import ProductCard from "../components/ProductCard";
+import AccessoriesBand from "../components/AccessoriesBand";
+import { getOfferInfo, INSTAGRAM_URL } from "../lib/offers";
+import { InstagramLogo, WhatsAppLogo } from "../components/SocialLogos";
 
 /**
  * Simple product page: big photo, name, price, big Buy now,
@@ -36,6 +39,7 @@ export function ProductDetail() {
   const compareIds = useCompare((s) => s.ids);
   const toggleCompare = useCompare((s) => s.toggle);
   const pushRecent = useRecent((s) => s.push);
+  const offer = getOfferInfo();
 
   const [qty, setQty] = useState(1);
   const [imgIdx, setImgIdx] = useState(0);
@@ -293,6 +297,33 @@ export function ProductDetail() {
               </p>
             </div>
 
+            {offer.enabled && (
+              <a
+                href={offer.style === 1 ? INSTAGRAM_URL : "https://wa.me/918454804048"}
+                target="_blank"
+                rel="noreferrer"
+                className="nc-rise mt-4 flex items-center gap-3 rounded-2xl bg-ink px-4 py-3.5 text-white"
+              >
+                {offer.style === 1 ? <InstagramLogo className="h-9 w-9 shrink-0" /> : <WhatsAppLogo className="h-9 w-9 shrink-0" />}
+                <span className="min-w-0">
+                  <span className="block text-[12px] font-extrabold uppercase tracking-widest text-accent-light">
+                    {offer.title}
+                  </span>
+                  <span className="block text-[16px] font-extrabold leading-snug">
+                    {offer.style === 3
+                      ? `${offer.percent}% OFF on selected laptops`
+                      : offer.style === 2
+                        ? offer.headline
+                        : `${offer.discountText} off this laptop`}
+                  </span>
+                  <span className="block text-[13px] text-white/70">
+                    {offer.condition || "Ask us on WhatsApp to claim"}
+                  </span>
+                </span>
+                <ChevronRight size={20} className="ml-auto shrink-0 text-accent-light" />
+              </a>
+            )}
+
             {/* Quantity + actions */}
             <div className="mt-5 flex items-center gap-3">
               <span className="text-[14px] font-bold text-ink">Quantity</span>
@@ -369,6 +400,10 @@ export function ProductDetail() {
               </p>
             )}
           </div>
+        </div>
+
+        <div className="mt-6">
+          <AccessoriesBand compact />
         </div>
 
         {/* Spec table */}
