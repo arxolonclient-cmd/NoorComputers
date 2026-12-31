@@ -1232,11 +1232,11 @@ function OrdersTab({ bump }: { bump: () => void }) {
               </ul>
               <div className="mt-3 space-y-1 border-t border-ink/8 pt-3 text-xs text-ink/60">
                 <div className="flex justify-between">
-                  <span>Subtotal before GST</span>
+                  <span>Subtotal</span>
                   <span className="font-bold">{formatPrice(order.subtotal)}</span>
                 </div>
                 {!!order.discount && <div className="flex justify-between"><span>Coupon discount</span><span className="font-bold">−{formatPrice(order.discount)}</span></div>}
-                {typeof order.gstAmount === "number" && <div className="flex justify-between"><span>GST 18% extra</span><span className="font-bold">{formatPrice(order.gstAmount)}</span></div>}
+                {!!order.gstAmount && <div className="flex justify-between"><span>GST 18% extra</span><span className="font-bold">{formatPrice(order.gstAmount)}</span></div>}
                 <div className="flex justify-between">
                   <span>Delivery</span>
                   <span className="font-bold">
