@@ -179,7 +179,7 @@ export const DEFAULT_SETTINGS: Settings = {
   phone: "+91 84548 04048",
   whatsapp: "+91 84548 04048",
   email: "",
-  address: "UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai, Maharashtra 400070, India",
+  address: "Kurla store: UGB 70, Phoenix Paragon Plaza, Gate No. 2, LBS Road, Kurla West, Mumbai, Maharashtra 400070 · Mulund store: Sant Jalaram Bappa Market, Mulund West, Mumbai",
   hours: "Opens 11 AM",
   deliveryFee: 0,
   freeDeliveryOver: 0,
