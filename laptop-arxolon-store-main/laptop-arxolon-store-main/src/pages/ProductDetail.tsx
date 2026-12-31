@@ -414,7 +414,7 @@ export function ProductDetail() {
                 pehle advance dena hoga. Laptop ki price ghar par delivery ke
                 waqt dein.
               </p>
-              <p className="mt-2 text-[13px] font-semibold text-white/80">Expected delivery in 6 to 7 days if you order today.</p>
+              <p className="mt-2 text-[13px] font-semibold text-white/80">Expected delivery {new Date(Date.now()+6*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} – {new Date(Date.now()+7*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} if you order today.</p>
               <p className="mt-3 text-[13px] font-extrabold uppercase tracking-widest text-accent-light">
                 Choose how to pay
               </p>

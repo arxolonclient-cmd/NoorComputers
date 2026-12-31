@@ -59,6 +59,7 @@ export function OrderSuccess() {
           <p className="mx-auto mt-4 w-fit rounded-full bg-[#fff4e0] px-4 py-2 text-[13.5px] font-extrabold text-[#8a4b00]">
             Status: {order.status}
           </p>
+          <a className="mx-auto mt-4 flex h-[52px] w-full max-w-[360px] items-center justify-center rounded-xl bg-[#25D366] text-[15px] font-extrabold text-white" target="_blank" rel="noreferrer" href={`https://wa.me/918454804048?text=${encodeURIComponent(`Hello Noor Computers, my order ${order.id} is placed. I am sending my payment screenshot here.`)}`}>Send payment screenshot on WhatsApp</a>
         </section>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">

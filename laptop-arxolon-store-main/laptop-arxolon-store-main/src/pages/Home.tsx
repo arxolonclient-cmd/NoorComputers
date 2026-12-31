@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { getSettings, listProducts } from "../api/store";
 import { formatPrice } from "../lib/format";
-import { priceOf } from "../lib/publicFilters";
+import { matchesUse, priceOf } from "../lib/publicFilters";
 import { useRecent } from "../store/wishlist";
 import { useUI } from "../store/ui";
 import ProductCard from "../components/ProductCard";
@@ -73,25 +73,21 @@ export function Home() {
   // their own (sweeping up and down) until the visitor touches it.
   useEffect(() => {
     if (budgetTouched) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lo = Math.min(20000, budgetMax);
     const hi = Math.min(55000, budgetMax);
     if (hi <= lo) return;
-    let raf = 0;
-    let last = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      if (now - last > 70) {
-        last = now;
-        const t = ((now - start) / 5200) % 2; // 5.2s up, 5.2s down
-        const k = t < 1 ? t : 2 - t;
-        const eased = k * k * (3 - 2 * k);
-        setBudget(Math.round((lo + (hi - lo) * eased) / 500) * 500);
-      }
-      raf = window.requestAnimationFrame(tick);
+    // Interval (not RAF / reduced-motion gated): values, count and thumb
+    // keep auto-moving like the sample until the visitor touches it.
+    const start = Date.now();
+    const tick = () => {
+      const t = ((Date.now() - start) / 4000) % 2; // 4s up, 4s down
+      const k = t < 1 ? t : 2 - t;
+      const eased = k * k * (3 - 2 * k);
+      setBudget(Math.round((lo + (hi - lo) * eased) / 500) * 500);
     };
-    raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
+    tick();
+    const id = window.setInterval(tick, 90);
+    return () => window.clearInterval(id);
   }, [budgetTouched, budgetMax]);
   const inBudget = useMemo(
     () => products.filter((p) => priceOf(p) <= budget).sort((a, b) => priceOf(b) - priceOf(a)),
@@ -112,6 +108,7 @@ export function Home() {
   const slides = useMemo(() => {
     const byPrice = [...products].sort((a, b) => priceOf(a) - priceOf(b));
     const lowest = byPrice.length ? formatPrice(priceOf(byPrice[0])) : "";
+    const fromFor = (use: string) => { const m = products.filter((p) => matchesUse(p, use)).sort((a,b)=>priceOf(a)-priceOf(b)); return m.length ? `From ${formatPrice(priceOf(m[0]))}` : `From ${lowest}`; };
     type Slide = {
       kind: HeroArtKind; eyebrow: string; head: string; sub: string;
       btn: string; to: string; coupon?: string; from?: string;
@@ -130,12 +127,12 @@ export function Home() {
             coupon: offer.style === 1 ? "NOOR1000" : undefined,
           }]
         : []),
-      { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: "", from: `From ${lowest}`, btn: "Student laptops", to: "/shop?use=student" },
+      { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: "", from: fromFor("student"), btn: "Student laptops", to: "/shop?use=student" },
       { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "1-year warranty on all hardware parts", from: `From ${lowest}`, btn: "See checked laptops", to: "/shop" },
-      { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: "", from: `From ${lowest}`, btn: "Office laptops", to: "/shop?use=office" },
+      { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: "", from: fromFor("office"), btn: "Office laptops", to: "/shop?use=office" },
       { kind: "rental", eyebrow: "Corporate rental", head: "Laptops & desktops\non rent", sub: "For corporate companies · Minimum 5 laptops / PCs · Sales, service & rental", from: "From ₹850 + GST", btn: "Corporate rental", to: "/rental" },
       { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Delivered in 6 to 7 days", from: `From ${lowest}`, btn: "Book your laptop", to: "/shop" },
-      { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "", from: `From ${lowest}`, btn: "Coding laptops", to: "/shop?use=coding" },
+      { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "", from: fromFor("coding"), btn: "Coding laptops", to: "/shop?use=coding" },
     ];
     return defs;
   }, [products, offer.enabled, offer.title, offer.discountText, offer.style, offer.percent, offer.condition, codFee]);
@@ -300,7 +297,7 @@ export function Home() {
             type="range"
             min={BUDGET_MIN}
             max={budgetMax}
-            step={1000}
+            step={500}
             value={budget}
             onChange={(e) => { setBudgetTouched(true); setBudget(Number(e.target.value)); }}
             onPointerDown={() => setBudgetTouched(true)}

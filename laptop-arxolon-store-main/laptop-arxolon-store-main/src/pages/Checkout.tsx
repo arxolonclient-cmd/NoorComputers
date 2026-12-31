@@ -75,6 +75,7 @@ export function Checkout() {
     if (form.address.trim().length < 10)
       e.address = "Enter your full delivery address.";
     if (!form.city.trim()) e.city = "Enter your city.";
+    if (!/^\d{6}$/.test(form.pincode.trim())) e.pincode = "Enter a valid 6-digit PIN code.";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
