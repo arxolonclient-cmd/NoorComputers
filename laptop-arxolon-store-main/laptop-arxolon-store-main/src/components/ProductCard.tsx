@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { BadgeCheck, Heart, Scale, ShoppingCart, Star } from "lucide-react";
 import type { Product } from "../types";
-import { formatPrice, salePriceOf, gstAmountOf, priceWithGst } from "../lib/format";
+import { formatPrice, salePriceOf } from "../lib/format";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
@@ -125,10 +125,10 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
             </p>
           )}
           <p className="text-[19px] font-extrabold leading-tight text-ink">
-            {formatPrice(price)} <span className="text-[12.5px] font-extrabold text-accent-dark">+ 18% GST</span>
+            {formatPrice(price)}
           </p>
-          <p className="mt-0.5 text-[12.5px] font-bold leading-snug text-ink/55">
-            GST {formatPrice(gstAmountOf(price))} · Total with GST {formatPrice(priceWithGst(price))}
+          <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-ink/40">
+            + GST as applicable
           </p>
 
           {/* Big Buy now + outlined cart beside it — easy to touch on mobile */}

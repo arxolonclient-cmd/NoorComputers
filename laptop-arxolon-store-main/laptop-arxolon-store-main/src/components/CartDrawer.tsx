@@ -131,15 +131,15 @@ export function CartDrawer() {
 
                 <div className="border-t border-ink/8 bg-white px-5 py-4">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-ink/60">Subtotal before GST</span>
+                    <span className="text-ink/60">Subtotal</span>
                     <span className="font-extrabold text-ink">{formatPrice(subtotal)}</span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-sm">
-                    <span className="text-ink/60">GST 18% extra</span>
-                    <span className="font-extrabold text-ink">{formatPrice(gstAmountOf(subtotal))}</span>
+                  <div className="mt-1 flex items-center justify-between text-[12.5px]">
+                    <span className="text-ink/45">Taxes (GST 18%)</span>
+                    <span className="font-semibold text-ink/60">{formatPrice(gstAmountOf(subtotal))}</span>
                   </div>
                   <div className="mt-1 flex items-center justify-between text-sm">
-                    <span className="font-extrabold text-ink">Total with GST</span>
+                    <span className="font-extrabold text-ink">Total</span>
                     <span className="text-[20px] font-extrabold text-ink">{formatPrice(priceWithGst(subtotal))}</span>
                   </div>
                   <p className="mt-1 text-xs text-ink/50">25-point checked · COD booking ₹890 delivery advance alag, or pay in full with free delivery. 7 free accessories included.</p>
