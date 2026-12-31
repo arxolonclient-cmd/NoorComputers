@@ -122,6 +122,7 @@ export function Home() {
       { kind: "student", eyebrow: "For students", head: "Study, submit,\nand still have time", sub: `Study laptops from ${lowest}`, btn: "Student laptops", to: "/shop?use=student" },
       { kind: "checks", eyebrow: "Before it reaches you", head: "25 checks on\nevery laptop", sub: "1-year warranty on all hardware parts", btn: "See checked laptops", to: "/shop" },
       { kind: "office", eyebrow: "For office work", head: "Business laptops,\nready for your desk", sub: `Office laptops from ${lowest}`, btn: "Office laptops", to: "/shop?use=office" },
+      { kind: "rental", eyebrow: "Corporate rental", head: "Laptops & desktops\non rent", sub: "For corporate companies · Minimum 5 laptops / PCs · Laptop ₹1,150 + GST · PC ₹850 + GST · Sales, service & rental", btn: "Corporate rental", to: "/rental" },
       { kind: "cod", eyebrow: "Cash on delivery", head: `Book for ${formatPrice(codFee)}\nPay the rest at home`, sub: "Delivered in 6 to 7 days", btn: "Book your laptop", to: "/shop" },
       { kind: "code", eyebrow: "For code and design", head: "Your work,\nfrom any corner", sub: "Strong laptops for coding and daily work", btn: "Coding laptops", to: "/shop?use=coding" },
     ];
