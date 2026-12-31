@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Briefcase,
@@ -25,6 +25,7 @@ import { useToast } from "../store/toast";
 import { useWishlist } from "../store/wishlist";
 import { getSettings, isAdminUnlocked, listProducts, unlockAdmin } from "../api/store";
 import { formatPrice, salePriceOf } from "../lib/format";
+import { getOfferInfo, offerShortLine } from "../lib/offers";
 
 const DEFAULT_TICKER = [
   "Quality-checked laptops in Kurla, Mumbai",
@@ -68,7 +69,6 @@ export function Header() {
   const setTrackOpen = useUI((s) => s.setTrackOpen);
   const pushToast = useToast((s) => s.push);
 
-  const [tick, setTick] = useState(0);
   const [query, setQuery] = useState("");
   const [searchFocus, setSearchFocus] = useState(false);
 
@@ -81,17 +81,15 @@ export function Header() {
     .split("|")
     .map((m) => m.trim())
     .filter(Boolean);
-  const ticker = tickerMessages.length > 0 ? tickerMessages : DEFAULT_TICKER;
+  const offer = getOfferInfo();
+  const baseTicker = tickerMessages.length > 0 ? tickerMessages : DEFAULT_TICKER;
+  const ticker = offer.enabled
+    ? [
+        offerShortLine(offer),
+        ...baseTicker,
+      ]
+    : baseTicker;
 
-  useEffect(() => {
-    if (ticker.length < 2) return;
-    const t = window.setInterval(
-      () => setTick((v) => (v + 1) % ticker.length),
-      4000
-    );
-    return () => window.clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ticker.length]);
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -140,7 +138,7 @@ export function Header() {
     <>
       <header className="relative z-40 bg-white shadow-[0_1px_0_rgba(8,33,74,0.08)]">
         {/* Navy announcement ticker — snow falls only inside this strip */}
-        <div className="nc-ticker-strip relative flex h-9 items-center justify-center overflow-hidden bg-ink px-4">
+        <div className="nc-ticker-strip relative flex h-9 items-center overflow-hidden bg-ink">
           <span className="nc-ticker-snow" aria-hidden="true">
             {TICKER_SNOW.map((flake, i) => (
               <span
@@ -160,12 +158,22 @@ export function Header() {
               />
             ))}
           </span>
-          <p
-            key={tick}
-            className="nc-ticker-msg relative z-10 truncate text-center text-[12px] font-semibold text-white [text-shadow:0_1px_3px_rgba(3,24,53,0.9)]"
-          >
-            {ticker[tick % ticker.length]}
-          </p>
+          {/* Continuous horizontal marquee (sample style); snow stays in strip */}
+          <div className="nc-marquee relative z-10 flex whitespace-nowrap" aria-label={ticker.join(". ")}>
+            {[0, 1].map((copy) => (
+              <span key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
+                {ticker.map((msg, i) => (
+                  <span
+                    key={i}
+                    className="flex items-center text-[12px] font-semibold text-white [text-shadow:0_1px_3px_rgba(3,24,53,0.9)]"
+                  >
+                    <span className="px-5">{msg}</span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* Main row */}

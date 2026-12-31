@@ -6,6 +6,7 @@ import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useUI } from "../store/ui";
 import { useCompare, useWishlist } from "../store/wishlist";
+import { getOfferInfo } from "../lib/offers";
 
 interface ProductCardProps {
   product: Product;
@@ -36,6 +37,7 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
     product.compareAtPrice > price;
   const wished = wishIds.includes(product.id);
   const compared = compareIds.includes(product.id);
+  const offer = getOfferInfo();
   const specLine = [product.specs.cpu, product.specs.ram, product.specs.storage]
     .filter(Boolean)
     .join(" · ");
@@ -105,6 +107,13 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
         {product.specs.warranty && (
           <p className="mt-1 text-[12px] text-ink/55">{product.specs.warranty}</p>
         )}
+        {(offer.enabled || offer.accessoriesEnabled) && (
+          <p className="mt-1.5 text-[12px] font-bold leading-snug text-accent-dark">
+            {offer.enabled && <>{offer.style === 3 ? `${offer.percent}% OFF offer` : offer.style === 2 ? `${offer.discountText} off offer` : `${offer.discountText} off on Instagram follow`}</>}
+            {offer.enabled && offer.accessoriesEnabled && " · "}
+            {offer.accessoriesEnabled && <>+ {offer.accessories.length} free accessories</>}
+          </p>
+        )}
 
         <div className="mt-auto pt-2">
           {showOld && (
@@ -122,7 +131,7 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
               type="button"
               onClick={buyNow}
               disabled={outOfStock}
-              className="h-12 flex-1 rounded-xl bg-accent text-[16px] font-bold text-white transition hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-[52px] flex-1 rounded-xl bg-accent text-[16.5px] font-extrabold transition hover:bg-accent-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               {outOfStock ? "Out of stock" : "Buy now"}
             </button>
@@ -131,7 +140,7 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
               onClick={addToCart}
               disabled={outOfStock}
               aria-label={`Add ${product.name} to cart`}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-white text-ink transition hover:border-ink/50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-xl border-2 border-ink/20 bg-white text-ink transition hover:border-ink/50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingCart size={20} />
             </button>

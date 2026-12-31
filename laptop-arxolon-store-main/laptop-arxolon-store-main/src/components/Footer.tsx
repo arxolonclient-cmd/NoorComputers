@@ -27,10 +27,54 @@ const HELP_LINKS: Array<[string, string]> = [
   ["Contact us", "/contact"],
 ];
 
+
+/** Animated trees scene above the footer — green trees like the sample. */
+function TreesScene() {
+  const tree = (x: number, h: number, tone: string, delay: string, key: string) => (
+    <g key={key} className="nc-tree-sway" style={{ animationDelay: delay }}>
+      <rect x={x - 3} y={150 - h * 0.28} width="6" height={h * 0.3} rx="2" fill="#5b3a1e" />
+      <path d={`M ${x} ${150 - h} L ${x + h * 0.34} ${150 - h * 0.42} L ${x - h * 0.34} ${150 - h * 0.42} Z`} fill={tone} />
+      <path d={`M ${x} ${150 - h * 0.82} L ${x + h * 0.42} ${150 - h * 0.2} L ${x - h * 0.42} ${150 - h * 0.2} Z`} fill={tone} opacity="0.88" />
+    </g>
+  );
+  return (
+    <div className="bg-[#F6F7FA]" aria-hidden>
+      <svg className="nc-trees" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMax slice" role="presentation">
+        <circle className="nc-sun-pulse" cx="1055" cy="42" r="26" fill="#FDA739" />
+        <g className="nc-cloud-drift" fill="#ffffff" opacity="0.9">
+          <ellipse cx="180" cy="38" rx="52" ry="15" />
+          <ellipse cx="215" cy="28" rx="36" ry="13" />
+          <ellipse cx="760" cy="30" rx="44" ry="12" />
+          <ellipse cx="790" cy="22" rx="28" ry="10" />
+        </g>
+        <g className="nc-bird" stroke="#08214A" strokeWidth="2.4" fill="none" strokeLinecap="round" opacity="0.65">
+          <path d="M 430 44 q 7 -7 14 0 q 7 -7 14 0" />
+          <path d="M 478 60 q 6 -6 12 0 q 6 -6 12 0" />
+        </g>
+        <path d="M0 160 L0 128 Q 260 96 520 122 T 1200 118 L1200 160 Z" fill="#2e7d32" opacity="0.18" />
+        <path d="M0 160 L0 140 Q 320 114 640 134 T 1200 132 L1200 160 Z" fill="#1b5e20" />
+        {tree(70, 92, "#1b5e20", "0s", "t1")}
+        {tree(150, 66, "#43a047", "0.5s", "t2")}
+        {tree(240, 104, "#2e7d32", "1s", "t3")}
+        {tree(345, 58, "#66bb6a", "0.3s", "t4")}
+        {tree(455, 84, "#388e3c", "0.8s", "t5")}
+        {tree(565, 62, "#81c784", "1.2s", "t6")}
+        {tree(675, 98, "#1b5e20", "0.2s", "t7")}
+        {tree(785, 56, "#43a047", "0.7s", "t8")}
+        {tree(890, 88, "#2e7d32", "1.1s", "t9")}
+        {tree(995, 64, "#66bb6a", "0.4s", "t10")}
+        {tree(1105, 100, "#14532d", "0.9s", "t11")}
+      </svg>
+    </div>
+  );
+}
+
 export function Footer() {
   const settings = getSettings();
   const year = new Date().getFullYear();
   return (
+    <>
+    <TreesScene />
     <footer className="bg-ink text-white/75">
       <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-10 sm:px-6 md:pb-10 lg:px-8">
         <div className="grid gap-9 md:grid-cols-2 lg:grid-cols-12">
@@ -131,6 +175,7 @@ export function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }
 
