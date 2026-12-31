@@ -124,8 +124,7 @@ function Girl({ top, sleeve, glasses=false, headphones=false, blazer=false, lapt
     <path d="M160 60 Q156 150 162 240 M280 60 Q284 150 278 240" stroke={hairL} strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.7}/>
     {/* neck + ears + face */}
     <path d="M206 132 h28 v34 q-14 10 -28 0Z" fill={skinD}/>
-    <ellipse cx={176} cy={98} rx={9} ry={13} fill={skin}/>
-    <ellipse cx={264} cy={98} rx={9} ry={13} fill={skin}/>
+    {/* ears hidden under hair, sample style — no sticking-out ears */}
     <ellipse cx={220} cy={94} rx={45} ry={54} fill={skin}/>
     {/* centre-part hair framing face */}
     <path d="M220 38 Q176 40 172 96 Q186 58 220 52 Q254 58 268 96 Q264 40 220 38Z" fill={hair}/>

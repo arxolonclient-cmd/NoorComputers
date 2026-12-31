@@ -38,7 +38,7 @@ export function ProductCard({ product, openDrawerOnAdd = false }: ProductCardPro
   const wished = wishIds.includes(product.id);
   const compared = compareIds.includes(product.id);
   const offer = getOfferInfo();
-  const specLine = [product.specs.cpu, product.specs.ram, product.specs.storage]
+  const specLine = [product.specs.cpu, product.specs.ram, product.specs.storage, product.specs.display?.match(/[\d.]+-inch/)?.[0]]
     .filter(Boolean)
     .join(" · ");
 
