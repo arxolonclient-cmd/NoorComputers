@@ -1,212 +1,334 @@
 /**
  * Flat vector hero illustrations (own artwork, Noor navy/light-orange),
- * in the sample's illustration style — no photos in the hero.
+ * matching the sample hero composition: illustration fills the right side,
+ * people at desks, gift box, check laptop, route, coder — no photos.
  */
 export type HeroArtKind = "gift" | "student" | "checks" | "office" | "cod" | "code";
 
 const NAVY = "#08214A";
+const INK = "#0B1B33";
 const ORANGE = "#FDA739";
 const ORANGE_D = "#FB9D22";
 const CREAM = "#FFF3DF";
 const SKY = "#BFD9F2";
+const PALE = "#DCEAF8";
 const WHITE = "#FFFFFF";
+const SILVER = "#C9D4E2";
+const SILVER_D = "#9FB2C8";
 
-function Sparkles() {
+function Firework({ x, y, c, s = 1 }: { x: number; y: number; c: string; s?: number }) {
+  const rays = [0, 45, 90, 135, 180, 225, 270, 315];
   return (
-    <g className="nc-hero-sparkles" fill={ORANGE}>
-      <path d="M52 44l3.5 9 9 3.5-9 3.5L52 69l-3.5-9-9-3.5 9-3.5z" />
-      <path d="M352 36l3 7.5 7.5 3-7.5 3-3 7.5-3-7.5-7.5-3 7.5-3z" />
-      <circle cx="330" cy="96" r="4" />
-      <circle cx="66" cy="112" r="4" />
-      <circle cx="382" cy="150" r="3" />
-      <circle cx="30" cy="180" r="3" />
+    <g stroke={c} strokeWidth={3.4} strokeLinecap="round" className="nc-hero-sparkles">
+      {rays.map((a) => {
+        const r = (a * Math.PI) / 180;
+        return (
+          <line key={a} x1={x + Math.cos(r) * 9 * s} y1={y + Math.sin(r) * 9 * s}
+            x2={x + Math.cos(r) * 22 * s} y2={y + Math.sin(r) * 22 * s} />
+        );
+      })}
+      <circle cx={x} cy={y} r={3.4 * s} fill={c} stroke="none" />
     </g>
   );
 }
 
-function Laptop({ x, y, w, screen }: { x: number; y: number; w: number; screen: React.ReactNode }) {
-  const h = w * 0.62;
+function Sparkle({ x, y, s = 1, c = ORANGE }: { x: number; y: number; s?: number; c?: string }) {
+  return (
+    <path className="nc-hero-sparkles" fill={c}
+      d={`M${x} ${y - 13 * s} L${x + 3.6 * s} ${y - 3.6 * s} L${x + 13 * s} ${y} L${x + 3.6 * s} ${y + 3.6 * s} L${x} ${y + 13 * s} L${x - 3.6 * s} ${y + 3.6 * s} L${x - 13 * s} ${y} L${x - 3.6 * s} ${y - 3.6 * s} Z`} />
+  );
+}
+
+/** Silver laptop, front facing. screen = inner content coordinates. */
+function Laptop({ x, y, w, dark = false, children }: {
+  x: number; y: number; w: number; dark?: boolean; children?: React.ReactNode;
+}) {
+  const h = w * 0.64;
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={10} fill={NAVY} />
-      <rect x={x + 8} y={y + 8} width={w - 16} height={h - 16} rx={6} fill={WHITE} />
-      {screen}
-      <path d={`M${x - 14} ${y + h + 12} L${x + w + 14} ${y + h + 12} L${x + w - 6} ${y + h} L${x + 6} ${y + h} Z`} fill={SKY} />
+      <rect x={x} y={y} width={w} height={h} rx={11} fill={SILVER_D} />
+      <rect x={x + 7} y={y + 7} width={w - 14} height={h - 14} rx={7} fill={dark ? INK : WHITE} />
+      {children}
+      <path d={`M${x - 16} ${y + h + 13} L${x + w + 16} ${y + h + 13} L${x + w - 4} ${y + h} L${x + 4} ${y + h} Z`} fill={SILVER} />
+      <rect x={x + w / 2 - 22} y={y + h + 3} width={44} height={5} rx={2.5} fill={SILVER_D} />
     </g>
   );
 }
 
-function Person({ x, y, skin, hair, top, longHair = false }: {
-  x: number; y: number; skin: string; hair: string; top: string; longHair?: boolean;
+function Face({ x, y, skin, hair, glasses = false }: {
+  x: number; y: number; skin: string; hair: string; glasses?: boolean;
 }) {
   return (
     <g>
-      {longHair && <rect x={x - 24} y={y - 6} width={48} height={86} rx={22} fill={hair} />}
-      <circle cx={x} cy={y + 16} r={21} fill={skin} />
-      <path d={`M${x - 21} ${y + 14} a21 21 0 0 1 42 0 l0 -6 a21 15 0 0 0 -42 0 z`} fill={hair} />
-      <path d={`M${x - 30} ${y + 104} q0 -58 30 -58 q30 0 30 58 z`} fill={top} />
+      <circle cx={x} cy={y} r={27} fill={skin} />
+      <path d={`M${x - 27} ${y - 4} a27 27 0 0 1 54 0 l0 -8 a27 19 0 0 0 -54 0 z`} fill={hair} />
+      <circle cx={x - 10} cy={y + 3} r={2.8} fill={INK} />
+      <circle cx={x + 10} cy={y + 3} r={2.8} fill={INK} />
+      <path d={`M${x - 8} ${y + 13} q8 7 16 0`} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+      <circle cx={x - 17} cy={y + 11} r={5} fill={ORANGE} opacity={0.45} />
+      <circle cx={x + 17} cy={y + 11} r={5} fill={ORANGE} opacity={0.45} />
+      {glasses && (
+        <g fill="none" stroke={INK} strokeWidth={3.2}>
+          <circle cx={x - 11} cy={y + 3} r={10.5} />
+          <circle cx={x + 11} cy={y + 3} r={10.5} />
+          <path d={`M${x - 1} ${y + 1} h2 M${x - 21} ${y} l-7 -3 M${x + 21} ${y} l7 -3`} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function TickBadge({ x, y, r = 24 }: { x: number; y: number; r?: number }) {
+  return (
+    <g className="nc-hero-bob">
+      <circle cx={x} cy={y} r={r} fill={WHITE} />
+      <path d={`M${x - r * 0.45} ${y} l${r * 0.32} ${r * 0.34} l${r * 0.62} -${r * 0.68}`}
+        fill="none" stroke={ORANGE_D} strokeWidth={r * 0.24} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+function Desk({ x, y, w }: { x: number; y: number; w: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={15} rx={7} fill={INK} />
+      <rect x={x + 22} y={y + 15} width={13} height={42} fill={INK} opacity={0.85} />
+      <rect x={x + w - 35} y={y + 15} width={13} height={42} fill={INK} opacity={0.85} />
+    </g>
+  );
+}
+
+function Books({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={62} height={15} rx={4} fill={SKY} />
+      <rect x={x + 6} y={y - 15} width={54} height={15} rx={4} fill={ORANGE} />
+      <rect x={x + 12} y={y - 30} width={46} height={15} rx={4} fill={WHITE} />
+      <rect x={x + 18} y={y - 25} width={26} height={5} rx={2.5} fill={SKY} />
     </g>
   );
 }
 
 export function HeroArt({ kind }: { kind: HeroArtKind }) {
   return (
-    <svg viewBox="0 0 420 300" className="h-auto w-full" role="img" aria-hidden="true">
-      <circle cx="210" cy="150" r="128" fill={WHITE} opacity="0.14" />
-      <circle cx="210" cy="150" r="98" fill={WHITE} opacity="0.10" />
-      <Sparkles />
-
+    <svg viewBox="0 0 440 310" className="h-auto w-full" role="img" aria-hidden="true">
       {kind === "gift" && (
         <g>
-          <path d="M150 96 L270 96 L316 236 L104 236 Z" fill={ORANGE} opacity="0.28" className="nc-hero-cone" />
+          <Firework x={52} y={52} c={WHITE} />
+          <Firework x={388} y={44} c={ORANGE} s={0.85} />
+          <Firework x={366} y={132} c={WHITE} s={0.6} />
+          <Sparkle x={92} y={122} />
+          <Sparkle x={348} y={196} s={0.8} c={WHITE} />
+          {/* light cone */}
+          <path d="M168 108 L272 108 L330 252 L110 252 Z" fill={CREAM} opacity={0.3} className="nc-hero-cone" />
+          {/* rising laptop */}
           <g className="nc-hero-rise">
-            <Laptop x={138} y={62} w={144} screen={
-              <>
-                <rect x="150" y="74" width="120" height="72" rx="6" fill={CREAM} />
-                <text x="210" y="112" textAnchor="middle" fontSize="30" fontWeight="800" fill={NAVY}>−₹1,000</text>
-                <text x="210" y="134" textAnchor="middle" fontSize="12" fontWeight="700" fill={ORANGE_D}>NEW YEAR GIFT</text>
-              </>
-            } />
+            <Laptop x={142} y={38} w={156} dark>
+              <text x={220} y={102} textAnchor="middle" fontSize={31} fontWeight={800} fill={ORANGE}>−₹1,000</text>
+              <text x={220} y={126} textAnchor="middle" fontSize={12.5} fontWeight={700} letterSpacing={2} fill={WHITE}>NEW YEAR GIFT</text>
+            </Laptop>
           </g>
+          {/* leaning lid with bow */}
+          <g transform="rotate(-24 92 214)">
+            <rect x={28} y={196} width={132} height={34} rx={9} fill={ORANGE_D} />
+            <rect x={84} y={196} width={20} height={34} fill={WHITE} />
+          </g>
+          <g fill={WHITE}>
+            <ellipse cx={66} cy={178} rx={21} ry={12} transform="rotate(-28 66 178)" />
+            <ellipse cx={104} cy={178} rx={21} ry={12} transform="rotate(28 104 178)" />
+            <circle cx={85} cy={182} r={8} fill={CREAM} />
+          </g>
+          {/* open box */}
           <g className="nc-hero-bob">
-            <rect x="118" y="196" width="184" height="74" rx="10" fill={ORANGE} />
-            <rect x="118" y="196" width="184" height="20" rx="10" fill={ORANGE_D} />
-            <rect x="198" y="196" width="24" height="74" fill={NAVY} />
-            <path d="M210 196 c-34 -30 -62 -6 -44 10 c14 12 36 -2 44 -10 c8 8 30 22 44 10 c18 -16 -10 -40 -44 -10z" fill={NAVY} />
+            <path d="M126 208 L314 208 L300 292 L140 292 Z" fill={ORANGE} />
+            <path d="M126 208 L314 208 L308 238 L132 238 Z" fill={ORANGE_D} />
+            <rect x={208} y={208} width={24} height={84} fill={WHITE} />
+            <ellipse cx={220} cy={208} rx={94} ry={13} fill={CREAM} />
+            <ellipse cx={220} cy={208} rx={76} ry={9} fill={NAVY} opacity={0.22} />
           </g>
           <g fill={ORANGE}>
-            <circle cx="96" cy="150" r="5" /><circle cx="326" cy="138" r="5" />
-            <rect x="84" y="196" width="10" height="4" rx="2" transform="rotate(30 89 198)" />
-            <rect x="326" y="200" width="10" height="4" rx="2" transform="rotate(-30 331 202)" />
+            <circle cx={104} cy={262} r={5} /><circle cx={340} cy={258} r={5} />
+            <rect x={84} y={286} width={12} height={5} rx={2.5} transform="rotate(28 90 288)" />
+            <rect x={344} y={284} width={12} height={5} rx={2.5} transform="rotate(-28 350 286)" />
           </g>
         </g>
       )}
 
       {kind === "student" && (
         <g>
-          <circle cx="210" cy="86" r="52" fill={CREAM} opacity="0.9" />
-          <Person x={150} y={66} skin="#C68642" hair="#2B2118" top={ORANGE} longHair />
-          <rect x="86" y="196" width="248" height="14" rx="7" fill={NAVY} />
-          <Laptop x={196} y={118} w={128} screen={
-            <>
-              <rect x="208" y="130" width="70" height="10" rx="5" fill={SKY} />
-              <rect x="208" y="148" width="96" height="10" rx="5" fill={CREAM} />
-              <rect x="208" y="166" width="52" height="10" rx="5" fill={ORANGE} />
-            </>
-          } />
+          <circle cx={212} cy={128} r={112} fill={PALE} opacity={0.32} />
+          {/* long hair behind */}
+          <rect x={128} y={52} width={76} height={140} rx={36} fill="#3A2718" />
+          <Face x={166} y={88} skin="#C68642" hair="#3A2718" glasses />
+          {/* torso + arms to laptop */}
+          <path d="M118 238 q2 -88 48 -88 q46 0 48 88 z" fill={ORANGE} />
+          <path d="M196 182 q44 18 62 44" fill="none" stroke="#C68642" strokeWidth={17} strokeLinecap="round" />
+          <path d="M140 188 q-16 26 -12 44" fill="none" stroke="#C68642" strokeWidth={16} strokeLinecap="round" />
+          <Desk x={52} y={238} w={336} />
+          <Books x={62} y={222} />
+          <Laptop x={212} y={146} w={138}>
+            <rect x={230} y={164} width={76} height={11} rx={5.5} fill={SKY} />
+            <rect x={230} y={186} width={100} height={11} rx={5.5} fill={CREAM} />
+            <rect x={230} y={208} width={56} height={11} rx={5.5} fill={ORANGE} />
+          </Laptop>
+          {/* mug */}
           <g>
-            <rect x="96" y="168" width="52" height="12" rx="3" fill={SKY} />
-            <rect x="102" y="154" width="46" height="12" rx="3" fill={ORANGE} />
-            <rect x="108" y="140" width="40" height="12" rx="3" fill={WHITE} />
+            <rect x={368} y={204} width={30} height={34} rx={6} fill={WHITE} />
+            <path d="M398 212 q19 5 0 19" fill="none" stroke={WHITE} strokeWidth={6} />
+            <path d="M377 190 q5 -9 0 -17 M389 190 q5 -9 0 -17" stroke={SKY} strokeWidth={4.5} fill="none" strokeLinecap="round" className="nc-hero-steam" />
           </g>
-          <g>
-            <rect x="336" y="168" width="26" height="28" rx="5" fill={WHITE} />
-            <path d="M362 174 q16 4 0 16" fill="none" stroke={WHITE} strokeWidth="5" />
-            <path d="M344 156 q4 -8 0 -14 M354 156 q4 -8 0 -14" stroke={SKY} strokeWidth="4" fill="none" strokeLinecap="round" className="nc-hero-steam" />
+          {/* badges: chat card + tick */}
+          <g className="nc-hero-bob">
+            <rect x={30} y={52} width={66} height={50} rx={13} fill={INK} />
+            <rect x={44} y={67} width={38} height={8} rx={4} fill={ORANGE} />
+            <rect x={44} y={82} width={26} height={8} rx={4} fill={SKY} />
           </g>
-          <g fontSize="12" fontWeight="800">
-            <rect x="52" y="58" width="74" height="26" rx="13" fill={WHITE} />
-            <text x="89" y="75" textAnchor="middle" fill={NAVY}>STUDY</text>
-            <rect x="300" y="52" width="82" height="26" rx="13" fill={ORANGE} />
-            <text x="341" y="69" textAnchor="middle" fill={NAVY}>25 CHECKS</text>
-          </g>
+          <TickBadge x={372} y={66} />
+          <Sparkle x={322} y={34} s={0.8} />
         </g>
       )}
 
       {kind === "checks" && (
         <g>
-          <Laptop x={96} y={52} w={228} screen={
-            <>
-              {[0, 1, 2, 3].map((i) => (
-                <g key={i}>
-                  <circle cx="128" cy={86 + i * 30} r="10" fill={ORANGE} />
-                  <path d={`M123 ${86 + i * 30} l4 4 l7 -8`} stroke={NAVY} strokeWidth="3" fill="none" strokeLinecap="round" />
-                  <rect x="148" y={80 + i * 30} width={120 - i * 14} height="11" rx="5.5" fill={i % 2 ? CREAM : SKY} />
-                </g>
-              ))}
-              <rect x="108" y="66" width="204" height="8" rx="4" fill={ORANGE} opacity="0.85" className="nc-hero-scan" />
-            </>
-          } />
+          <Sparkle x={48} y={60} />
+          <Sparkle x={396} y={84} s={0.85} c={WHITE} />
+          <Laptop x={86} y={34} w={268} dark>
+            {["Screen", "Keyboard", "Battery", "Ports"].map((label, i) => (
+              <g key={label}>
+                <circle cx={132} cy={76 + i * 38} r={13} fill={ORANGE} />
+                <path d={`M126 ${76 + i * 38} l5 5 l9 -10`} stroke={NAVY} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <text x={158} y={83 + i * 38} fontSize={20} fontWeight={700} fill={WHITE}>{label}</text>
+                <rect x={268} y={69 + i * 38} width={58 - i * 8} height={11} rx={5.5} fill={SKY} opacity={0.75} />
+              </g>
+            ))}
+            <rect x={98} y={48} width={244} height={9} rx={4.5} fill={ORANGE} opacity={0.9} className="nc-hero-scan" />
+          </Laptop>
           <g className="nc-hero-bob">
-            <circle cx="330" cy="196" r="42" fill={ORANGE} />
-            <text x="330" y="196" textAnchor="middle" fontSize="34" fontWeight="800" fill={NAVY}>25</text>
-            <text x="330" y="218" textAnchor="middle" fontSize="12" fontWeight="800" fill={NAVY}>CHECKS</text>
+            <circle cx={372} cy={238} r={44} fill={ORANGE} />
+            <text x={372} y={240} textAnchor="middle" fontSize={36} fontWeight={800} fill={NAVY}>25</text>
+            <text x={372} y={262} textAnchor="middle" fontSize={12.5} fontWeight={800} letterSpacing={1.5} fill={NAVY}>CHECKS</text>
           </g>
-          <g className="nc-hero-bob" style={{ animationDelay: "0.7s" }}>
-            <circle cx="84" cy="216" r="30" fill={WHITE} />
-            <path d="M70 216 l10 10 l20 -22" stroke={NAVY} strokeWidth="7" fill="none" strokeLinecap="round" fillOpacity="0" />
-          </g>
+          <TickBadge x={66} y={244} r={30} />
         </g>
       )}
 
       {kind === "office" && (
         <g>
-          <rect x="52" y="44" width="110" height="76" rx="10" fill={WHITE} opacity="0.92" />
-          <rect x="66" y="58" width="58" height="10" rx="5" fill={SKY} />
-          <rect x="66" y="76" width="82" height="10" rx="5" fill={CREAM} />
-          <rect x="66" y="94" width="44" height="10" rx="5" fill={ORANGE} />
-          <Person x={300} y={62} skin="#8D5524" hair="#1D150E" top={SKY} longHair />
-          <rect x="76" y="206" width="272" height="14" rx="7" fill={NAVY} />
-          <Laptop x={112} y={122} w={140} screen={
-            <>
-              <rect x="126" y="136" width="18" height="42" rx="4" fill={SKY} />
-              <rect x="152" y="122" width="18" height="56" rx="4" fill={ORANGE} />
-              <rect x="178" y="146" width="18" height="32" rx="4" fill={NAVY} opacity="0.75" />
-              <rect x="204" y="132" width="18" height="46" rx="4" fill={CREAM} />
-            </>
-          } />
+          {/* office window */}
           <g>
-            <rect x="330" y="172" width="30" height="34" rx="6" fill={ORANGE} />
-            <path d="M360 180 q18 5 0 18" fill="none" stroke={ORANGE} strokeWidth="5" />
+            <rect x={238} y={26} width={168} height={150} rx={16} fill={PALE} opacity={0.5} />
+            <path d="M322 26 v150 M238 101 h168" stroke={WHITE} strokeWidth={7} opacity={0.75} />
+            <circle cx={364} cy={62} r={17} fill={ORANGE} opacity={0.9} />
           </g>
-          <rect x="52" y="150" width="86" height="26" rx="13" fill={WHITE} />
-          <text x="95" y="167" textAnchor="middle" fontSize="12" fontWeight="800" fill={NAVY}>OFFICE</text>
+          <rect x={96} y={50} width={74} height={138} rx={36} fill="#241A12" />
+          <Face x={133} y={86} skin="#8D5524" hair="#241A12" />
+          {/* blazer torso */}
+          <path d="M84 240 q2 -90 49 -90 q47 0 49 90 z" fill={NAVY} />
+          <path d="M118 152 L133 196 L148 152 L140 150 L133 166 L126 150 Z" fill={WHITE} />
+          <path d="M164 184 q42 16 58 42" fill="none" stroke="#8D5524" strokeWidth={16} strokeLinecap="round" />
+          <Desk x={40} y={240} w={360} />
+          <Books x={48} y={224} />
+          <Laptop x={196} y={148} w={140}>
+            <rect x={216} y={190} width={19} height={34} rx={4} fill={SKY} />
+            <rect x={244} y={172} width={19} height={52} rx={4} fill={ORANGE} />
+            <rect x={272} y={198} width={19} height={26} rx={4} fill={NAVY} opacity={0.7} />
+            <rect x={300} y={182} width={19} height={42} rx={4} fill={CREAM} />
+          </Laptop>
+          {/* plant */}
+          <g>
+            <path d="M372 240 l6 -34 h34 l6 34 z" fill={ORANGE_D} />
+            <path d="M395 206 q-26 -8 -30 -38 q26 4 30 38 M395 206 q2 -34 24 -46 q6 28 -24 46 M395 206 q-4 -30 -22 -40" fill="none" stroke="#3E9B6B" strokeWidth={9} strokeLinecap="round" />
+          </g>
+          {/* badges: chart + envelope tick */}
+          <g className="nc-hero-bob">
+            <rect x={26} y={44} width={60} height={56} rx={14} fill={INK} />
+            <rect x={40} y={72} width={9} height={16} rx={3} fill={SKY} />
+            <rect x={53} y={62} width={9} height={26} rx={3} fill={ORANGE} />
+            <rect x={66} y={54} width={9} height={34} rx={3} fill={WHITE} />
+          </g>
+          <g className="nc-hero-bob" style={{ animationDelay: "0.7s" }}>
+            <rect x={356} y={196} width={0} height={0} fill="none" />
+            <circle cx={404} cy={150} r={25} fill={WHITE} />
+            <rect x={389} y={140} width={30} height={20} rx={4} fill="none" stroke={NAVY} strokeWidth={3.4} />
+            <path d="M390 142 l14 10 l14 -10" fill="none" stroke={ORANGE_D} strokeWidth={3.4} strokeLinecap="round" />
+          </g>
         </g>
       )}
 
       {kind === "cod" && (
         <g>
-          <path d="M44 236 C130 170 190 252 268 190 C316 152 348 168 384 128" fill="none" stroke={WHITE} strokeWidth="7" strokeDasharray="2 16" strokeLinecap="round" className="nc-hero-route" />
+          <Sparkle x={70} y={56} s={0.85} />
+          <Sparkle x={382} y={52} s={0.75} c={WHITE} />
+          {/* wavy route */}
+          <path d="M66 232 C140 160 196 258 272 188 C322 142 356 160 392 118"
+            fill="none" stroke={ORANGE} strokeWidth={7} strokeLinecap="round" className="nc-hero-route" />
+          {/* shop house left */}
           <g>
-            <path d="M52 150 L96 112 L140 150 Z" fill={ORANGE} />
-            <rect x="64" y="148" width="64" height="56" rx="6" fill={WHITE} />
-            <rect x="86" y="168" width="20" height="36" rx="4" fill={NAVY} />
+            <path d="M36 168 L88 122 L140 168 Z" fill={ORANGE} />
+            <rect x={50} y={166} width={76} height={66} rx={7} fill={WHITE} />
+            <rect x={76} y={190} width={24} height={42} rx={5} fill={NAVY} />
+            <rect x={58} y={178} width={16} height={16} rx={3} fill={SKY} />
+            <rect x={104} y={178} width={16} height={16} rx={3} fill={SKY} />
+            <text x={88} y={258} textAnchor="middle" fontSize={15} fontWeight={700} fill={WHITE}>Noor shop</text>
           </g>
+          {/* home right */}
           <g>
-            <path d="M292 116 L330 84 L368 116 Z" fill={SKY} />
-            <rect x="302" y="114" width="56" height="48" rx="6" fill={CREAM} />
-            <rect x="320" y="130" width="20" height="32" rx="4" fill={ORANGE_D} />
+            <path d="M322 132 L366 94 L410 132 Z" fill={SKY} />
+            <rect x={334} y={130} width={64} height={56} rx={7} fill={CREAM} />
+            <rect x={355} y={150} width={22} height={36} rx={5} fill={ORANGE_D} />
+            <text x={366} y={212} textAnchor="middle" fontSize={15} fontWeight={700} fill={WHITE}>Your door</text>
           </g>
+          {/* parcel on route */}
           <g className="nc-hero-bob">
-            <rect x="158" y="120" width="104" height="66" rx="12" fill={ORANGE} />
-            <rect x="158" y="120" width="104" height="18" rx="9" fill={ORANGE_D} />
-            <rect x="200" y="120" width="20" height="66" fill={NAVY} />
-            <text x="210" y="166" textAnchor="middle" fontSize="15" fontWeight="800" fill={WHITE}>₹890</text>
+            <rect x={178} y={118} width={92} height={72} rx={12} fill={ORANGE} />
+            <rect x={178} y={118} width={92} height={20} rx={10} fill={ORANGE_D} />
+            <rect x={214} y={118} width={20} height={72} fill={WHITE} />
+            <text x={224} y={172} textAnchor="middle" fontSize={19} fontWeight={800} fill={NAVY}>₹890</text>
           </g>
-          <circle cx="384" cy="128" r="10" fill={ORANGE} stroke={WHITE} strokeWidth="4" />
-          <rect x="128" y="226" width="164" height="30" rx="15" fill={WHITE} />
-          <text x="210" y="246" textAnchor="middle" fontSize="13" fontWeight="800" fill={NAVY}>PAY REST AT HOME</text>
+          <circle cx={392} cy={118} r={11} fill={ORANGE} stroke={WHITE} strokeWidth={4} />
+          <rect x={138} y={258} width={186} height={34} rx={17} fill={WHITE} />
+          <text x={231} y={280} textAnchor="middle" fontSize={14.5} fontWeight={800} fill={NAVY}>PAY THE REST AT HOME</text>
         </g>
       )}
 
       {kind === "code" && (
         <g>
-          <Person x={128} y={70} skin="#E0AC69" hair="#241A12" top={WHITE} />
-          <path d="M104 84 a26 26 0 0 1 48 0" fill="none" stroke={ORANGE} strokeWidth="9" strokeLinecap="round" />
-          <rect x="96" y="80" width="16" height="30" rx="8" fill={ORANGE} />
-          <rect x="144" y="80" width="16" height="30" rx="8" fill={ORANGE} />
-          <rect x="64" y="206" width="292" height="14" rx="7" fill={NAVY} />
-          <Laptop x={188} y={104} w={156} screen={
-            <>
-              <text x="206" y="140" fontSize="17" fontWeight="800" fill={NAVY}>{"</>"}</text>
-              <rect x="244" y="128" width="72" height="10" rx="5" fill={SKY} />
-              <rect x="216" y="150" width="96" height="10" rx="5" fill={CREAM} />
-              <rect x="216" y="170" width="58" height="10" rx="5" fill={ORANGE} />
-              <rect x="282" y="168" width="9" height="14" fill={NAVY} className="nc-hero-cursor" />
-            </>
-          } />
-          <rect x="286" y="52" width="92" height="26" rx="13" fill={ORANGE} />
-          <text x="332" y="69" textAnchor="middle" fontSize="12" fontWeight="800" fill={NAVY}>CODING</text>
+          {/* arch backdrop */}
+          <path d="M104 292 L104 150 a116 116 0 0 1 232 0 L336 292 Z" fill={INK} opacity={0.55} />
+          <path d="M128 292 L128 162 a92 92 0 0 1 184 0 L312 292 Z" fill={SKY} opacity={0.28} />
+          {/* cushion */}
+          <ellipse cx={220} cy={272} rx={118} ry={26} fill={ORANGE} opacity={0.9} />
+          <Face x={220} y={104} skin="#E0AC69" hair="#241A12" />
+          {/* headphones */}
+          <path d="M188 102 a34 34 0 0 1 64 0" fill="none" stroke={ORANGE} strokeWidth={11} strokeLinecap="round" />
+          <rect x={180} y={94} width={19} height={38} rx={9.5} fill={ORANGE_D} />
+          <rect x={241} y={94} width={19} height={38} rx={9.5} fill={ORANGE_D} />
+          {/* torso */}
+          <path d="M172 238 q4 -76 48 -76 q44 0 48 76 z" fill={WHITE} />
+          <path d="M186 196 q-24 22 -20 44 M254 196 q24 22 20 44" fill="none" stroke="#E0AC69" strokeWidth={16} strokeLinecap="round" />
+          {/* cross-legged */}
+          <path d="M140 282 q80 -34 160 0 q-14 20 -44 14 l-72 0 q-30 6 -44 -14z" fill={NAVY} />
+          {/* laptop on lap */}
+          <Laptop x={162} y={186} w={116}>
+            <text x={220} y={228} textAnchor="middle" fontSize={26} fontWeight={800} fill={NAVY}>{"</>"}</text>
+            <rect x={188} y={240} width={64} height={9} rx={4.5} fill={ORANGE} />
+          </Laptop>
+          {/* badges */}
+          <g className="nc-hero-bob">
+            <rect x={34} y={120} width={72} height={48} rx={13} fill={WHITE} />
+            <text x={70} y={152} textAnchor="middle" fontSize={22} fontWeight={800} fill={NAVY}>{"</>"}</text>
+          </g>
+          <g className="nc-hero-bob" style={{ animationDelay: "0.7s" }}>
+            <rect x={338} y={116} width={66} height={52} rx={13} fill={ORANGE} />
+            <circle cx={356} cy={132} r={6} fill={NAVY} />
+            <path d="M346 158 l16 -16 l11 11 l8 -8 l15 13 z" fill={NAVY} />
+          </g>
+          <g fill={ORANGE} className="nc-hero-bob" style={{ animationDelay: "1.1s" }}>
+            <circle cx={366} cy={76} r={9} />
+            <rect x={372} y={40} width={6} height={38} rx={3} />
+            <path d="M372 40 q20 2 18 18 q-8 -10 -18 -8z" />
+          </g>
+          <Sparkle x={84} y={66} s={0.85} />
         </g>
       )}
     </svg>
