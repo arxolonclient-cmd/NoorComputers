@@ -107,8 +107,8 @@ export function Home() {
   const codFee = configPrices().codFee;
   const slides = useMemo(() => {
     const byPrice = [...products].sort((a, b) => priceOf(a) - priceOf(b));
-    const lowest = byPrice.length ? `${formatPrice(priceOf(byPrice[0]))} + GST` : "";
-    const fromFor = (use: string) => { const m = products.filter((p) => matchesUse(p, use)).sort((a,b)=>priceOf(a)-priceOf(b)); return m.length ? `From ${formatPrice(priceOf(m[0]))} + GST` : `From ${lowest}`; };
+    const lowest = byPrice.length ? `${formatPrice(priceOf(byPrice[0]))}` : "";
+    const fromFor = (use: string) => { const m = products.filter((p) => matchesUse(p, use)).sort((a,b)=>priceOf(a)-priceOf(b)); return m.length ? `From ${formatPrice(priceOf(m[0]))}` : `From ${lowest}`; };
     type Slide = {
       kind: HeroArtKind; eyebrow: string; head: string; sub: string;
       btn: string; to: string; coupon?: string; from?: string;
@@ -310,7 +310,7 @@ export function Home() {
             <span>{formatPrice(budgetMax)}</span>
           </div>
 
-          <p className="mt-2 text-[13px] font-semibold text-ink/55">Budget laptop price before GST hai — 18% GST extra lagega. Today&apos;s lowest prices, while stock lasts. · {inBudget.length} laptops · swipe for more →</p>
+          <p className="mt-2 text-[13px] font-semibold text-ink/55">Today&apos;s lowest prices, while stock lasts. · {inBudget.length} laptops · swipe for more →</p>
           {inBudget.length > 0 ? (
             <div className="no-scrollbar -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
               {inBudget.slice(0, 8).map((p) => (
@@ -324,7 +324,7 @@ export function Home() {
                     {p.name}
                   </span>
                   <span className="mt-1 block text-[15px] font-extrabold text-ink">
-                    {formatPrice(priceOf(p))} <span className="text-[11px] text-accent-dark">+ GST</span>
+                    {formatPrice(priceOf(p))}
                   </span>
                 </Link>
               ))}
@@ -360,7 +360,7 @@ export function Home() {
                     {p.name}
                   </span>
                   <span className="mt-1 block text-[15px] font-extrabold text-ink">
-                    {formatPrice(priceOf(p))} <span className="text-[11px] text-accent-dark">+ GST</span>
+                    {formatPrice(priceOf(p))}
                   </span>
                 </Link>
               ))}
@@ -528,9 +528,9 @@ export function Home() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["25-point check", "Every laptop passes 25 checks — screen, keyboard, ports, battery — before it is sold."],
-              ["Honest prices", "Har laptop price par 18% GST extra saaf likha hai — total with GST bhi dikhta hai."],
+              ["Honest prices", "Clear laptop prices, free accessories and no hidden booking charges. Taxes are explained in our terms."],
               ["See it on video call", "Ask on WhatsApp and we show you the exact laptop live before you buy."],
-              ["Book for ₹890", "Cash on delivery: only ₹890 delivery charge in advance, laptop price + 18% GST at home. Or pay in full."],
+              ["Book for ₹890", "Cash on delivery: only ₹890 delivery charge in advance, balance at home. Or pay in full."],
               ["Warranty support", "30-day testing guarantee, explained in simple words."],
               ["Trusted by 10,000+ in Mumbai", "Sales · AMC · Rentals · Services — Dell, HP, Lenovo & Apple MacBook, with free accessories & gifts. Rated 4.9★ on Google."],
             ].map(([t, s]) => (
@@ -556,8 +556,8 @@ export function Home() {
               ["Do you deliver outside Mumbai?", "Yes, we ship anywhere in India in 6 to 7 days. Delivery is free on full payment; on cash on delivery the ₹890 delivery charge is paid in advance."],
               ["I paid by UPI — why does the site not show it?", "UPI apps cannot tell a website a payment went through, so we check it by hand. Send the payment screenshot on WhatsApp and we confirm your order during shop hours."],
               ["How do I order?", "Tap Buy now and send your name and phone number. We confirm stock, delivery and payment with you on WhatsApp: +91 84548 04048."],
-              ["Is GST included in the price?", "No. Laptop prices are before GST. 18% GST is extra, and the total with GST is shown on every laptop, in cart and at checkout."],
-              ["How does cash on delivery work?", "Book for ₹890: only the ₹890 delivery charge is paid in advance, and the laptop price + 18% GST is paid at home on delivery. You can also choose full payment at checkout."],
+              ["Is GST included in the price?", "No. As stated in our terms, 18% GST is charged extra on laptop prices and is included in the final checkout total."],
+              ["How does cash on delivery work?", "Book for ₹890: only the ₹890 delivery charge is paid in advance, and the balance shown at checkout is paid at home on delivery. You can also choose full payment."],
               ["Can I see the laptop before paying?", "Yes. Ask for a WhatsApp video call and we show you the exact laptop live — screen, keyboard, ports and battery — or visit our Kurla shop."],
               ["Where is the shop?", "UGB 70, Phoenix Paragon Plaza, Lal Bahadur Shastri Marg, Kurla West, Mumbai. Rated 4.9 on Google from 91 reviews."],
             ].map(([q, a]) => (

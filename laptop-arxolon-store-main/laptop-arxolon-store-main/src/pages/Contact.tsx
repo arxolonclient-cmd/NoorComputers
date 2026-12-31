@@ -20,7 +20,7 @@ const BUY_STEPS = [
   {
     icon: Laptop,
     title: "1. Laptop choose karein",
-    text: "Website par Products mein laptops dekhein — har laptop ki price + 18% GST aur total with GST saaf likha hai. Samajh na aye to WhatsApp par budget batayein, hum sahi laptop suggest karenge.",
+    text: "Website par Products mein laptops dekhein — har laptop ki price saaf likhi hai. Samajh na aye to WhatsApp par budget batayein, hum sahi laptop suggest karenge.",
   },
   {
     icon: ShoppingCart,

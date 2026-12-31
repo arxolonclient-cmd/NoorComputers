@@ -2,16 +2,14 @@ import { Fragment, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Scale, ShoppingCart, X } from "lucide-react";
 import { listProducts } from "../api/store";
-import { formatPrice, salePriceOf, gstAmountOf, priceWithGst } from "../lib/format";
+import { formatPrice, salePriceOf } from "../lib/format";
 import { useCart } from "../store/cart";
 import { useToast } from "../store/toast";
 import { useCompare } from "../store/wishlist";
 import type { Product } from "../types";
 
 const ROWS: Array<[string, (p: Product) => string]> = [
-  ["Price before GST", (p) => `${formatPrice(salePriceOf(p.price, p.discount))} + 18% GST`],
-  ["GST 18%", (p) => formatPrice(gstAmountOf(salePriceOf(p.price, p.discount)))],
-  ["Total with GST", (p) => formatPrice(priceWithGst(salePriceOf(p.price, p.discount)))],
+  ["Price", (p) => `${formatPrice(salePriceOf(p.price, p.discount))}`],
   ["Brand", (p) => p.brand],
   ["Processor", (p) => p.specs.cpu ?? "—"],
   ["RAM", (p) => p.specs.ram ?? "—"],

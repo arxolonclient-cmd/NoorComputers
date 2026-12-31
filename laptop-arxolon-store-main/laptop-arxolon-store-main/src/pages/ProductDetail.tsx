@@ -318,8 +318,8 @@ export function ProductDetail() {
                 {showOld && <span className="text-[17px] font-bold text-ink/45 line-through">{formatPrice(product.compareAtPrice as number)}</span>}
               </p>
               {showOld && <p className="mt-1 text-[13.5px] font-bold text-accent-dark">You save {formatPrice((product.compareAtPrice as number)-price)}</p>}
-              <p className="mt-1 text-[14px] font-extrabold text-ink">+ 18% GST extra ({formatPrice(gstAmountOf(price))}) · Total with GST {formatPrice(priceWithGst(price))}</p>
-              <p className="mt-0.5 text-[12.5px] font-semibold text-ink/55">Laptop price par GST alag se lagega — taxes included nahi hain.</p>
+              <p className="mt-1 text-[12px] font-semibold text-ink/45">+ GST as applicable · see terms</p>
+              
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 {[["25","points checked"],["1 year","full warranty"],["6 to 7","days to deliver"]].map(([a,b])=>(<div key={b} className="rounded-xl bg-[#EEF2F7] px-2 py-2.5"><p className="text-[17px] font-extrabold text-ink">{a}</p><p className="text-[11.5px] font-semibold text-ink/55">{b}</p></div>))}
               </div>
@@ -413,7 +413,7 @@ export function ProductDetail() {
               </p>
               <p className="mt-1 text-[13.5px] leading-relaxed text-white/75">
                 Cash on delivery par sirf {formatPrice(codFee)} delivery charge
-                pehle advance dena hoga. Laptop ki price + 18% GST ghar par delivery ke waqt dein.
+                pehle advance dena hoga. Balance ghar par delivery ke waqt dein.
               </p>
               <p className="mt-2 text-[13px] font-semibold text-white/80">Expected delivery {new Date(Date.now()+6*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} – {new Date(Date.now()+7*864e5).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} if you order today.</p>
               <p className="mt-3 text-[13px] font-extrabold uppercase tracking-widest text-accent-light">
@@ -427,7 +427,7 @@ export function ProductDetail() {
                   <span>
                     <span className="block text-[15px] font-extrabold">Cash on delivery</span>
                     <span className={`block text-[12.5px] ${payChoice === "cod" ? "text-ink/60" : "text-white/65"}`}>
-                      {formatPrice(codFee)} advance now · {formatPrice(priceWithGst(price))} at home (laptop + 18% GST)
+                      {formatPrice(codFee)} advance now · {formatPrice(priceWithGst(price))} at home
                     </span>
                   </span>
                 </button>
@@ -438,7 +438,7 @@ export function ProductDetail() {
                   <span>
                     <span className="block text-[15px] font-extrabold">Full payment</span>
                     <span className={`block text-[12.5px] ${payChoice === "full" ? "text-ink/60" : "text-white/65"}`}>
-                      Pay {formatPrice(priceWithGst(price))} in full (laptop + 18% GST) — shop confirms on WhatsApp
+                      Pay {formatPrice(priceWithGst(price))} in full — shop confirms on WhatsApp
                     </span>
                   </span>
                 </button>
@@ -448,7 +448,7 @@ export function ProductDetail() {
             {/* See it live before buying */}
             <a
               href={`https://wa.me/918454804048?text=${encodeURIComponent(
-                `Hello Noor Computers, I want to see ${product.name} (${config.label}, ${formatPrice(price)} + 18% GST ${formatPrice(gstAmountOf(price))} = ${formatPrice(priceWithGst(price))} total) on a video call before buying. Please tell me a good time.`
+                `Hello Noor Computers, I want to see ${product.name} (${config.label}, ${formatPrice(price)}) on a video call before buying. Please tell me a good time.`
               )}`}
               target="_blank" rel="noreferrer"
               className="mt-4 flex min-h-[56px] items-center gap-3 rounded-2xl border-2 border-[#1eb85a]/50 bg-[#eafaf0] px-4 py-3 text-ink"
@@ -510,7 +510,7 @@ export function ProductDetail() {
             <div className="mt-2.5 grid grid-cols-2 gap-2.5">
               <a
                 href={`https://wa.me/918454804048?text=${encodeURIComponent(
-                  `Hello Noor Computers, I want to ask about ${product.name} (${config.label}, ${formatPrice(price)} + 18% GST ${formatPrice(gstAmountOf(price))} = ${formatPrice(priceWithGst(price))} total).`
+                  `Hello Noor Computers, I want to ask about ${product.name} (${config.label}, ${formatPrice(price)}).`
                 )}`}
                 target="_blank"
                 rel="noreferrer"
@@ -623,7 +623,7 @@ export function ProductDetail() {
               ],
               [
                 `How does Book for ${formatPrice(codFee)} work?`,
-                `On cash on delivery, only the ${formatPrice(codFee)} delivery charge is paid in advance. The laptop price + 18% GST is paid at home when it is delivered. GST is extra on the laptop price — taxes are not included. Or choose full payment if you prefer.`,
+                `On cash on delivery, only the ${formatPrice(codFee)} delivery charge is paid in advance. The balance shown at checkout is paid at home when it is delivered. Taxes, where applicable, are explained in our terms. Or choose full payment if you prefer.`,
               ],
               [
                 "Can I see the laptop first?",

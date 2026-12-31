@@ -65,9 +65,9 @@ export function Cart() {
                       25-point checked · Book for ₹890 on COD, or pay in full at checkout.
                     </p>
                     <p className="mt-2 text-[18px] font-extrabold text-ink">
-                      {formatPrice(item.salePrice * item.qty)} <span className="text-[12.5px] text-accent-dark">+ 18% GST</span>
+                      {formatPrice(item.salePrice * item.qty)}
                     </p>
-                    <p className="text-[12.5px] font-bold text-ink/55">Total with GST {formatPrice(priceWithGst(item.salePrice * item.qty))}</p>
+                    <p className="text-[11.5px] font-semibold text-ink/40">+ GST as applicable</p>
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <div className="nc-qty" aria-label={`Quantity for ${item.name}`}>
                         <button
@@ -116,15 +116,15 @@ export function Cart() {
               <h2 className="text-[18px] font-extrabold text-ink">Order summary</h2>
               <dl className="mt-4 grid gap-3 text-[15px]">
                 <div className="flex justify-between">
-                  <dt className="text-ink/55">Subtotal before GST</dt>
+                  <dt className="text-ink/55">Subtotal</dt>
                   <dd className="font-bold text-ink">{formatPrice(subtotal)}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink/55">GST 18% extra</dt>
-                  <dd className="font-bold text-ink">{formatPrice(gstAmount)}</dd>
+                <div className="flex justify-between text-[13px]">
+                  <dt className="text-ink/45">Taxes (GST 18%)</dt>
+                  <dd className="font-semibold text-ink/60">{formatPrice(gstAmount)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-ink/8 pt-3">
-                  <dt className="font-extrabold text-ink">Total with GST</dt>
+                  <dt className="font-extrabold text-ink">Total</dt>
                   <dd className="text-[20px] font-extrabold text-ink">{formatPrice(totalWithGst)}</dd>
                 </div>
               </dl>
@@ -132,7 +132,7 @@ export function Cart() {
                 Buy now
               </button>
               <p className="mt-3 text-center text-[13px] leading-relaxed text-ink/55">
-                Prices par 18% GST extra hai. COD par ₹890 delivery advance alag hai. Shop WhatsApp par confirm karegi.
+                COD par ₹890 delivery advance alag hai. Taxes terms ke mutabiq final total mein shamil hain. Shop WhatsApp par confirm karegi.
               </p>
             </aside>
           </div>

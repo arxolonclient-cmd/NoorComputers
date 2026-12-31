@@ -103,7 +103,7 @@ function OrderCard({ order }: { order: Order }) {
           </p>
           <p>Payment: <strong className="uppercase">{order.paymentMethod}</strong></p>
         </div>
-        <p className="text-[17px] font-extrabold text-ink">Total{typeof order.gstAmount==="number"?" (incl. GST)":""}: {formatPrice(order.total)}</p>
+        <p className="text-[17px] font-extrabold text-ink">Total: {formatPrice(order.total)}</p>
       </div>
     </article>
   );
